@@ -56,6 +56,7 @@ export default function FilmeScreen() {
     const p = st.current.p;
     if (p === 'sai' || p === 'descobre' || p === 'fim') return;
     if (p !== 'cobre') pedido.som()?.ev('pular');
+    if (p !== 'parado') pedido.pulou();
     vai(p === 'cobre' ? 'descobre' : 'sai');
   };
 

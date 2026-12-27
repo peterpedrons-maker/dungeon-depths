@@ -4,6 +4,7 @@
 //    olhar dirigido;
 //  · createDieThrow: arremessar, a mira de posicionar (aimPoint), posicionar, a ação (E / AGIR) e escolher a face.
 import * as THREE from 'three';
+import { conquistas } from '../../story/conquistas';
 import type { BoxT } from './kinds';
 import type { makePuffs } from '../puffs';
 import type { Sfx } from '../audio';
@@ -22,6 +23,7 @@ import { dieFaceHud, faceKindOf } from '../../story/dieface';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface DieCtx {
+  readonly feetY: number;
   animT: number;
   readonly camera: THREE.PerspectiveCamera;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
@@ -182,6 +184,7 @@ export function createDie(cx: DieCtx) {
   // recolher: o dado voa de volta até a mão (em vez de sumir)
   const recall = () => {
     if (cx.dieState === 'hand' || cx.dieState === 'returning' || cx.dieState === 'placing') return;
+    if (worldDie.position.y < cx.feetY - 14) conquistas.fez('abismo'); // (caiu no abismo ou na fenda)
     animFrom.copy(worldDie.position);
     cx.animT = 0;
     cx.dieState = 'returning';

@@ -1,4 +1,5 @@
 import { configStore } from '../story/config';
+import { conquistas } from '../story/conquistas';
 import * as THREE from 'three';
 import { diary, diaryStore } from '../story/diary';
 import { ui } from '../story/ui';
@@ -862,6 +863,7 @@ export function createDiaryBook(env: BookEnv) {
       const d = dState();
       const i = stampChoice(view, d);
       if (i >= 0 && d.order[i]) {
+        if (!tutorialOn()) conquistas.fez('mapa');
         diary.addStamp({ f: currentFloor(view, d), id: d.order[i], x: Math.round(x), y: Math.round(y) });
         env.sound('bookTap');
       }
@@ -873,7 +875,10 @@ export function createDiaryBook(env: BookEnv) {
   };
   const endDraw = () => {
     if (!drawing) return;
-    if (!drawing.erase && view.live) diary.addStroke(view.live);
+    if (!drawing.erase && view.live) {
+      if (!tutorialOn()) conquistas.fez('mapa'); // (o risco que o tutorial pede não conta: Pedro, 27/12)
+      diary.addStroke(view.live);
+    }
     drawing = null;
     view.live = null;
     refresh();
@@ -1199,7 +1204,9 @@ export function createDiaryBook(env: BookEnv) {
         if (want && ui.guided() && !presenting) {
           // o caderno abre no ÍNDICE e o personagem começa a olhar parte por parte
           diary.markSeen(GUIDED_ID);
+          view.sel = GUIDED_ID; // (Pedro, 27/12) já aqui, e não só na hora de anotar: a página dos símbolos vira com o braseiro escolhido desde o 1º quadro
           view.spread = target = 0;
+          refresh();
           tut.phase = 'intro';
           tut.i = 0;
           tut.stop = 0;
@@ -1226,7 +1233,6 @@ export function createDiaryBook(env: BookEnv) {
           else {
             const st = curStop();
             tut.phase = 'say';
-            if (st.task === 'note') view.sel = GUIDED_ID;
             if (st.task === 'stroke') view.pen = 0;
             thinkInBook(st.say, () => {
               st.after?.();

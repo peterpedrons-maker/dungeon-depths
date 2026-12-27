@@ -6,6 +6,7 @@
 
 import './luz'; // (primeiro: ajusta os pedaços de shader antes de qualquer material, §268)
 import { sombraDoQueSeCorta } from './corteSombra';
+import { conquistas } from '../story/conquistas';
 import { aguaCena, sentinelaDaAgua } from './agua';
 import * as THREE from 'three';
 import { makePuffs } from './puffs';
@@ -520,7 +521,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     nrm.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
     if (nrm.dot(ray.ray.direction) > 0) nrm.negate(); // sempre de frente pra quem olha
     if (erase) chalk.erase(hit.point, 0.1);
-    else chalk.add(hit.point, nrm, hit.object.id);
+    else {
+      chalk.add(hit.point, nrm, hit.object.id);
+      conquistas.fez('giz');
+    }
   };
 
   const clearChalk = () => {
@@ -1465,6 +1469,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       progress.noSave();
       progress.set('intro');
     }
+    if (saves.saving()) conquistas.liga(); // (os links de teste não ganham conquistas)
     hasDie = progress.has('dado');
     hasChalk = CHALK_OK && progress.has('giz');
   }

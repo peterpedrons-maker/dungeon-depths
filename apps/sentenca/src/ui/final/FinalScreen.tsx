@@ -2,6 +2,7 @@
 // (no secreto, não há: a frase não foi respondida); (3) os créditos, escritos a giz num mural daquele final, por onde a vista passeia (mural.ts, DESIGN.md §316); (4) o último glifo, «voce ler conf» (no secreto, não aparece);
 // (5) a tela inicial. Segurar (Espaço, o dedo, o A do controle) apressa os créditos; nada os salta de uma vez.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { conquistas } from '../../story/conquistas';
 import { T, tx, useLang, type Tx } from '../../i18n';
 import { C7_CREDITOS, C7_FINS, C7_PAREDE, C7_ULTIMO, type FimId } from '../../story/c7textos';
 import { cardMs } from '../../story/chapters';
@@ -78,6 +79,7 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
     let t = 0; // (segurar uma tecla apressa este relógio)
     let ant = performance.now();
     let depressa = false;
+    let corrido = 0; // quanto tempo andou depressa (s): acima de um toque, não «viu até a última linha»
     const on = () => void (depressa = true);
     const off = () => void (depressa = false);
     const evs: [string, () => void][] = [['keydown', on], ['pointerdown', on], ['keyup', off], ['pointerup', off], ['pointercancel', off], ['blur', off]];
@@ -87,8 +89,10 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
       ant = agora;
       const pad = navigator.getGamepads?.().some((g) => g?.buttons[0]?.pressed);
       t += dt * (depressa || pad ? 6 : 1);
+      if (depressa || pad) corrido += dt;
       setPag(PAGS.findIndex((p) => t >= p.ini && t < p.fim));
       m.quadro(agora / 1000, Math.min(t, ROLO_S));
+      if (t >= ROLO_S && corrido < 1.5) conquistas.fez('creditos');
       if (t >= ROLO_S) return setFase(secreto ? 'fim' : 'glifo');
       raf = requestAnimationFrame(anda);
     };

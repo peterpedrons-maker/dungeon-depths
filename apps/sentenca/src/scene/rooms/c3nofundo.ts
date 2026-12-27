@@ -20,6 +20,7 @@
 // gancho `FOLHA`/`PAGE`, atrás da laje caída no canto noroeste (no escuro): a p32 de story/herpages.ts (narrador, §213).
 // COORDENADAS: x para a direita de quem entra (o OESTE do mundo), z +2 na parede da entrada (o norte) e -8 no fundo (o sul); y 0 = o chão (-44).
 import * as THREE from 'three';
+import { conquistas } from '../../story/conquistas';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
 import { argolaNaPorta } from '../argola';
 import { floorPlane, ST, stoneBox } from '../arch';
@@ -657,6 +658,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
             st.fase = 'nao';
             somEco('nao', V(st.ER.x, 1.6, st.ER.z));
           } else {
+            conquistas.fez('conversa');
             const r = resposta(n);
             st.resposta = r.anel ? [9] : r.pontos;
             st.fase = 'conta';

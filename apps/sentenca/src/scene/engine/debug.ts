@@ -1,6 +1,7 @@
 // Os ganchos de teste (window.__mdd): só em desenvolvimento, não vão para o build (o scene.ts só chama com import.meta.env.DEV).
 // Usados pelos verificadores em tools/verify_*.mjs. Saiu do scene.ts (DESIGN.md §145); o estado do motor chega pelo contexto (cx).
 import * as THREE from 'three';
+import { conquistas } from '../../story/conquistas';
 import { makePuffs } from '../puffs';
 import { aimNoteStore, lookingStore, readingStore } from '../../story/reading';
 import { FACES } from '../../faces';
@@ -533,6 +534,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       estado: (i: number) => cx.rooms[i]?.estado?.() ?? null,
       estado0: (i: number) => (ESTADO0[i] ? JSON.parse(ESTADO0[i]!) : null),
       recusas: () => ({ ...RECUSAS }),
+      conquistas: () => conquistas.estado(),
       goto: (i: number) => cx.spawnIn(i),
       // (testes) põe o jogador num ponto LOCAL da sala i (x, z da sala; o ângulo também é o da sala)
       // (testes, gravações) vira o olhar sem mexer o corpo (ângulos da sala), e a posição do jogador na sala

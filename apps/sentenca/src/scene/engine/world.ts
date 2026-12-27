@@ -30,7 +30,7 @@ import { applyShadowFlags } from './shadowflags';
 
 // (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
 interface MapaCru {
-  salas: { k: string; y: number[]; r: number[]; parts?: number[][]; holes?: number[][] }[];
+  salas: { k: string; n?: string; y: number[]; r: number[]; parts?: number[][]; holes?: number[][] }[];
   paths: { a: string; b: string; pts: XZ[]; y: number; se?: Parameters<typeof progress.has>[0] }[];
 }
 
@@ -480,6 +480,7 @@ export function createWorld(cx: WorldCtx) {
       const y = pl.pos.y;
       return [{
         k: shortRoom(r.name),
+        n: r.name.replace(/^Sala \d+ · /, ''), // i18n-ok (a chave da sala: story/conquistas.ts confere por ela que todas foram visitadas)
         y: [y, y + (r.entranceY ?? 0), y + (r.exitDy ?? 0)],
         r: [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)],
         parts: r.mapRects?.map((q) => [...pl.xz(q[0], q[1]), ...pl.xz(q[2], q[3])]),

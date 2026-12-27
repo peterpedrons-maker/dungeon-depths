@@ -20,6 +20,7 @@
 // `FOLHA`/`PAGE` (ela aparece quando o narrador a escrever em story/herpages.ts, com o id de `PAGE`).
 // COORDENADAS: x para a direita de quem entra (o LESTE do mundo), z +2 na parede da entrada (o sul) e -18 no fundo (o norte); y 0 = o chão (-28).
 import * as THREE from 'three';
+import { conquistas } from '../../story/conquistas';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
 import { argolaNaPorta } from '../argola';
 import { floorPlane, ST } from '../arch';
@@ -491,6 +492,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
           if (rr) {
             resposta = rr;
             fase = 'escreve';
+            conquistas.fez('conversa');
           } else {
             fase = 'nao';
             somEco('nao', V(ER.x, 1.6, ER.z));

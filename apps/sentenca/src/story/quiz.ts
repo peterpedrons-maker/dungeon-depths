@@ -306,6 +306,8 @@ export const quiz = {
   },
   // o dado pediu para APONTAR uma coisa numa área livre (scene/pointask.ts): já foi respondido?
   flag: (id: string) => !!saved[`pt:${id}`]?.ok,
+  // cada pergunta: acertou? em quantas vezes? (story/conquistas.ts)
+  notas: () => QUIZ.map((q) => ({ ok: rec(q.id).ok, vezes: rec(q.id).tries })),
   setFlag(id: string) {
     saved = { ...saved, [`pt:${id}`]: { tries: 1, ok: true, wait: false } };
     save();

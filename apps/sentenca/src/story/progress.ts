@@ -14,6 +14,7 @@ export const MAX_STAGE = STAGE_FLAGS.length;
 
 interface State {
   flags: Partial<Record<Flag, true>>;
+  recusou?: Record<string, true>; // as salas em que a Casa já o recusou neste jogo (a conquista S33: story/conquistas.ts)
   burned: Record<string, true>; // braseiros que o jogador já acendeu (a cena completa só toca na 1ª vez de cada um)
 }
 
@@ -29,7 +30,7 @@ function load(): State {
       // não volta para buscá-lo: ganha o caderno, como quem já tinha passado da sala 2. Quem salvou no Poço o acha lá.
       const m = saves.meta();
       if (!flags.caderno && m && m.roomName.replace(/^Sala \d+ · /, '') !== 'O Poço') flags.caderno = true; // i18n-ok
-      return { flags, burned: j.burned ?? {} };
+      return { flags, burned: j.burned ?? {}, recusou: j.recusou };
     }
   } catch {
     /* sem armazenamento: começa do zero */
@@ -76,6 +77,9 @@ export const progress = {
     if (progressStore.get().burned[key]) return false;
     progressStore.set((s) => ({ ...s, burned: { ...s.burned, [key]: true } }));
     return true;
+  },
+  recusou(sala: string) {
+    if (!progressStore.get().recusou?.[sala]) progressStore.set((s) => ({ ...s, recusou: { ...s.recusou, [sala]: true } }));
   },
   // só pré-visualizações (?demo) e testes
   noSave() {

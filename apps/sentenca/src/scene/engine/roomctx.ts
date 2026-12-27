@@ -1,6 +1,7 @@
 // O CONTEXTO DAS SALAS (makeCtx): o objeto `Ctx` (types.ts) que cada sala recebe para falar com o motor (som, legendas, o dado, o
 // caderno, o altar, a passagem) e o RESOLVIDO (DESIGN.md §79). Saiu do scene.ts (DESIGN.md §145); o estado do motor chega pelo contexto (cx).
 import * as THREE from 'three';
+import { conquistas } from '../../story/conquistas';
 import type { Opening } from '../kit';
 import { makePuffs } from '../puffs';
 import type { Text } from '../../i18n';
@@ -374,6 +375,8 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           else r.reset();
           RECUSAS.n++;
           RECUSAS.sala = idx;
+          progress.recusou(r.name.replace(/^Sala \d+ · /, '')); // i18n-ok (a chave da sala)
+          conquistas.recusa();
           if (antes !== undefined) {
             const depois = estadoDe(r) ?? '';
             RECUSAS.difere = depois !== antes;

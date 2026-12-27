@@ -27,7 +27,7 @@ substituir uma antiga.
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | **os filmes a giz (o prólogo e as duas histórias do Contador)** | **§279**; o roteiro `docs/cap4/historias_contador.md`; a mão nunca maior que 3/4 da cabeça e a música sempre com fim de verdade |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; a troca de face e a página das faces do caderno §147, e a plaquinha da face, hoje, §318; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; as conquistas §319; a troca de face e a página das faces do caderno §147, e a plaquinha da face, hoje, §318; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
@@ -1510,6 +1510,9 @@ soquete; os verificadores (`tools/verify_*.mjs`) continuam passando.
   - No modo guiado, uma parte só conta como vista quando o caderno PARA nela (antes, passar por ela virando conta).
 
 ## 75. O tutorial do caderno, parte por parte (pedido do Pedro)
+
+> **Mudou em 27/12 (pedido do Pedro, v441):** na parte dos símbolos, o braseiro já está escolhido quando a página vira. Antes aparecia o 1º símbolo da lista até a hora de anotar, e ele trocava na
+> frente do jogador (`view.sel` só era posto depois de a página assentar; agora é na abertura do livro, `book3d.ts`).
 
 O tutorial de antes abria no relato dela e depois soltava o jogador no índice para "ver tudo", com um pensamento curto por parte: não dizia o que
 fazer, e o jogador tinha de adivinhar que precisava passar por todas as partes. Agora (`book3d.ts`, `tut`):
@@ -14287,6 +14290,7 @@ inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só
 - **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).
 
 ## 318. Qual face está na mão: a figura, a fileira e a cor do dado (27/12, pedido do Pedro; v440)
+> **Aprovado pelo Pedro (27/12): «Ficou otimo!».**
 
 **O pedido:** «aparece um símbolo no lado direito ali […] fica mudando de cor, mas é um símbolo meio aleatório. […] A legibilidade, sabe, do jogador entender […] com qual face do dado
 que ele está, é o peso, é o fogo, é o troca. Ele tem que saber ver melhor isso.»
@@ -14307,3 +14311,13 @@ seis; no jogo de verdade, a face 6 nunca saía do losango (`FACE_WORD` não tem 
 **Decisões:** o **Peso** passou do bronze `#d9a066` ao ferro `#c8c3ba` (confundia-se com o laranja do Fogo); a luz que a mão carrega no Peso ficou a de antes, para nenhuma sala mudar. **O dado
 lá fora continua em ouro:** nos capítulos 5 a 7 quase não há cor na paleta e o ouro é o que o faz ser achado; quem diz a face dele é a plaquinha menor ao lado. Nas cenas, no título e com uma
 face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco» subiu para cima da plaquinha, para a fileira ter lugar.
+
+## 319. As conquistas ligadas no jogo (v441, 27/12)
+> A lista, os textos e as regras de escrita: `docs/CONQUISTAS.md` (aprovada pelo Pedro; a única mudança dele: o «Cartógrafo» não vale no tutorial).
+
+- **Escutar em vez de espalhar.** Quase tudo já se salvava (marcos, gemas, folhas, salas, perguntas). `src/story/conquistas.ts` escuta esses três armazéns e confere as regras (`conquistasRegra.js`, JavaScript puro, o mesmo que
+  o verificador corre). Só o que o salvo não conta tem uma linha no lugar onde acontece: recusa (`roomctx.ts`), giz (`scene.ts`), resposta de um eco (`c3arrepio.ts`, `c3nofundo.ts`), dado no abismo (`die.ts`), história sem pular (`conto.ts`),
+  créditos (`FinalScreen.tsx`), risco livre no mapa (`book3d.ts`).
+- **Do aparelho, não do espaço** (`mdd-conquistas-v1`). A Steam também não as tira. A exceção é a S33, que olha as recusas do jogo de agora (`recusou`, dentro do `progress`).
+- **«Entre em todas as salas»** precisa do nome de cada uma, e o jogo só monta uma metade: o `mapa_metades.json` passou a gravar o nome (`n`; 112 salas).
+- **Nada na tela.** O jogo chama `window.steamConquista(id)` se existir; quem a põe é a versão instalável.

@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 27/12 (v440: a face do dado legível de relance: a figura do poder, a fileira na troca e o dado da mão na cor da face, `DESIGN.md` §318; v439: «Cinco Riscos» assina a ideia original, a criação e a direção nos créditos; v438: o carregamento por partes, `DESIGN.md` §317, e os créditos no próprio mural, §316; v437: **o jogo inteiro aberto ao público**, os 7 capítulos e os quatro finais, sem chave na URL; `DESIGN.md` §308).
+Última atualização: 27/12 (v441: as 39 conquistas ligadas no jogo, §319, e o braseiro desde a abertura no tutorial do caderno, §75; v440, aprovada: a face do dado legível de relance: a figura do poder, a fileira na troca e o dado da mão na cor da face, `DESIGN.md` §318; v439: «Cinco Riscos» assina a ideia original, a criação e a direção nos créditos; v438: o carregamento por partes, `DESIGN.md` §317, e os créditos no próprio mural, §316; v437: **o jogo inteiro aberto ao público**, os 7 capítulos e os quatro finais, sem chave na URL; `DESIGN.md` §308).
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -467,8 +467,8 @@ capítulo 4**, uma por uma, da 11 até a 17 (o fim do capítulo), «da melhor fo
      Uma rodada antes (capítulos 1 a 3) para achar cedo as salas pesadas.
   4. **Um beta fechado** com jogadores de fora (as chaves de teste da Steam), antes de abrir as vendas.
   5. A página da Steam (capas nos tamanhos pedidos, 5+ capturas, o trailer novo dirigido: o roteiro plano a plano, o Pedro grava jogando com o
-     OBS e o controle, a montagem por aqui; mudo também, com frases curtas nos três idiomas), as **conquistas** (a lista, 39, nos três idiomas: `docs/CONQUISTAS.md`, à espera do Pedro;
-     a ideia de 17/12: o começo, as seis faces, os sete capítulos, gemas, folhas dela, a língua, os finais e o epílogo, e as ocultas) e a lista de desejos
+     OBS e o controle, a montagem por aqui; mudo também, com frases curtas nos três idiomas), as **conquistas** (39, aprovadas pelo Pedro em 27/12 e já ligadas no jogo: `docs/CONQUISTAS.md`,
+     `DESIGN.md` §319; falta a ligação com a Steam, na versão instalável) e a lista de desejos
      aberta bem antes do lançamento.
 - **A CIDADE DOS ECOS, a direção de arte (Pedro aprovou, 16/12; fazer na planta do cap. 4):** a cidade é feita da PRÓPRIA CASA (os condenados
   que ficaram moram nela, adaptando nichos, arcadas, panos, mesas e braseiros; mesma pedra e luz do resto do jogo). Uma cidade NAS PAREDES: um
