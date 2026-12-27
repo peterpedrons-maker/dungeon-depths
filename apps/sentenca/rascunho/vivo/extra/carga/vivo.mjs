@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const p = await (await b.newContext({ viewport: { width: 960, height: 540 }, ignoreHTTPSErrors: false })).newPage(); const er = []; p.on('pageerror', (e) => er.push(e.message)); p.on('response', (r) => r.status() >= 400 && er.push(r.status() + ' ' + r.url()));
+const t0 = Date.now(), s = () => ((Date.now() - t0) / 1000).toFixed(1);
+await p.goto(process.argv[2] + '?lang=pt&splash=0&aviso=0', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await p.waitForFunction(() => document.querySelector('.title-scr') && !document.querySelector('.loadscr'), undefined, { timeout: 150000, polling: 100 }); console.log('tela inicial', s());
+await p.waitForTimeout(1500); await p.screenshot({ path: process.argv[3] + '_titulo.png' });
+await p.getByText('Novo jogo').first().click({ timeout: 90000 }); await p.waitForTimeout(1200); const c = p.getByText('Começar aqui'); if (await c.count()) await c.first().click({ timeout: 60000 }); console.log('novo jogo', s());
+await p.waitForTimeout(60000); await p.screenshot({ path: process.argv[3] + '_depois.png' }); console.log('foto', s(), 'erros', JSON.stringify(er).slice(0, 500)); process.exit(0);
