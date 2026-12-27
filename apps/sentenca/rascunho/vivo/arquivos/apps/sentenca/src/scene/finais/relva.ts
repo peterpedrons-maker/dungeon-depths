@@ -139,6 +139,7 @@ export function* fazRelva(pes: Pe[], olho: THREE.Vector3, leve: boolean) {
     const x = entre(X0, X1, ((i % nx) + acaso(i, 1)) / nx);
     const z = entre(Z0, Z1, (Math.floor(i / nx) + acaso(i, 2)) / nz);
     const [dm, dp, de] = [fora(x, z, MANTO), fora(x, z, PAPEL), oPe(x, z)];
+    if (i % 250 === 249) yield;
     if (dm < 0.004 || dp < 0.004 || de < 0.014) continue;
     const touca = noise3(x * 2.6, z * 2.6, 2, 4); // (cresce em tufos)
     if (acaso(i, 3) > 0.86 + touca) continue;
@@ -154,7 +155,6 @@ export function* fazRelva(pes: Pe[], olho: THREE.Vector3, leve: boolean) {
     }
     const h = (0.055 + 0.075 * acaso(i, 8) + 0.05 * Math.max(0, touca)) * (leve ? 1.15 : 1) * (1 - 0.25 * f);
     planta(x, z, (0.0065 + 0.0055 * acaso(i, 9)) * (leve ? 1.5 : 1), h, az, tomba, 0.004, tom(x, z, i, touca), i);
-    if (i % 3000 === 2999) yield;
   }
   yield;
   // as que ficaram por baixo do pano e do papel, com a ponta de fora; e umas quantas que se levantam por cima da beira
@@ -173,6 +173,7 @@ export function* fazRelva(pes: Pe[], olho: THREE.Vector3, leve: boolean) {
     }
   };
   beiras(MANTO, leve ? 60 : 110, 301);
+  yield;
   beiras(PAPEL, leve ? 50 : 90, 401);
   const im = new THREE.InstancedMesh(uma, mat, ms.length);
   ms.forEach((m, i) => (im.setMatrixAt(i, m), im.setColorAt(i, cs[i])));
@@ -199,7 +200,7 @@ export function* fazRelva(pes: Pe[], olho: THREE.Vector3, leve: boolean) {
     const t = 1.4 + 1.3 * noise3(x * 3, z * 3, 21, 4) + 2.2 * (acaso(i, 33) - 0.4) + i / M;
     const junto = Math.min(fora(x, z, MANTO), fora(x, z, PAPEL));
     traco(x, z, 0.7 + 2 * noise3(x * 0.9, z * 0.9, 11, 4) + (acaso(i, 34) - 0.5) * 2.4, 3 + 9 * acaso(i, 35), acaso(i, 36) < 0.035 ? '#4a3d42' : TONS[limita(Math.round(t - (junto < 0.03 ? 1 : 0)), 0, 3)]);
-    if (i % 8000 === 7999) yield;
+    if (i % 1000 === 999) yield;
   }
   const paraCa = Math.atan2(OX - SOL.x, OZ - SOL.z);
   sombra.forEach(([x, z, h], i) => i % 3 === 0 && traco(x, z, paraCa + (acaso(i, 41) - 0.5) * 0.5, Math.max(2, h * PX * 1.1), acaso(i, 42) < 0.5 ? '#131f22' : '#1d3230'));
@@ -216,11 +217,13 @@ export function* fazRelva(pes: Pe[], olho: THREE.Vector3, leve: boolean) {
   }
   // (a beira do pedaço desfaz-se aos bocadinhos no campo)
   const d = c.getImageData(0, 0, W, H);
-  for (let j = 0; j < H; j++)
+  for (let j = 0; j < H; j++) {
+    if (j % 60 === 59) yield;
     for (let i = 0; i < W; i++) {
       const b = Math.min(i, W - 1 - i, j, H - 1 - j) / PX;
       if (b < 0.4 && b / 0.4 < 0.15 + 0.85 * acaso(i + j * W, 51) * (0.75 + 0.5 * noise3(i * 0.03, j * 0.03, 6, 5))) d.data[(j * W + i) * 4 + 3] = 0;
     }
+  }
   c.putImageData(d, 0, 0);
   const pele = (t: THREE.Texture, n: number) => new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, emissive: 0x0a100e, polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -4 * n });
   const solo = new THREE.Mesh(chao, pele(pxTex(k, false), 1));

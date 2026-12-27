@@ -134,6 +134,7 @@ export function* fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () 
   const manto = mantoDobrado();
   manto.g.position.copy(ALI).add(V(0.02, 0, 0.42));
   g.add(manto.g);
+  yield;
   const chave = fazChave(true);
   chave.scale.setScalar(0.62);
   chave.position.copy(manto.g.position).add(V(0.02, manto.alto + 0.016, 0));
@@ -149,7 +150,9 @@ export function* fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () 
   folha.position.copy(ALI).add(V(0, 0.012, -0.08));
   folha.rotation.y = -0.04;
   folha.castShadow = folha.receiveShadow = true;
+  yield;
   const marcas = pegadas();
+  yield;
   g.add(folha, marcas.g);
   // a relva de perto, só para o plano do chão
   const relva = yield* fazRelva(marcas.perto, V(ALI.x - 0.03, ALI.y + 1.12, ALI.z - 0.95), miudo() || fraco());
