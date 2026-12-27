@@ -14333,3 +14333,6 @@ face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco�
   sininho do «Sem Sotaque» parecia o sino do «O Silêncio», e «Um Furo» e «A Casa Inteira» não se entendiam; viraram um eco falando com outros dois (ideia do Pedro; o louro que veio antes não era deste mundo),
   a face do dado com uma gema só e uma casa de noite com as janelas acesas (não a do prólogo, que é um cubo com pontos). O «Par» entrou na mesma família: um, dois, três, quatro, cinco e o dado inteiro.
 - **Aprovado pelo Pedro (27/12):** o círculo de caneta e os vistos («ficou muito bom, muito melhor»).
+- **Um modelo só para o que se repete (pedido do Pedro, 27/12):** o dado saía diferente em cada ícone. Agora há uma função para o dado (copiado do da mão: laca preta, filete âmbar recuado, capas de latão, frente
+  grande com topo e lado estreitos e lisos, as expressões de `dierosto.ts`), usada em S17, S23, S26, S32 e S34; S12 a S16 têm o mesmo acabamento. O caderno da S03 e da S21 é o do jogo (`bookart.ts`). Também são um só: a
+  gema, o giz, o fogo e o braseiro, o papel, os balões e o vermelho da caneta. Ícone novo usa essas funções (`tools/conquistas_icones.mjs`), nunca redesenha.
