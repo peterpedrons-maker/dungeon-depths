@@ -1,0 +1,21 @@
+f='tools/conquistas_icones.mjs'; s=open(f).read()
+def sub(a,b):
+    global s
+    assert a in s, a[:90]
+    s=s.replace(a,b,1)
+sub("const l = mix(8.6, 1.3, v ** 0.62);","const l = mix(8.8, 0.9, v);")
+sub("      { m: 'aro', f: uniao(...A.map((an) => em(cone(1.2, 2.4, 1, 0.3), ...no(an, 9.2, Q)))) },\n      ...A.map((an) => ({ m: 'gema', f: em(giraY(octa(4.1, 5), 0.3), ...no(an, 13.4, Q)) })),","      ...A.map((an) => ({ m: 'gema', f: em(giraY(octa(4, 5.6), 0.3), ...no(an, 13.4, Q)) })),")
+sub("casca([[Q, -11.5], [Q, -5.5]], 1.2)","casca([[Q, -12], [Q, -6]], 1.2)")
+sub("cx: 32, cy: 34, pitch: 0.42, amb: 0.26 });\n    brilho(a, 30, 28, 2);","cx: 32, cy: 34, pitch: 0.4, amb: 0.3 });")
+sub("ouro: { r: R.ouro, s: 0.45, g: 12, t: manchas(0.12, 3) }, aro: { r: R.ouro.slice(1), s: 0.5, g: 14 }, gema","ouro: { r: R.ouro.slice(1), s: 0.3, g: 12 }, aro: { r: R.ouro.slice(2), s: 0.4, g: 14 }, gema")
+sub("glifo(a, gl('perg'), 44.5, 18, { s: 6, r: 1.45, w: 2, cor: '#2a2140' });","glifo(a, gl('perg'), 44, 18, { s: 6, r: 1.45, w: 1, cor: '#2a2140' });")
+sub("glifo(a, gl('igual'), 31.5, 32,","glifo(a, gl('igual'), 32, 32,")
+sub("gl('bom'), 41, 21, { s: 6, h: 9, r: 1.45, w: 2, wf: 2,","gl('bom'), 41, 21, { s: 5, h: 9, r: 1.45, w: 1, wf: 1,")
+sub("gl('amigo'), 23, 39, { s: 6, h: 8, r: 1.45, w: 2, wf: 2, cor: '#1c2440', moldura: '#3c4a78' }","gl('amigo'), 23, 39, { s: 5, h: 8, r: 1.45, w: 1, wf: 1, cor: '#141a30', moldura: '#2c3a68' }")
+sub("// a corda: três voltas na cintura e duas que se cruzam por cima, na frente","// a corda: três voltas apertadas, do ombro à saia, e o nó na frente")
+sub("[volta(-3.4), volta(-0.4), volta(-1.8, 0.5), volta(-1.8, -0.5)]","[volta(3.4, 0.1), volta(-2, -0.1), volta(-7.4, 0.1)]")
+sub("em(elipse(3.6, 3, 2.6), 0, -1.6, 14.6), capsula([-1, -3, 15.4], [-3.4, -12, 17.6], 1.3), capsula([1.4, -3, 15.4], [4.6, -10, 17], 1.3)","em(elipse(3.2, 2.9, 2.6), 0, -2, 14.6), capsula([-1, -3, 15.4], [-2.4, -11.6, 17.8], 1.2), capsula([1.4, -3, 15.4], [3.2, -9.4, 17], 1.2)")
+sub("'#605b67', '#7a757f', '#969099']","'#645f6b', '#827d87', '#a5a0a8']")
+sub("const [cw, ch] = [290, 176];","const [cw, ch] = [300, 176];")
+sub("f.texto(NOME[id], x + 44, y + 132, '#f0ebdc', NOME[id].length > 18 ? 1 : 2);","f.texto(NOME[id], x + 42, y + 132, '#f0ebdc');")
+open(f,'w').write(s)
