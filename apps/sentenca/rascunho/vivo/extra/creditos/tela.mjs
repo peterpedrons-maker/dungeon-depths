@@ -1,0 +1,36 @@
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [id, w, h] = process.argv.slice(2);
+const DIR = '/tmp/claude-0/s/744101831698/scratchpad/creditos/';
+const main = await (await fetch('http://127.0.0.1:5321/src/boot.tsx')).text();
+const dom = main.match(/"([^"]*react-dom_client[^"]*)"/)[1];
+const tela = await (await fetch('http://127.0.0.1:5321/src/ui/final/FinalScreen.tsx')).text();
+const react = tela.match(/"([^"]*deps\/react\.js[^"]*)"/)[1];
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--disable-gpu'] });
+const p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: +h < 500 });
+p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
+await p.route('**/teste.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<body><div id="root"></div></body>' }));
+await p.goto('http://127.0.0.1:5321/teste.html?lang=pt');
+await p.evaluate(async ([id, dom, react]) => {
+  window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (x) => x;
+  await import('/src/index.css'); 
+  const [R, D, S, F, C] = await Promise.all([import(react), import(dom), import('/src/story/final.ts'), import('/src/ui/final/FinalScreen.tsx'), import('/src/story/config.ts')]);
+  C.config.set('lang', 'pt');
+  const t0 = performance.now(); window.log = [];
+  S.finalStore.set({ id, marca: [], som: (k, v) => window.log.push([+((performance.now() - t0) / 1000).toFixed(1), k, +(+v).toFixed(1)]) });
+  const root = (D.createRoot ?? D.default.createRoot)(document.getElementById('root'));
+  root.render((R.createElement ?? R.default.createElement)(F.default, { id, fim: () => window.log.push([+((performance.now() - t0) / 1000).toFixed(1), 'FIM', 0]) }));
+}, [id, dom, react]);
+const foto = async (n) => p.screenshot({ path: `${DIR}t_${id}_${n}.png` });
+await p.waitForTimeout(3500); await foto(0);
+await p.waitForSelector('.final-mural', { timeout: 30000 });
+for (const [n, ms] of [[1, 1000], [2, 3500], [3, 7000]]) { await p.waitForTimeout(ms); await foto(n); console.log(n, await p.getAttribute('.final-mural', 'aria-label')); }
+await p.keyboard.down('Space'); await p.waitForTimeout(3000); await p.keyboard.up('Space'); await foto(4);
+await p.waitForTimeout(400); 
+await p.keyboard.down('Space'); await p.waitForFunction(() => !document.querySelector('.final-mural'), null, { timeout: 40000 }); await p.keyboard.up('Space');
+await p.waitForFunction(() => window.log.some((x) => x[1] === 'FIM'), null, { timeout: 20000 });
+console.log(JSON.stringify(await p.evaluate(() => window.log)));
+fs.writeFileSync(DIR + 'ultimas.txt', [0, 1, 2, 3, 4].map((n) => `${DIR}t_${id}_${n}.png`).join('\n'));
+await b.close();

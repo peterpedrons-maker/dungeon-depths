@@ -1,0 +1,26 @@
+// perfil da abertura: node perfil.mjs <porta> <query> <nome>
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [porta, q, nome] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 480, height: 270 } });
+const cons = []; const t00 = Date.now();
+p.on('console', (m) => { if (/placa de|coplanar|ms/.test(m.text())) cons.push([Date.now() - t00, m.text().slice(0, 200)]); });
+const c = await p.context().newCDPSession(p);
+await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 1000 });
+await p.goto('about:blank'); await c.send('Profiler.start');
+const t0 = Date.now();
+await p.goto(`http://127.0.0.1:${porta}/?${q}`, { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd, null, { timeout: 120000, polling: 100 }); const t1 = Date.now() - t0;
+await p.waitForFunction(() => window.__mdd.progs && window.__mdd.progs().warm !== 'no', null, { timeout: 120000, polling: 100 }).catch(() => 0); const t2 = Date.now() - t0;
+await p.waitForFunction(() => window.__mdd.progs().warm === 'done', null, { timeout: 200000, polling: 100 }).catch(() => 0); const t3 = Date.now() - t0;
+const { profile } = await c.send('Profiler.stop');
+console.log(nome, 'cena pronta', t1, 'aquecer', t2, 'fim', t3, JSON.stringify(await p.evaluate(() => window.__mdd.progs()))); cons.forEach((x) => console.log(' ', ...x));
+await b.close();
+writeFileSync(new URL(`./${nome}.cpuprofile`, import.meta.url), JSON.stringify(profile));
+const N = new Map(profile.nodes.map((n) => [n.id, n])); const par = new Map(); profile.nodes.forEach((n) => n.children?.forEach((k) => par.set(k, n.id)));
+const self = new Map(), tot = new Map(), fself = new Map();
+const cut = (u) => u.replace(/.*\/src\//, '').replace(/.*node_modules\//, '').replace(/\?.*/, '');
+profile.samples.forEach((id, i) => { const d = (profile.timeDeltas[i] || 0) / 1000; let n = N.get(id); const k = n.callFrame.functionName + ' ' + cut(n.callFrame.url) + ':' + n.callFrame.lineNumber; self.set(k, (self.get(k) || 0) + d); const seen = new Set(); for (let x = id; x !== undefined; x = par.get(x)) { const m = N.get(x).callFrame; const kk = m.functionName + ' ' + cut(m.url) + ':' + m.lineNumber; if (!seen.has(kk)) { seen.add(kk); tot.set(kk, (tot.get(kk) || 0) + d); } } });
+const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${v.toFixed(0).padStart(7)} ${k}`).join('\n');
+writeFileSync(new URL(`./${nome}.txt`, import.meta.url), 'SELF\n' + top(self, 60) + '\nTOTAL\n' + top(tot, 160));

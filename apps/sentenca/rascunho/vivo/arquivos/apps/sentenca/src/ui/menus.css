@@ -1,0 +1,456 @@
+/* ── MENUS: O KIT DA INTERFACE (DESIGN.md §155; INTERFACE.md §3 e §5; DIRECAO_DE_ARTE.md §4.11) ─────────────────────────────────────────
+   Pedra é o mundo; papel é o jogador. As peças (tábuas, estela, teclas, folhas, rebaixos, o fio dos títulos) são PINTADAS pixel a pixel uma
+   vez por tamanho (ui/uikit.ts) e entram como fundo estático, no pixel da letra dos menus (--kp). As opções são PALAVRAS TALHADAS em marfim com
+   um sulco embaixo; a escolhida ACENDE como as frases do jogo: o fogo corre pelo sulco (em degraus), a palavra fica dourada e uma brasa pula
+   para o começo do sulco. Nada muda de tamanho ao ganhar foco (o toque cai sempre na peça certa). */
+:root {
+  --st-face: #1d1922; /* ardósia */
+  --st-deep: #0e0b12;
+  --st-hi: #8a8278; /* quina iluminada */
+  --st-mid: #6e6862;
+  --st-lo: #3e3a38;
+  --st-dark: #2a2628;
+  --gold: #ffd36b;
+  --gold-old: #c9a35a;
+  --ember: #ff8a3a;
+  --chalk: #efe6d0;
+  --marfim: #e9dcbc; /* a palavra talhada, apagada (o marfim das frases acendíveis) */
+  --ink: #3a2214; /* a tinta do caderno */
+  --ink2: #6a4428;
+  --rubric: #a8321a;
+  --kp: 2px;
+  --carve: calc(var(--kp) * -0.5) calc(var(--kp) * -0.5) 0 rgba(5, 4, 10, 0.9), var(--kp) var(--kp) 0 #05040a;
+  --lit: var(--kp) var(--kp) 0 #2a1206, 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.45);
+}
+
+/* véu: o jogo escurece por baixo */
+.mnu-veil { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box;
+  background: rgba(5, 4, 10, 0.62); }
+.mnu-veil.top { z-index: 45; background: rgba(5, 4, 10, 0.55); }
+.mnu-veil.pause { background: rgba(5, 4, 10, 0.7); }
+
+/* a TÁBUA de pedra. Sem o kit (o teste de desempenho) continua a moldura de 9 pedaços de antes (frames.css) */
+.board { position: relative; box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: calc(10px * var(--ui)) calc(14px * var(--ui)); color: var(--chalk); text-align: center; background: var(--st-face);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), radial-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1px);
+  background-size: 7px 7px, 5px 5px; background-position: 0 0, 3px 2px; background-clip: padding-box;
+  border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch;
+  box-shadow: 6px 6px 0 rgba(5, 4, 10, 0.8); animation: board-in 0.22s steps(4); }
+/* com o kit: a pedra pintada é o fundo (com a sombra e as lascas dentro da imagem); a tábua ASSENTA, em degraus, como pedra posta no lugar */
+.kit { background-color: transparent; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.board.kit { border: 0; border-image: none; box-shadow: none; background-clip: border-box;
+  padding: calc(var(--kp) * 12) calc(var(--kp) * 16) calc(var(--kp) * 14) calc(var(--kp) * 14); animation: slab-in 0.3s steps(5) both; }
+@keyframes slab-in { 0% { opacity: 0; transform: translateY(calc(var(--kp) * -6)); } 60% { opacity: 1; transform: translateY(var(--kp)); } 100% { opacity: 1; transform: none; } }
+/* a tela inicial aparece DEPOIS do cenário (DESIGN.md §80): o preto se abre, o logo surge no lugar e o menu em seguida, sem subir de baixo */
+@keyframes title-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes board-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.board-s { width: min(calc(420px * var(--ui)), 92vw); }
+.board-s.board-q-b { width: min(calc(540px * var(--ui)), 92vw); }
+.board-q-b .row-btns { flex-wrap: nowrap; }
+.board-q-b .row-btns .plq { min-width: 0; }
+.board-w { width: min(calc(820px * var(--ui)), 96vw); }
+/* tábua grande (configurações, espaços, créditos): o título, as abas e o Voltar ficam SEMPRE à vista; só o meio rola, com uma barra de
+   pedra fina (antes a tábua inteira rolava junto com a lista: duas barras e o Voltar sumindo embaixo em janela baixa ou estreita) */
+.board-w { display: flex; flex-direction: column; overflow: hidden; }
+.board-w > h2, .board-w > .tabs, .board-w > .row-btns { flex: none; }
+.board-w > .opts-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.opts-wrap > .opts, .board-w > .slots, .board-w > .credits-t { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a534e transparent; }
+.board-w .more.above {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.55) 14px, #000 34px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.55) calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.55) 14px, #000 34px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.55) calc(100% - 14px), transparent 100%); }
+.board-w .more:not(.above) { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), rgba(0, 0, 0, 0.55) calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 34px), rgba(0, 0, 0, 0.55) calc(100% - 14px), transparent 100%); }
+.board-w .above:not(.more) { -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.55) 14px, #000 34px);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, 0.55) 14px, #000 34px); }
+.board-w > .row-btns { position: relative; }
+.board-w.more-below > .row-btns::before { content: ''; position: absolute; left: 50%; top: calc(-9px * var(--ui)); width: 4px; height: 4px; margin-left: -2px;
+  background: var(--gold-old); box-shadow: -10px 0 0 var(--gold-old), 10px 0 0 var(--gold-old), 1px 1px 0 #05040a; animation: more-bob 1.2s steps(2) infinite; }
+@keyframes more-bob { 50% { transform: translateY(2px); opacity: 0.55; } }
+.board-w ::-webkit-scrollbar { width: 6px; }
+.board-w ::-webkit-scrollbar-track { background: transparent; }
+.board-w ::-webkit-scrollbar-thumb { background: #5a534e; }
+.board h2 { margin: 0 0 calc(10px * var(--ui)); font-size: var(--fl); font-weight: normal; color: var(--gold); text-shadow: 2px 2px 0 #05040a;
+  display: flex; align-items: center; justify-content: center; gap: 10px; }
+.board-q { margin: 4px 0 6px; font-size: var(--fl); text-shadow: 2px 2px 0 #05040a; }
+.board-sub { margin: 0 0 12px; font-size: var(--fm); opacity: 0.75; }
+.board.kit .board-q { color: var(--marfim); text-shadow: var(--carve); margin: calc(var(--kp) * 2) 0 calc(var(--kp) * 3); }
+.board.kit .board-sub { color: #b9ad94; opacity: 1; text-shadow: var(--kp) var(--kp) 0 #05040a; line-height: 1.4; }
+
+/* o TÍTULO da tábua: o nome em ouro velho e, embaixo, o fio talhado (o fio do caderno, com o rabicho de pena e a brasa no meio) */
+.board h2.kit-h { flex-direction: column; gap: calc(var(--kp) * 2); margin: 0 0 calc(var(--kp) * 6); color: var(--gold-old); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+.kit-h-t { display: flex; align-items: center; justify-content: center; gap: calc(var(--kp) * 5); }
+.kit-h-t svg { flex: none; }
+.kit-rule { display: block; align-self: stretch; height: calc(var(--kp) * 11); margin: 0 calc(var(--kp) * 4); background-repeat: no-repeat; image-rendering: pixelated; }
+@media (max-height: 520px) { .board h2.kit-h { font-size: var(--fm); margin-bottom: calc(var(--kp) * 3); } .kit-h-t svg { width: calc(var(--kp) * 12); height: calc(var(--kp) * 12); } }
+
+/* o SULCO embaixo do texto de uma peça e o fogo que corre nele */
+.gt { position: relative; display: inline-block; }
+.groove { position: absolute; left: calc(var(--kp) * -2); right: calc(var(--kp) * -2); bottom: calc(var(--kp) * -3); height: var(--kp);
+  background: rgba(5, 4, 10, 0.5); box-shadow: 0 var(--kp) 0 rgba(170, 158, 140, 0.1); pointer-events: none; }
+.groove::after { content: ''; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left center;
+  background: linear-gradient(90deg, var(--ember), var(--gold) 28%, #ffe7a8 60%, var(--gold)); box-shadow: 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.55);
+  transition: transform 0.32s steps(8); }
+/* a frente do fogo: um ponto branco-dourado que corre na ponta e fica tremulando no fim */
+.groove::before { content: ''; position: absolute; z-index: 1; left: 0; top: calc(var(--kp) * -1); width: calc(var(--kp) * 2); height: calc(var(--kp) * 3);
+  background: #fff3cc; box-shadow: 0 0 calc(var(--kp) * 3) #ffb048; opacity: 0; transition: left 0.32s steps(8), opacity 0.05s steps(1); }
+@keyframes flame-tip { 50% { opacity: 0.55; transform: translateY(calc(var(--kp) * -1)); } }
+
+/* a BRASA que pula de opção em opção (Menus.tsx, moveEmber) */
+.mnu-ember { position: absolute; left: 0; top: 0; z-index: 2; width: calc(var(--kp) * 3); height: calc(var(--kp) * 3); pointer-events: none; opacity: 0;
+  background: var(--ember); box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #ffd36b, 0 0 calc(var(--kp) * 4) rgba(255, 138, 58, 0.7);
+  transition: transform 0.15s steps(3); }
+.mnu-ember.on { opacity: 1; animation: ember-flick 0.7s steps(2) infinite; }
+@keyframes ember-flick { 50% { box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #fff3cc, 0 0 calc(var(--kp) * 6) rgba(255, 160, 72, 0.85); } }
+
+/* PALAVRA TALHADA (estela da tela inicial, pausa, idioma): sem caixa; marfim talhado; acesa quando escolhida */
+.rune { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%;
+  min-height: max(44px, calc(var(--fm) + var(--kp) * 12)); padding: 0 calc(var(--kp) * 8) var(--kp); margin: 0; border: 0; background: transparent;
+  font: inherit; font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); white-space: nowrap; cursor: pointer; outline: none;
+  -webkit-tap-highlight-color: transparent; }
+.rune-gold { color: #e6c27a; }
+.rune:focus { color: var(--gold); text-shadow: var(--lit); }
+.rune:focus .groove::after, .plq:focus .groove::after, .chip.on .groove::after, .tab.on .groove::after { transform: scaleX(1); }
+.rune:focus .groove::before, .plq:focus .groove::before { left: calc(100% - var(--kp) * 2); opacity: 1; animation: flame-tip 0.5s steps(2) 0.32s infinite; }
+.rune:active .gt { transform: translateY(var(--kp)); }
+.rune:disabled { color: #7d7466; opacity: 0.55; cursor: default; }
+.rune:disabled .groove { opacity: 0.5; }
+
+/* TECLA de pedra (botão). Sem o kit, a plaquinha de antes (borda de CSS) */
+.plq { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: calc(220px * var(--ui)); padding: calc(6px * var(--ui)) 18px; box-sizing: border-box;
+  font: inherit; font-size: var(--fm); color: var(--chalk); cursor: pointer; text-shadow: 2px 2px 0 #05040a; outline: none; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  background: #26212c; border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
+  box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
+.plq:not(.kit):focus, .plq:not(.kit):hover { border-color: var(--gold) var(--gold-old) #6a5024 #c9a35a; color: #fff6dc; background: #2e2733; }
+.plq.kit { border: 0; box-shadow: none; min-height: max(44px, calc(var(--fm) + var(--kp) * 14)); padding: calc(var(--kp) * 3) calc(var(--kp) * 11) calc(var(--kp) * 6) calc(var(--kp) * 10);
+  color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+.plq.kit:focus { color: var(--gold); text-shadow: var(--lit); }
+.plq.kit:active:not(:disabled) .gt { transform: translateY(var(--kp)); }
+.plq:disabled { opacity: 0.38; cursor: default; }
+.plq-gold { color: var(--gold); }
+.plq.kit.plq-gold { color: #e6c27a; }
+/* a que apaga: o fogo do sulco é brasa vermelha, a palavra cor de brasa */
+.plq-danger .groove::after { background: linear-gradient(90deg, #6a1e10, var(--rubric) 30%, var(--ember)); box-shadow: 0 0 calc(var(--kp) * 3) rgba(200, 60, 30, 0.6); }
+.plq-danger .groove::before { background: #ffd0a0; }
+.plq.kit.plq-danger:focus { color: #ffb48a; text-shadow: var(--kp) var(--kp) 0 #2a0a04, 0 0 calc(var(--kp) * 3) rgba(220, 70, 30, 0.5); }
+/* "não sei", "apagar": a tecla lisa, sem sulco */
+.plq-plain .groove { visibility: hidden; }
+.plq:not(.kit).plq-plain { background: #1b1820; border-color: #4e4844 #2e2a2a #221e20 #403a38; }
+.plq-s { min-width: 0; }
+.plq-s:not(.kit) { font-size: var(--fs); padding: 4px 10px; }
+
+.title-list { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--kp) * 1); width: max-content; min-width: calc(200px * var(--ui)); max-width: 86vw; margin: 0 auto; }
+.row-btns { display: flex; justify-content: center; gap: calc(var(--kp) * 6); margin-top: calc(var(--kp) * 6); flex-wrap: wrap; }
+.row-btns.left { justify-content: flex-start; }
+.row-btns .plq { min-width: calc(130px * var(--ui)); }
+
+/* ── TELA INICIAL: a ESTELA no poço, com as opções talhadas ── */
+.title-scr { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  background: linear-gradient(90deg, rgba(5, 4, 10, 0.6) 0%, rgba(5, 4, 10, 0.3) 40%, rgba(5, 4, 10, 0) 65%); }
+.title-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-left: 7vw; padding-bottom: 3vh; animation: title-in 0.7s steps(6) 0.95s both; }
+.title-stele { position: relative; padding: calc(var(--kp) * 15) calc(var(--kp) * 16) calc(var(--kp) * 17) calc(var(--kp) * 15); }
+.title-stele:not(.kit) { background: var(--st-face); }
+.title-logo { align-self: stretch; display: flex; justify-content: center; padding-top: 5vh; pointer-events: none; animation: title-in 0.9s steps(7) 0.45s both;
+  background: linear-gradient(180deg, rgba(5, 4, 10, 0.55), rgba(5, 4, 10, 0)); }
+@media (max-height: 520px) { .title-logo { padding-top: 2vh; } .title-col { padding-bottom: 1vh; } .title-stele { padding-top: calc(var(--kp) * 11); padding-bottom: calc(var(--kp) * 12); } }
+@media (max-width: 700px) { .title-col { margin-left: 4vw; } }
+.logo { display: flex; line-height: 0; }
+.logo svg { display: block; overflow: visible; }
+
+/* ── ESPAÇOS: três folhas do caderno na pedra ── */
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--kp) * 7); padding: var(--kp) calc(var(--kp) * 2) calc(var(--kp) * 2); }
+.slot-col { display: flex; flex-direction: column; gap: calc(var(--kp) * 3); min-width: 0; animation: leaf-in 0.3s steps(4) both; }
+.slot-col:nth-child(2) { animation-delay: 0.06s; margin-top: calc(var(--kp) * 2); }
+.slot-col:nth-child(3) { animation-delay: 0.12s; margin-top: var(--kp); }
+@keyframes leaf-in { from { opacity: 0; transform: translateY(calc(var(--kp) * 4)); } to { opacity: 1; transform: none; } }
+.slot { display: flex; flex-direction: column; align-items: stretch; gap: var(--kp); padding: calc(var(--kp) * 6) calc(var(--kp) * 7) calc(var(--kp) * 6) calc(var(--kp) * 6);
+  text-align: left; min-width: 0; color: var(--ink); text-shadow: none; }
+.slot:not(.kit) { background: #e3bb84; }
+/* a miniatura colada com dois pedaços de fita */
+.slot-thumb { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: #0b0912;
+  border: var(--kp) solid #2a1a10; margin-bottom: calc(var(--kp) * 2); }
+.slot-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+.slot-thumb::before, .slot-thumb::after { content: ''; position: absolute; top: calc(var(--kp) * -4); width: calc(var(--kp) * 16); height: calc(var(--kp) * 7);
+  background: var(--kit-tape) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.slot-thumb::before { left: calc(var(--kp) * -5); }
+.slot-thumb::after { right: calc(var(--kp) * -5); top: calc(var(--kp) * -3); }
+.slot-thumb span { font-size: var(--fm); color: rgba(90, 64, 44, 0.75); }
+/* espaço vazio: o lugar da miniatura riscado a lápis, sem fita */
+.empty .slot-thumb { background: transparent; border: var(--kp) dashed rgba(90, 70, 52, 0.45); }
+.empty .slot-thumb::before, .empty .slot-thumb::after { display: none; }
+.slot b { font-size: var(--fm); font-weight: normal; color: var(--ink); padding-bottom: var(--kp); border-bottom: var(--kp) solid rgba(122, 80, 48, 0.35); }
+.last .slot b { color: var(--rubric); }
+.slot ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs); line-height: 1.5; min-height: 6em; color: var(--ink2); }
+.slot li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .gems { display: flex; align-items: center; gap: 6px; }
+.slot .dim { color: rgba(106, 68, 40, 0.75); }
+.slot-btns { display: flex; gap: calc(var(--kp) * 2); }
+.slot-btns .plq { flex: 1; padding-left: calc(var(--kp) * 4); padding-right: calc(var(--kp) * 5); }
+@media (min-height: 521px) { .slot ul, .slot li { font-size: var(--fm); line-height: 1.35; } .slot ul { min-height: 5.4em; } }
+@media (max-height: 520px) {
+  .slot ul { min-height: 0; line-height: 1.3; }
+  .slot-thumb { aspect-ratio: 16 / 7; }
+  .slot-btns .plq { font-size: var(--fs); }
+}
+
+/* ── CONFIGURAÇÕES (DESIGN.md §88, refeitas no kit, §155) ──
+   As abas são teclas de pedra em cima de uma LAJE cavada (o rebaixo pintado); a escolhida fica acesa e afundada. Cada opção é uma linha da
+   laje: o nome em marfim à esquerda, as escolhas num SULCO talhado à direita, onde a escolhida é a tecla que sobe com o sulco aceso. A linha
+   em que se está ganha a brasa antes do nome. Os ajustes são um sulco com o fogo correndo até um PESO de pedra (arrasta-se). */
+.settings { text-align: left; --slab: #25202b; --b: calc(3 * var(--px, 1px)); --b2: var(--kp); --dot: calc(var(--kp) * 3); }
+.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--kp) * 2); justify-content: center; padding: 0 calc(var(--kp) * 4); position: relative; z-index: 1;
+  margin-bottom: calc(var(--kp) * -2); }
+.tab { position: relative; display: inline-flex; align-items: center; gap: calc(var(--kp) * 3); font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none;
+  padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 6) calc(var(--kp) * 7); min-height: 44px; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  -webkit-tap-highlight-color: transparent; }
+.tab:not(.kit) { background: #17141b; }
+.tab svg { opacity: 0.6; width: 24px; height: 24px; flex: none; }
+.tab:focus-visible { color: var(--chalk); }
+@media (hover: hover) { .tab:hover { color: var(--chalk); } }
+.tab:hover svg, .tab:focus-visible svg, .tab.on svg { opacity: 1; }
+.tab.on { color: var(--gold); text-shadow: var(--lit); transform: translateY(var(--kp)); }
+/* a laje cavada */
+.opts-wrap { padding: calc(var(--kp) * 3) calc(var(--kp) * 3) calc(var(--kp) * 2); }
+.opts-wrap:not(.kit) { background: var(--slab); }
+.opts { display: flex; flex-direction: column; min-height: 120px; padding: var(--kp) calc(var(--kp) * 3); }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--kp) * 2) calc(var(--kp) * 2) calc(var(--kp) * 2) var(--kp);
+  border-bottom: var(--kp) solid rgba(5, 4, 10, 0.55); box-shadow: 0 var(--kp) 0 rgba(150, 140, 128, 0.07); }
+.opt:last-child { border-bottom: 0; box-shadow: none; }
+.opt-l { font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); }
+.opt-l::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: calc(var(--kp) * 4); vertical-align: middle; background: transparent; }
+/* a linha em que se está: pelo teclado (a brasa acesa) ou com o mouse por cima (a brasa mais apagada); no toque, nada fica marcado */
+.opt:has(:focus-visible) .opt-l { color: #fff6dc; }
+.opt:has(:focus-visible) .opt-l::before { background: var(--ember); box-shadow: inset var(--kp) var(--kp) 0 #ffd36b, 0 0 calc(var(--kp) * 4) rgba(255, 138, 58, 0.7); animation: ember-dot 0.7s steps(2) infinite; }
+@keyframes ember-dot { 50% { box-shadow: inset var(--kp) var(--kp) 0 #fff3cc, 0 0 calc(var(--kp) * 6) rgba(255, 160, 72, 0.9); } }
+@media (hover: hover) {
+  .opt:hover .opt-l { color: #fff6dc; }
+  .opt:hover:not(:has(:focus-visible)) .opt-l::before { background: #8a4a1c; }
+}
+.opt-h { margin: calc(var(--kp) * 6) var(--kp) 0; padding-bottom: calc(var(--kp) * 2); font-size: var(--fm); color: var(--gold-old); text-shadow: var(--kp) var(--kp) 0 #05040a;
+  border-bottom: var(--kp) solid rgba(5, 4, 10, 0.7); box-shadow: 0 var(--kp) 0 rgba(150, 140, 128, 0.12); }
+.opt-note { margin: calc(var(--kp) * 3) var(--kp) var(--kp); font-size: var(--fs); color: #b9ad94; }
+/* o sulco das escolhas: a pedra cavada */
+.choice { display: flex; gap: var(--kp); flex-wrap: wrap; justify-content: flex-end; padding: var(--kp); background: #0e0b12;
+  border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; }
+.chip { position: relative; font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  padding: calc(var(--kp) * 2) calc(var(--kp) * 7) calc(var(--kp) * 4) calc(var(--kp) * 6); border: 0; -webkit-tap-highlight-color: transparent; }
+.chip:not(.on) { background-image: none !important; background-color: transparent; }
+.chip .groove { opacity: 0; }
+@media (hover: hover) { .chip:hover:not(:disabled):not(.on) { color: var(--chalk); } }
+.chip:focus-visible:not(.on) { color: var(--chalk); }
+.chip:focus-visible:not(.on) .groove { opacity: 1; }
+.chip.on { color: var(--gold); text-shadow: var(--lit); }
+.chip.on .groove { opacity: 1; }
+.chip.on:not(.kit) { background: #2e2733; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+@media (pointer: coarse) { .chip { min-height: 44px; } }
+/* ajuste: as duas teclas pequenas e, entre elas, o sulco com o fogo até o peso; o número em seguida */
+.adj { display: flex; align-items: center; gap: calc(var(--kp) * 3); outline: none; padding: var(--kp); border: var(--kp) solid transparent; }
+.adj:focus-visible { border-color: rgba(201, 163, 90, 0.5); }
+.adj-b { position: relative; flex: none; width: calc(var(--kp) * 14); height: calc(var(--kp) * 14); padding: 0; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+.adj-b:not(.kit) { background: #2a2530; }
+@media (pointer: coarse) { .adj-b { width: 44px; height: 44px; } }
+.adj-b:active { transform: translateY(var(--kp)); }
+.adj-b::after { content: ''; position: absolute; left: 50%; top: 45%; width: 0; height: 0; border: calc(var(--kp) * 3) solid transparent; transform: translate(-50%, -50%); }
+.adj-b.l::after { border-right-color: var(--marfim); margin-left: calc(var(--kp) * -1.5); }
+.adj-b.r::after { border-left-color: var(--marfim); margin-left: calc(var(--kp) * 1.5); }
+.adj-track { position: relative; flex: none; width: calc(var(--kp) * 62); height: calc(var(--kp) * 7); box-sizing: border-box; cursor: pointer; touch-action: none;
+  background: #0e0b12; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n))); }
+@media (pointer: coarse) { .adj-track { height: 44px; background-clip: content-box; padding: calc((44px - var(--kp) * 7) / 2) 0; border-width: 0; } .adj-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--kp) * 7); margin-top: calc(var(--kp) * -3.5); box-sizing: border-box; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; pointer-events: none; } }
+.adj-fire { position: absolute; left: var(--kp); top: 50%; height: calc(var(--kp) * 3); margin-top: calc(var(--kp) * -1.5); width: calc((100% - var(--kp) * 2) * var(--t));
+  background: linear-gradient(90deg, #a8321a, var(--ember) 20%, var(--gold) 55%, #ffe7a8); box-shadow: 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.5); pointer-events: none; }
+/* o peso: a argola em cima, o corpo em trapézio (ui/uikit.ts) */
+.adj-w { position: absolute; top: 50%; left: calc(var(--kp) + (100% - var(--kp) * 2) * var(--t)); width: calc(var(--kp) * 9); height: calc(var(--kp) * 11);
+  margin: calc(var(--kp) * -7) 0 0 calc(var(--kp) * -4.5); background: var(--kit-weight) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.8)); }
+.adj-v { min-width: 4.5em; text-align: left; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+@media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { min-width: 3em; } }
+/* tecla de pedra (remapear) */
+.keycap { min-width: 7em; font: inherit; font-size: var(--fm); color: var(--marfim); cursor: pointer; outline: none; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  padding: calc(var(--kp) * 3) calc(var(--kp) * 8) calc(var(--kp) * 6); }
+.keycap:not(.kit) { background: #2a2530; }
+.keycap:focus { color: var(--gold); text-shadow: var(--lit); }
+@media (hover: hover) { .keycap:hover { color: var(--gold); } }
+.keycap.wait { color: var(--gold); animation: blink 0.9s steps(2) infinite; }
+
+.credits-b { text-align: left; }
+.credits-t { font-size: var(--fm); line-height: 1.45; color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+/* a lista inteira (Menus.tsx, CreditosLista): o título em ouro, o nome em marfim, e o que é dele mais apagado. Na tábua, em duas colunas; na que sobe, um por baixo do outro */
+.cred-g dl, .cred-g dd, .cred-g p { margin: 0; }
+.cred-g dt { color: #fff6e0; }
+.cred-g dd, .cred-n { color: #b9ad99; }
+.cred-g h3 { font-size: var(--fl); font-weight: normal; color: var(--gold); }
+.credits-t .cred-g + .cred-g { margin-top: 22px; }
+.credits-t h3 { margin: 0 0 6px; }
+.credits-t dl > div { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: calc(var(--kp) * 6); padding: 2px 0; }
+.credits-t .cred-n { margin: 6px 0; }
+
+/* ── o dado salvando (DESIGN.md §115): o dado 2D dando pulinhos sobre o sulco que a luz enche; entra e sai em degraus ── */
+.saving { position: absolute; right: 16px; top: 12px; z-index: 18; pointer-events: none; animation: saving 2.4s steps(1) forwards;
+  filter: drop-shadow(2px 2px 0 rgba(5, 4, 10, 0.8)); }
+@media (pointer: coarse) { .saving { top: 66px; right: 12px; } }
+.saving { padding: 4px 10px 4px 4px; background: rgba(11, 9, 18, 0.55); }
+@keyframes saving { 0% { opacity: 0; transform: translateY(-6px); } 6% { opacity: 0.5; transform: translateY(-3px); } 10%, 88% { opacity: 1; transform: none; } 94% { opacity: 0.5; } 100% { opacity: 0; } }
+
+/* botão de pausa (celular: o ÚNICO fixo na tela) e o do diário (só depois do caderno) */
+.hudbtns { position: absolute; right: 10px; top: 10px; display: flex; gap: 8px; }
+.hudbtns button { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+  -webkit-tap-highlight-color: transparent; background: var(--st-face); border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
+  box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
+.hudbtns button:active { transform: translate(1px, 1px); }
+.hudbtns .badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; font-size: var(--fs);
+  line-height: 15px; color: #1a0e08; background: var(--gold); }
+@media (max-height: 420px) { .hudbtns button { width: 36px; height: 36px; } }
+/* com o kit (DESIGN.md §155): a tecla de pedra pintada, quadrada, com o ícone; nunca menos de 44 px (o dedo), também no celular baixo */
+.hudbtns button.kit { width: max(44px, calc(var(--kp) * 23)); height: max(44px, calc(var(--kp) * 23)); border: 0; box-shadow: none; padding: 0 0 calc(var(--kp) * 3);
+  background-color: transparent; image-rendering: pixelated; }
+.hudbtns button.kit svg { filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.7)); }
+.hudbtns button.kit:active { transform: translateY(var(--kp)); }
+/* o fim da demonstração: a tábua do kit no meio (ou embaixo, por cima do cartão de capítulo) */
+.done .done-b .row-btns { margin-top: calc(var(--kp) * 4); }
+.done .done-b .board-sub { margin-bottom: 0; }
+
+/* acessibilidade: mira só quando há algo a fazer (se o jogador quiser) */
+:root[data-cross='0'] .crosshair:not(.on) { display: none; }
+.crosshair.on { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: transparent; border: 2px solid #ffd36b; box-sizing: border-box; box-shadow: 0 0 0 1px #0b0912; }
+/* MIRA DE FOGO: sobre uma frase que o Fogo acende, a mira vira o ícone de acender (pulsando de leve) */
+.crosshair.fire { width: calc(44px * var(--ui, 1)); height: calc(44px * var(--ui, 1)); margin: calc(-22px * var(--ui, 1)) 0 0 calc(-22px * var(--ui, 1));
+  border: 0; background: transparent; box-shadow: none; opacity: 1; animation: crossFire 0.9s ease-in-out infinite alternate; }
+.crosshair.fire svg { width: 100%; height: 100%; display: block; }
+@keyframes crossFire { from { filter: drop-shadow(0 0 2px #ff8a3a); } to { filter: drop-shadow(0 0 6px #ffb048); } }
+
+/* acessibilidade: glifos da interface com mais contraste */
+:root[data-contrast='1'] .dlg-glyphs svg, :root[data-contrast='1'] .toast svg, :root[data-contrast='1'] .quiz svg { filter: brightness(1.35) contrast(1.4); }
+
+/* o nome da opção e as escolhas na MESMA letra (no celular a escolha saía com a metade do tamanho do nome; agora também dá para tocar);
+   no celular baixo, as abas cabem numa linha */
+.chip, .keycap, .adj-v { font-size: var(--fm); }
+/* no celular deitado, as abas de fora mostram só o ícone (o nome fica na aba escolhida), e cabem numa linha */
+@media (max-height: 520px) { .tabs { flex-wrap: nowrap; } .tab:not(.on) .gt { display: none; } .tab:not(.on) { padding-left: calc(var(--kp) * 6); padding-right: calc(var(--kp) * 7); } }
+
+/* tela inicial: as opções somem quando a transição começa */
+.title-scr { transition: opacity 0.35s steps(4); }
+.title-scr.leaving { opacity: 0; pointer-events: none; }
+.title-scr.rolling { background: linear-gradient(90deg, rgba(5, 4, 10, 0.7) 0%, rgba(5, 4, 10, 0.35) 50%, rgba(5, 4, 10, 0) 80%); }
+/* créditos que sobem (a câmera gira em volta do dado) */
+.credits-roll { position: absolute; left: 6vw; top: 0; bottom: 0; width: min(calc(440px * var(--ui)), 60vw); display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; gap: 12px; padding-bottom: 4vh; z-index: 41; }
+.roll-win { position: relative; flex: 1; width: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); }
+.roll-txt { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 44s linear infinite; text-shadow: 2px 2px 0 #05040a; }
+.roll-txt .logo { justify-content: center; margin-bottom: 30px; }
+.roll-txt { font-size: var(--fm); line-height: 1.35; }
+.roll-txt h3 { margin: 44px 0 12px; }
+.roll-txt dl > div { margin-bottom: 13px; }
+.roll-txt dd, .roll-txt .cred-n { text-wrap: balance; }
+.roll-txt .cred-n { margin: 0 0 14px; }
+@keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 90vh)); } }
+/* jogo novo: o branco do feixe vira o preto da cena de acordar */
+.white-in { position: absolute; inset: 0; z-index: 60; background: #f4f2ff; pointer-events: none; animation: whitein 1.1s steps(8) forwards; }
+@keyframes whitein { 0% { opacity: 1; background: #f4f2ff; } 45% { opacity: 1; background: #0b0912; } 100% { opacity: 0; background: #0b0912; } }
+
+/* A ABERTURA DA EDITORA (Pedra-Sabão) e a TELA DE CARREGAMENTO (DESIGN.md §80) */
+.splash { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 70; background: #0b0912; image-rendering: pixelated; cursor: default; }
+.loadscr { position: absolute; inset: 0; z-index: 45; }
+.loadscr.asked { cursor: pointer; }
+.loadgo { position: absolute; transform: translate(-50%, 0); font-size: var(--fl); font-weight: normal; color: #ffd36b; white-space: nowrap;
+  text-shadow: 2px 2px 0 #000; animation: blink 1.4s steps(2) infinite; pointer-events: none; }
+
+/* PULAR A INTRODUÇÃO (DESIGN.md §92): plaquinha de pedra no alto, à direita; segurar enche a faixa de ouro */
+.skipintro { position: absolute; right: 12px; top: 12px; z-index: 46; display: flex; align-items: center; gap: calc(8px * var(--ui, 1));
+  padding: 2px 12px 2px 6px; font-size: var(--fs); color: #cfc6b4; text-shadow: 2px 2px 0 #05040a; cursor: pointer; opacity: 0.78;
+  user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
+  border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.7); }
+.skipintro.holding { opacity: 1; color: #fff6dc; }
+.skipintro .keycap-hud { font-size: var(--fs); padding: 1px 5px 2px; }
+.skipintro-bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(3 * var(--px, 1px)); background: var(--gold); box-shadow: 0 0 6px #ffb048;
+  transform-origin: left center; transform: scaleX(0); }
+@media (pointer: coarse) { .skipintro { top: 62px; padding: 8px 14px 8px 10px; } }
+@media (pointer: coarse) and (max-height: 420px) { .skipintro { top: 54px; } }
+
+
+/* a escolha do IDIOMA na 1ª vez (src/i18n.ts): por cima de tudo, num fundo preto (vem antes da abertura da editora) */
+.mnu-veil.lang-pick { z-index: 80; background: #0b0912; }
+.lang-pick .lang-q { line-height: 1.6; margin: calc(4px * var(--ui)) 0 calc(10px * var(--ui)); }
+/* ── O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102) ── */
+/* durante o passeio: uma faixa pequena no alto e uma camada invisível que segura os toques (ninguém mexe na câmera) */
+.bench-run { position: absolute; inset: 0; z-index: 50; pointer-events: auto; touch-action: none; }
+.bench-run p { position: relative; margin: calc(6px * var(--ui)) 0 0 calc(10px * var(--ui)); font-size: var(--fs); color: var(--chalk); text-shadow: 2px 2px 0 #05040a; }
+.bench-run .bench-dim { opacity: 0.7; margin-top: 2px; }
+.bench-bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(5, 4, 10, 0.6); }
+.bench-bar i { display: block; height: 100%; background: var(--gold); transition: width 0.3s steps(4); }
+.bench-veil { z-index: 50; }
+.bench-board { max-width: 96vw; }
+.bench-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; text-align: left; padding: 0 4px; }
+.bench-txt { text-align: left; opacity: 0.9; }
+.bench-dev { margin: 0 0 8px; font-size: var(--fs); line-height: 1.5; opacity: 0.85; }
+.bench-t { width: 100%; border-collapse: collapse; font-size: var(--fs); margin: 4px 0 8px; }
+.bench-t th { text-align: left; font-weight: normal; color: var(--gold-old); padding: 2px 6px; border-bottom: 2px solid var(--st-lo); }
+.bench-t td { padding: 3px 6px; border-bottom: 1px solid var(--st-dark); white-space: nowrap; }
+.bench-t tr.best td { color: var(--gold); }
+.bench-t tr.best td:first-child::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--gold); box-shadow: 1px 1px 0 #05040a; }
+.bench-t .v-fluido td:last-child { color: #a8d88a; }
+.bench-t .v-bom td:last-child { color: #d8d08a; }
+.bench-t .v-jogavel td:last-child { color: #e0a868; }
+.bench-t .v-pesado td:last-child { color: var(--ember); }
+.bench-rec { margin: 6px 0; font-size: var(--fm); color: var(--gold); text-shadow: 2px 2px 0 #05040a; }
+.bench-dim { font-size: var(--fs); opacity: 0.65; line-height: 1.4; }
+.bench-note { margin: 6px 0; font-size: var(--fs); color: #fff6dc; }
+.bench-warn { margin: 8px 0 0; font-size: var(--fm); color: var(--gold); text-align: center; text-shadow: 2px 2px 0 #05040a; }
+.bench-btns { flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.bench-btns .plq { min-width: calc(150px * var(--ui)); }
+
+/* O AVISO DE SALVAMENTO AUTOMÁTICO (DESIGN.md §115): o escuro, o dado salvando e duas linhas na fonte do jogo */
+.autosave { position: absolute; inset: 0; z-index: 69; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(10px * var(--ui, 1)); padding: 0 8vw; text-align: center; background: #0b0912; color: #efe6d0; cursor: default;
+  animation: autosavein 0.5s steps(5) both; }
+.autosave.out { animation: autosaveout 0.45s steps(5) forwards; }
+.autosave canvas { filter: drop-shadow(3px 3px 0 rgba(5, 4, 10, 0.9)); margin-bottom: calc(6px * var(--ui, 1)); }
+.autosave b { font-weight: normal; font-size: var(--fl); color: #ffd36b; text-shadow: 2px 2px 0 #05040a; }
+.autosave span { max-width: 34em; font-size: var(--fm); line-height: 1.45; color: #b8b0a0; text-shadow: 2px 2px 0 #05040a; }
+@keyframes autosavein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes autosaveout { from { opacity: 1; } to { opacity: 0; } }
+
+/* o dado salvando com «Salvando o jogo» ao lado (DESIGN.md §115): o texto na fonte do jogo, em ouro, com a sombra dura de sempre */
+.savebadge { display: flex; align-items: center; gap: calc(8px * var(--s, 1)); }
+.savebadge span { font-size: calc(var(--fm) * var(--s, 1) * 0.8); color: #ffd36b; text-shadow: 2px 2px 0 #05040a; white-space: nowrap;
+  animation: savetxt 1.1s steps(2) infinite; }
+@keyframes savetxt { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.autosave .savebadge span { font-size: var(--fl); }
+@media (pointer: coarse) { .saving .savebadge span { font-size: var(--fs); } }
+
+
+/* NO CELULAR DEITADO (altura curta): a tábua grande dá a altura toda para a lista. O Voltar sobe para o canto de cima à esquerda (na linha do
+   título), o título das configurações sai (as abas são o título) e as bordas da pedra ficam mais finas */
+@media (max-height: 520px) {
+  .board.kit { padding: calc(var(--kp) * 8) calc(var(--kp) * 12) calc(var(--kp) * 9) calc(var(--kp) * 10); }
+  .board-w.kit > .row-btns { position: absolute; z-index: 2; left: calc(var(--kp) * 9); top: calc(var(--kp) * 7); margin: 0; }
+  .board-w.kit > .row-btns .plq { min-width: 0; padding-left: calc(var(--kp) * 7); padding-right: calc(var(--kp) * 8); }
+  .board-w.kit.more-below > .row-btns::before { display: none; }
+  .board-w.kit > h2.kit-h { margin-left: calc(var(--kp) * 50); margin-right: calc(var(--kp) * 50); }
+  .settings.kit > h2.kit-h { display: none; }
+  .settings.kit > .tabs { padding-left: calc(var(--kp) * 50); }
+}
+/* por cima do cartão de capítulo: a tábua mais baixa, para não encostar nos glifos do cartão */
+.done.over-card { padding-bottom: 3vh; }
+.done.over-card .done-b { padding-top: calc(var(--kp) * 8); padding-bottom: calc(var(--kp) * 9); }
+.done.over-card .done-b h2.kit-h { font-size: var(--fm); margin-bottom: calc(var(--kp) * 3); }
+
+/* ── INSTALAR O JOGO (DESIGN.md §226): a tábua do convite, no celular. Os passos talhados na pedra: o número em ouro velho, o texto em marfim
+   e, no Compartilhar do Safari, o ícone do botão (desenhado no jeito dos ícones do jogo). Por cima da tela inicial e das configurações. */
+.mnu-veil.inst-veil { z-index: 46; background: rgba(5, 4, 10, 0.72); }
+.inst-b .board-sub { margin-bottom: calc(var(--kp) * 4); }
+.inst-steps { list-style: none; margin: 0 auto calc(var(--kp) * 2); padding: 0; display: flex; flex-direction: column; gap: calc(var(--kp) * 3);
+  width: fit-content; max-width: 100%; text-align: left; }
+.inst-steps li { display: flex; align-items: center; gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); line-height: 1.3; }
+.inst-n { flex: none; width: calc(var(--kp) * 9); text-align: right; color: var(--gold-old); }
+.inst-ico { flex: none; display: inline-flex; padding: calc(var(--kp) * 2); background: rgba(5, 4, 10, 0.35);
+  box-shadow: inset var(--kp) var(--kp) 0 #05040a, inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #3e3a38; }
+.inst-ico svg { width: calc(var(--kp) * 12); height: calc(var(--kp) * 12); }
+@media (max-height: 520px) {
+  .inst-b .board-sub { font-size: var(--fs); }
+  .inst-steps li { font-size: var(--fs); }
+  .inst-b .row-btns { margin-top: calc(var(--kp) * 4); }
+}
