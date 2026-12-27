@@ -451,7 +451,7 @@ const final: Final = function* (cx, palco) {
   yield 9;
   const H = yield* fazCasaAberta(cx, palco);
   yield 10;
-  const F = fazLaFora(H, dado, papelDela(), () => cx.rt.height < 230);
+  const F = yield* fazLaFora(H, dado, papelDela(), () => cx.rt.height < 230);
   palco.acende([F.lume], H.c.g);
   yield 12;
 };
