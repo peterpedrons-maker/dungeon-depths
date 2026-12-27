@@ -44,7 +44,7 @@ async function abre({ q = '', meta = null, flags = COM, gems = [], tela = null, 
     QUIZ,
   ]);
   const pronto = async () => {
-    await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__mdd.nao, null, { timeout: 240000 });
+    await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__mdd.nao && window.__mdd.progs().warm === 'done', null, { timeout: 240000 }); // (a placa de vídeo a frio parava o jogo dezenas de segundos no 1.º arremesso)
     await page.waitForTimeout(3000);
   };
   await page.goto(`${URL0}?${q}titulo=0&splash=0&lang=pt${meta ? '' : '&intro=0'}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
@@ -71,7 +71,8 @@ async function abre({ q = '', meta = null, flags = COM, gems = [], tela = null, 
         await page.waitForTimeout(300);
         await act();
         foi = (await ate((i) => window.__arquivo.state().frases[i] !== 'pe', i, 15000)) && (await ate((i) => window.__arquivo.state().frases[i] === 'cinza', i, 90000)); // (a arder já não se atira outra vez: o dado passava pelo lugar vazio e queimava a do lado)
-        if (!foi) console.log(`  (o Fogo na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => { const s = window.__arquivo.state(); const q = window.__mdd.quiz().why; return [s.frases.map((f) => f[0]).join(''), q.dieState, q.talk, window.__mdd.nao().dado?.id ?? null, window.__mdd.meta()?.face ?? null]; }))})`);
+        if (!foi && (await page.evaluate((i) => window.__arquivo.state().frases[i] !== 'pe', i))) foi = await ate((i) => window.__arquivo.state().frases[i] === 'cinza', i, 90000); // (já arde: outro arremesso passava pelo lugar dela e queimava a do lado)
+      if (!foi) console.log(`  (o Fogo na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => { const s = window.__arquivo.state(); const q = window.__mdd.quiz().why; return [s.frases.map((f) => f[0]).join(''), q.dieState, q.talk, window.__mdd.nao().dado?.id ?? null, window.__mdd.meta()?.face ?? null]; }))})`);
       }
       if (!foi) return ok(false, `a tábua ${i} não ardeu`);
     }
@@ -107,7 +108,7 @@ if (quer('igual')) {
     return l;
   };
   for (const [nome, skip] of [['por resolver', false], ['resolvida', true]]) {
-    const [a, b] = [await tira('ir=oarquivoalto&', skip), await tira('cap6=1&ir=oarquivoalto&', skip)];
+    const [a, b] = [await tira('cap6=0&ir=oarquivoalto&', skip), await tira('cap6=1&ir=oarquivoalto&', skip)];
     const d = difere(a, b);
     ok(!d.length, `${nome}: ${a.length} peças, caixas e interações iguais, com e sem a chave${d.length ? `\n    ${d.slice(0, 6).join('\n    ')}` : ''}`);
   }
