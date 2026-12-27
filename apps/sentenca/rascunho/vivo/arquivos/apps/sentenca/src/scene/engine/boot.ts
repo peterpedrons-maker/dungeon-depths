@@ -782,7 +782,7 @@ export function createBoot(cx: BootCtx) {
     if (!texQueue.length || cx.finais.ativo()) return;
     // (§144: nada sobe para a placa no meio da cena da gema nem com o caderno na mão)
     if (cx.gemFx.active() || cx.book.isOut()) return;
-    const budget = cx.mode === 'load' ? (fase === 'pronto' ? 12 : 40) : cx.mode === 'title' ? 6 : 2; // (na tela inicial o dado ainda se mexe: menos de uma vez)
+    const budget = cx.mode === 'load' ? (fase === 'pronto' ? 12 : folga) : cx.mode === 'title' ? 6 : 2; // (na tela inicial o dado ainda se mexe: menos de uma vez)
     const t0 = performance.now();
     do {
       const tx = texQueue.pop()!;
@@ -820,21 +820,26 @@ export function createBoot(cx: BootCtx) {
     }
   };
   // UM QUADRO DE UMA SALA (a camada 3 é só dela): as malhas sobem para a placa e as sombras montam os materiais delas
-  const quadroDe = (g: THREE.Object3D) => {
+  const showTodos = (gs: THREE.Object3D[], fn: () => void): void => (gs.length ? showAll(gs[0], () => showTodos(gs.slice(1), fn)) : fn());
+  const quadroDe = (gs: THREE.Object3D[]) => {
     const prevRt = cx.renderer.getRenderTarget();
     const mask = cx.camera.layers.mask;
     const vista = cx.rt.viewport.clone();
     cx.rt.viewport.set(0, 0, 4, 4); // (o que interessa é subir e montar, não pintar: num canto de 4 por 4 pontos)
     const volta: [THREE.Object3D, number, boolean][] = [];
     try {
-      showAll(g, () => {
-        g.traverse((o) => {
+      showTodos(gs, () => {
+        for (const g of gs) g.traverse((o) => {
           if (!(o as THREE.Mesh).isMesh && !(o as THREE.Sprite).isSprite && !(o as THREE.Points).isPoints) return;
           volta.push([o, o.layers.mask, o.frustumCulled]);
           o.layers.set(3);
           o.frustumCulled = false;
         });
-        cx.camera.layers.enable(3);
+        // (só elas são desenhadas; as luzes todas contam, porque o número delas faz parte do material)
+        cx.scene.traverse((o) => {
+          if ((o as THREE.Light).isLight) o.layers.enable(3);
+        });
+        cx.camera.layers.set(3);
         // (uma luz de cada tipo que faz sombra chega para montar os materiais da sombra)
         const tipos = new Set<string>();
         cx.scene.traverseVisible((o) => {
@@ -883,9 +888,16 @@ export function createBoot(cx: BootCtx) {
   });
   const restoTick = () => {
     const t0 = performance.now();
+    // (num aparelho em que o quadro já demora, por causa da placa a montar os materiais, dar um passo curto por quadro seria esperar à toa: o passo cresce com o quadro)
+    folga = Math.max(45, Math.min(1200, (t0 - tQuadro - gasto) * 2));
+    tQuadro = t0;
     // (na tela de carregamento, os passos curtos vão juntos no mesmo quadro)
-    while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < 45);
+    while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < folga);
+    gasto = performance.now() - t0;
   };
+  let folga = 45;
+  let tQuadro = performance.now();
+  let gasto = 0; // (o que o próprio passo tomou do quadro passado)
   // um passo; true = andou, e pode dar outro já
   const restoPasso = (): boolean => {
     if (fase === 'pronto' || cx.warmState === 'going') return false;
@@ -907,12 +919,14 @@ export function createBoot(cx: BootCtx) {
       tPasso = agora;
       cx.aosPoucos.passo();
     } else if (fase === 'texturas') {
-      if (texQueue.length) tPasso = agora;
+      // (atrás da tela de carregamento, o quadro de cada leva de salas sobe as texturas e acaba os materiais ele mesmo, tudo de uma vez: esperar por eles em separado só somava)
+      if (cx.mode === 'load') fase = 'quadros';
+      else if (texQueue.length) tPasso = agora;
       else if (jobs === 0 || agora - tPasso > 8000) fase = 'quadros';
       return false;
     } else {
-      const g = quadros.pop();
-      if (g) quadroDe(g);
+      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : folga > 200 ? 30 : 6)).reverse(); // (atrás da tela de carregamento, várias salas por quadro)
+      if (gs.length) quadroDe(gs);
       else fase = 'pronto';
       tPasso = performance.now();
       if (import.meta.env.DEV && fase === 'pronto') console.info(`[mundo aos poucos] pronto ${Math.round(performance.now())} ms depois de a página abrir`); // i18n-ok

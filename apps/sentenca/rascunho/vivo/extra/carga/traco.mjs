@@ -1,0 +1,21 @@
+// Continuar logo que a tela inicial abre: onde vai o tempo. node cont.mjs <porta> <sala> <metade> [extra]
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [porta, sala, metade, extra = ''] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const c = await b.newContext({ viewport: { width: 480, height: 270 } });
+await c.addInitScript((o) => { localStorage.setItem('mdd-slot', '1'); localStorage.setItem('mdd-slot1-meta', o.m); localStorage.setItem('mdd-slot1-progress', o.p); }, { m: JSON.stringify({ room: +sala, roomName: '', x: null, z: null, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade: +metade, fora: [], time: 100, chapter: 1, duro: true, done: [], face: 3, at: Date.now() }), p: JSON.stringify(['intro', 'dado', 'giz', 'fogo', 'dois', 'tres', 'escrivao', 'cap1', 'peso', 'eco', 'cap2', 'cap3', 'troca']) });
+const p = await c.newPage(); const t0 = Date.now(); const s = () => ((Date.now() - t0) / 1000).toFixed(1);
+p.on('console', (m) => /placa de v|mundo aos/.test(m.text()) && console.log('   ', s(), m.text().slice(0, 150)));
+await p.goto(`http://127.0.0.1:${porta}/?lang=pt&splash=0&aviso=0${extra}`, { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => document.querySelector('.title-scr') && !document.querySelector('.loadscr'), undefined, { timeout: 100000, polling: 100 });
+console.log(s(), 'tela inicial');
+await p.getByText('Continuar').first().click(); console.log(s(), 'Continuar');
+await p.waitForFunction(() => window.__mdd.boot().mode === 'load' && window.__mdd.boot().resto.quanto > 0.06, undefined, { polling: 100, timeout: 40000 });
+await b.startTracing(p, { categories: ['gpu', 'cc', 'viz', 'disabled-by-default-gpu.service', 'disabled-by-default-gpu.angle', 'devtools.timeline', 'gpu.angle', 'toplevel'] });
+await new Promise((r) => setTimeout(r, 4000));
+console.log(s(), 'para'); const ev = JSON.parse((await b.stopTracing()).toString()).traceEvents;
+const nome = {}; ev.filter((e) => e.ph === 'M' && (e.name === 'thread_name' || e.name === 'process_name')).forEach((e) => (nome[e.name[0] + e.pid + '/' + (e.name === 'process_name' ? '' : e.tid)] = e.args.name));
+const soma = new Map(); ev.filter((e) => e.ph === 'X' && e.dur > 300).forEach((e) => { const k = `${nome['p' + e.pid + '/'] ?? e.pid} · ${nome['t' + e.pid + '/' + e.tid] ?? e.tid} · ${e.name}`; const a = soma.get(k) ?? [0, 0, 0]; a[0] += e.dur; a[1]++; a[2] = Math.max(a[2], e.dur); soma.set(k, a); });
+[...soma].sort((a, z) => z[1][0] - a[1][0]).slice(0, 34).forEach(([k, v]) => console.log((v[0] / 1000).toFixed(0).padStart(6), 'ms', String(v[1]).padStart(5), 'x  max', (v[2] / 1000).toFixed(0), k));
+await b.close();

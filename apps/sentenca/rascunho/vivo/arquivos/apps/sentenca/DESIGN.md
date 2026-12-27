@@ -27,7 +27,7 @@ substituir uma antiga.
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | **os filmes a giz (o prólogo e as duas histórias do Contador)** | **§279**; o roteiro `docs/cap4/historias_contador.md`; a mão nunca maior que 3/4 da cabeça e a música sempre com fim de verdade |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
@@ -14256,3 +14256,20 @@ apaga-os linha a linha, em pó, antes dos seguintes.
 - **Sete páginas** de um a cinco nomes, com os mesmos autores e licenças; ao todo 39 s (eram 36,5), com menos tempo sem nome nenhum. `AUTOR` e `TESTADORES` continuam vazios; com eles são 49 s.
 - **Conferido** com um detector de letra tapada (`__muralToca`, só em desenvolvimento), nos quadros todos dos quatro finais: nenhum pixel de figura por cima de um nome.
 - **A lista inteira** (`CreditosLista`): um nome por linha, com o que é dele ao lado (na tábua) ou por baixo (na que sobe). Na tábua, as setas e o direcional rolam a lista.
+
+## 317. O jogo abre antes: o mundo monta-se por partes (27/12, pedido do Pedro)
+«Pode melhorar o tempo de carregamento.» Antes, a barra da abertura esperava TUDO: os sons do jogo inteiro e as 61 salas da metade, com os materiais e as texturas. Agora espera só o que a tela
+inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só para comparar e testar).
+- **Os sons** (`audio.ts`, `loadAll`): a barra espera os efeitos e os instrumentos de base; os sons do capítulo 4 em diante vêm depois, sem ninguém esperar (quem tem o salvo na metade de baixo
+  espera por eles, como antes: `tudoJa`).
+- **O mundo** (`engine/aospoucos.ts`): `buildWorld(primeiras)` monta a sala da tela inicial, as vizinhas e as três com luz de verdade (o número de luzes faz parte de todos os materiais: uma luz que
+  chegasse depois obrigava a refazer todos). As outras são fantasmas (§234) na altura certa, tirada do mapa gravado (`mapa_metades.json`), e entram uma por passo.
+- **O resto, em ordem** (`engine/boot.ts`, `restoTick`): `salas → texturas → quadros → pronto`. Na tela inicial, só com as mãos paradas e com folga entre os passos; com a editora em cena, nada; atrás
+  da tela de carregamento, sem parar (o passo cresce se o aparelho é lento, e o mundo tapado não é pintado). **O jogo nunca começa com o mundo a meio**: o jogador só é posto no lugar dele (`lugar()`)
+  com a última sala montada, e a barra só acaba no `pronto`.
+- **«Novo jogo» num espaço vazio não recarrega a página** (antes, quem jogava pela primeira vez carregava tudo duas vezes). Por cima de outro jogo, recarrega, como sempre.
+- **De uma versão para a outra** (`public/sw.js`): sons e modelos ficam numa gaveta própria (`sentenca-midia`), com a versão de cada arquivo no endereço (`scene/modelo.ts`, `vite.config.ts`): uma
+  atualização do jogo só baixa os que mudaram.
+- **Um erro velho apanhado no caminho:** no celular, a conta de que texturas são de que sala não se refazia ao trocar de metade (`vramZera`).
+- **Sala nova com luz de verdade (SpotLight ou outra):** pô-la em `COM_LUZ` (`engine/aospoucos.ts`); em desenvolvimento, o console avisa.
+- **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).

@@ -11,14 +11,16 @@ await p.goto(`http://127.0.0.1:${porta}/?lang=pt&splash=0&aviso=0${extra}`, { wa
 await p.waitForFunction(() => document.querySelector('.title-scr') && !document.querySelector('.loadscr'), undefined, { timeout: 100000, polling: 100 });
 console.log(s(), 'tela inicial');
 const cdp = await c.newCDPSession(p); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 2000 }); await cdp.send('Profiler.start');
+await p.evaluate(() => { window.__fr = []; let a = performance.now(); const f = () => { const n = performance.now(); const q = window.__mdd.boot(); window.__fr.push([Math.round(n), Math.round(n - a), q.mode, q.resto?.fase, q.resto?.quanto, q.resto?.jobs, window.__mdd.progs().list?.length]); a = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
 await p.getByText('Continuar').first().click(); console.log(s(), 'Continuar');
 let ant = '';
-while (Date.now() - t0 < 110000) {
+while (Date.now() - t0 < 100000) {
   const o = await p.evaluate(() => { const q = window.__mdd?.boot?.(); return q ? `${q.mode} ${q.resto?.fase ?? ''} ${q.resto?.quanto ?? ''} ${q.resto?.jobs ?? ''}` : '-'; });
   if (o.split(' ').slice(0, 2).join() !== ant) { console.log(s(), o); ant = o.split(' ').slice(0, 2).join(); }
   if (o.startsWith('play')) break;
   await new Promise((r) => setTimeout(r, 150));
 }
+const fr = await p.evaluate(() => window.__fr); console.log('quadros', fr.length); fr.filter((_, i) => i % Math.ceil(fr.length / 40) === 0).forEach((x) => console.log(x.join(' ')));
 const { profile } = await cdp.send('Profiler.stop');
 const self = new Map(); const id = new Map(profile.nodes.map((n) => [n.id, n]));
 profile.samples.forEach((x, i) => { const f = id.get(x).callFrame; const k = f.functionName + ' ' + f.url.split('/').pop().split('?')[0] + ':' + f.lineNumber; self.set(k, (self.get(k) ?? 0) + profile.timeDeltas[i]); });

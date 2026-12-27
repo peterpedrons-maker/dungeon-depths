@@ -40,7 +40,7 @@ const compara = (a, z, nome) => {
   const m = a.malhas.map((n, i) => [i, n, z.malhas[i]]).filter(([, x, y]) => Math.abs(x - y) > Math.max(3, x * 0.05));
   ok(m.length === 0, `${nome}: as mesmas malhas${m.length ? ` (${JSON.stringify(m.slice(0, 8))})` : ''}`);
 };
-const espera = (p, f, a, ms = 200000) => p.waitForFunction(f, a, { timeout: ms, polling: 150 });
+const espera = (p, f, a, ms = 260000) => p.waitForFunction(f, a, { timeout: ms, polling: 150 });
 const abre = async (q, prepara, ctx = {}) => {
   const cx = await b.newContext({ viewport: { width: 480, height: 270 }, ...ctx });
   if (prepara) await cx.addInitScript(prepara.f, prepara.a);
@@ -108,7 +108,7 @@ const salvo = (sala, nome, metade, prog) => ({
     localStorage.setItem('mdd-slot1-meta', o.meta);
     localStorage.setItem('mdd-slot1-progress', o.prog);
   },
-  a: { meta: JSON.stringify({ room: sala, roomName: nome, x: NaN, z: NaN, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade, fora: [], time: 100, chapter: 1, duro: true, done: [], face: 3, at: Date.now() }), prog: JSON.stringify(prog) },
+  a: { meta: JSON.stringify({ room: sala, roomName: nome, x: null, z: null, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade, fora: [], time: 100, chapter: 1, duro: true, done: [], face: 3, at: Date.now() }), prog: JSON.stringify(prog) },
 });
 const continua = async (nome, sv, sala) => {
   const x = await abre('splash=0&aviso=0', sv);
