@@ -14253,7 +14253,9 @@ apaga-os linha a linha, em pó, antes dos seguintes.
   pilares, uma contagem cada vez maior; no secreto, a rua enfeitada até à mesa, com a menina atrás do pássaro, o altíssimo e a pequena. O assunto de cada um é o de antes (`docs/cap7/textos.md` §5.6).
 - **O código** (`ui/final/`): `mural.ts` (o motor: `Movel.f` = o plano; `letras` = a faixa que cada desenho guarda para os nomes), `murais.ts` e `murais2.ts` (os desenhos), `letra.ts` (o alfabeto de riscos, com acentos),
   `letreiro.ts` (compor, escrever, apagar). O tamanho da letra e as quebras saem da largura e da altura da faixa. Um relógio só, o dos créditos, manda em tudo.
-- **Sete páginas** de um a cinco nomes, com os mesmos autores e licenças; ao todo 39 s (eram 36,5), com menos tempo sem nome nenhum. `AUTOR` e `TESTADORES` continuam vazios; com eles são 49 s.
+- **Oito páginas** de um a cinco nomes, com os mesmos autores e licenças; ao todo 46 s, com menos tempo sem nome nenhum. `TESTADORES` continua vazio (a página só aparece com nomes).
+- **Quem criou** (Pedro, 27/12: «não precisa colocar meu nome, pode colocar só Cinco Riscos… bem entendido de que tudo foi ideia minha»): a segunda página diz, em ouro, «Ideia original, criação e direção» e «História · Mundo ·
+  Língua e glifos · Puzzles», e por baixo, em branco e maior, «Cinco Riscos». É também a primeira linha da lista inteira, na tela inicial.
 - **Conferido** com um detector de letra tapada (`__muralToca`, só em desenvolvimento), nos quadros todos dos quatro finais: nenhum pixel de figura por cima de um nome.
 - **A lista inteira** (`CreditosLista`): um nome por linha, com o que é dele ao lado (na tábua) ou por baixo (na que sobe). Na tábua, as setas e o direcional rolam a lista.
 

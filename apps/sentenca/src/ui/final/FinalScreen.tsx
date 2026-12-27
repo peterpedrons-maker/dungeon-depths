@@ -14,16 +14,17 @@ import { criaMural, type Pag } from './mural';
 import './final.css';
 
 type Fase = 'nada' | 'cartao' | 'creditos' | 'glifo' | 'fim';
-const CRIACAO = T('Criação e direção', 'Created and directed by', 'Creación y dirección');
-const AUTOR = ''; // (o nome que o Pedro quiser; vazio = a linha não aparece)
+// (Pedro, 27/12: sem o nome dele, só «Cinco Riscos», e a parte criativa toda dita: a ideia, a língua, a direção)
+const CRIACAO = T('Ideia original, criação e direção', 'Original idea, creation and direction', 'Idea original, creación y dirección');
+const CRIADO = [T('História', 'Story', 'Historia'), T('Mundo', 'World', 'Mundo'), T('Língua e glifos', 'Language and glyphs', 'Lengua y glifos'), T('Puzzles', 'Puzzles', 'Puzles')];
 const PRIMEIROS = T('Quem jogou primeiro', 'First to play', 'Quienes jugaron primero');
-const TESTADORES: string[] = []; // (idem)
+const TESTADORES: string[] = []; // (vazio = a página não aparece)
 const som = (k: string, v = 1) => finalStore.get()?.som?.(k, v); // (docs/cap7/som.md)
 // AS PÁGINAS: só os nomes, poucos de cada vez, escritos a giz no próprio desenho (mural.ts). O que cada um fez está na lista inteira (Créditos, na tela inicial: Menus.tsx, CreditosLista)
-interface Pagina { secs: number; titulo?: Tx; nomes?: string[]; fala?: Tx; nota?: Tx; jogo?: boolean }
+interface Pagina { secs: number; titulo?: Tx; partes?: Tx[]; nomes?: string[]; fala?: Tx; nota?: Tx; jogo?: boolean }
 const PAGINAS: Pagina[] = [
   { secs: 5, jogo: true, nota: C7_CREDITOS[0] },
-  ...(AUTOR ? [{ secs: 4, titulo: CRIACAO, nomes: [AUTOR] }] : []),
+  { secs: 6.4, titulo: CRIACAO, partes: CRIADO, nomes: ['Cinco Riscos'] },
   ...(TESTADORES.length ? [{ secs: 5, titulo: PRIMEIROS, nomes: TESTADORES }] : []),
   { secs: 4, titulo: T('Instrumentos', 'Instruments', 'Instrumentos'), nomes: ['FluidR3_GM', 'Frank Wen'], nota: T('CC BY 3.0', 'CC BY 3.0', 'CC BY 3.0') },
   { secs: 4.2, titulo: T('Gravações', 'Recordings', 'Grabaciones'), nomes: ['Kenney', 'Vehicle', 'rubberduck', 'Fantozzi', 'qubodup'] },
@@ -35,6 +36,7 @@ const PAGINAS: Pagina[] = [
 const linhasDe = (p: Pagina): Linha[] => [
   ...(p.jogo ? [{ s: 'SENTENÇA', papel: 'jogo' } as const] : []), // i18n-ok (o nome do jogo)
   ...(p.titulo ? [{ s: tx(p.titulo), papel: 'titulo' } as const] : []),
+  ...(p.partes ? [{ s: p.partes.map((x) => tx(x)), papel: 'titulo' } as const] : []),
   ...(p.nomes ? [{ s: p.nomes, papel: 'nome' } as const] : []),
   ...(p.fala ? [{ s: tx(p.fala), papel: 'fala' } as const] : []),
   ...(p.nota ? [{ s: tx(p.nota), papel: p.jogo ? 'titulo' : 'nota' } as const] : []),

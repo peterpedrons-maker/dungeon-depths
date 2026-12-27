@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 27/12 (v438: o carregamento por partes, `DESIGN.md` §317, e os créditos no próprio mural, §316; v437: **o jogo inteiro aberto ao público**, os 7 capítulos e os quatro finais, sem chave na URL; `DESIGN.md` §308).
+Última atualização: 27/12 (v439: «Cinco Riscos» assina a ideia original, a criação e a direção nos créditos; v438: o carregamento por partes, `DESIGN.md` §317, e os créditos no próprio mural, §316; v437: **o jogo inteiro aberto ao público**, os 7 capítulos e os quatro finais, sem chave na URL; `DESIGN.md` §308).
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e

@@ -434,6 +434,8 @@ const M = {
   instLater: T('Agora não', 'Not now', 'Ahora no'),
   instShow: T('Ver como', 'Show me', 'Ver cómo'),
   // créditos
+  cCria: T('Criação', 'Creation', 'Creación'),
+  cCriaTxt: T('ideia original, criação e direção; história, mundo, língua e glifos, puzzles', 'original idea, creation and direction; story, world, language and glyphs, puzzles', 'idea original, creación y dirección; historia, mundo, lengua y glifos, puzles'),
   cInst: T('Instrumentos', 'Instruments', 'Instrumentos'),
   cInstSrc: T('Amostras reais do soundfont FluidR3_GM (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM (CC BY 3.0)'),
   cInstList: T('violoncelo, contrabaixo, cordas, coro, vozes, harpa, celesta, glockenspiel, flauta, garrafa soprada, cravo, tímpano e sinos tubulares', 'cello, double bass, strings, choir, voices, harp, celesta, glockenspiel, flute, blown bottle, harpsichord, timpani and tubular bells', 'violonchelo, contrabajo, cuerdas, coro, voces, arpa, celesta, glockenspiel, flauta, botella soplada, clavecín, timbales y campanas tubulares'),
@@ -1044,6 +1046,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
 
 // a lista inteira: um nome por linha, e ao lado (ou por baixo, na que sobe) o que é dele
 const LISTA: { titulo: Tx; nota?: string; itens: [string, Tx | string][]; resto?: Tx }[] = [
+  { titulo: M.cCria, itens: [['Cinco Riscos', M.cCriaTxt]] },
   { titulo: M.cInst, itens: [['Frank Wen', M.cInstSrc]], resto: M.cInstList },
   {
     titulo: M.cSfx, nota: 'CC0, via OpenGameArt.org',

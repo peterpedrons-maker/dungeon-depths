@@ -330,7 +330,7 @@ A lista de sons, modelos e letra continua a de `Menus.tsx`, com o que os capítu
 |---|---|---|
 | SENTENÇA | SENTENÇA | SENTENÇA |
 | Um jogo da Cinco Riscos | A game by Cinco Riscos | Un juego de Cinco Riscos |
-| Criação e direção: (o nome que o Pedro quiser) | Created and directed by | Creación y dirección |
+| Ideia original, criação e direção · História · Mundo · Língua e glifos · Puzzles: **Cinco Riscos** (Pedro, 27/12: sem o nome dele) | Original idea, creation and direction · Story · World · Language and glyphs · Puzzles | Idea original, creación y dirección · Historia · Mundo · Lengua y glifos · Puzles |
 | Quem jogou primeiro: (os testadores) | First to play | Quienes jugaron primero |
 | A quem deixou os seus sons para qualquer um usar, obrigado. | To everyone who left their sounds for anyone to use, thank you. | A quienes dejaron sus sonidos para que cualquiera los use, gracias. |
 

@@ -54,7 +54,7 @@ contas do desenho (`palavras7`: `CARD_LINE`, `wordMs`), por isso acompanham a ve
   Cumprir desce ao mi (Lá maior), Repetir sobe ao fá sustenido (Ré maior), Absolver sobe ao sol (Dó maior).
 - O acorde fica; nos últimos quatro tempos entra a dominante, já no passo dos créditos, e eles começam no tempo forte. Nada é cortado na passagem.
 
-**Os créditos** duram agora o que as páginas somarem (`ROLO_S`, uns 39 s). Mudou a forma, não o andamento: meio tema no Lá do Poço (harpa); o tema no Ré, a passar de mão em mão (fagote, clarinete,
+**Os créditos** duram agora o que as páginas somarem (`ROLO_S`, uns 46 s). Mudou a forma, não o andamento: meio tema no Lá do Poço (harpa); o tema no Ré, a passar de mão em mão (fagote, clarinete,
 corne-inglês, violoncelo com flauta); dois tempos de nada, o sexto capítulo; e todos. Com mais páginas entra o tema inteiro ao princípio (até uns 50 s), e daí em diante mais uma quinta. As cores são as de
 sempre, e **o último acorde continua a chegar com o último glifo**, uma nota por palavra (`fecho7`, igual).
 No secreto não há cartão: os créditos seguem o amanhecer, as duas vozes juntas, e as últimas notas, em vez de voltarem para baixo, sobem. Acabam por si.
