@@ -52,7 +52,7 @@ for (const [id, palavra, sala] of [['q19', 'mentira', 'Pedra Solta'], ['q20', 't
 // ── as salas, e o nome de cada uma nos três idiomas ──
 const planta = JSON.parse(le('scene/planta_cap4.json')).salas.map((s) => s.n);
 conta(4, 'salas na planta', planta.length, 17);
-conta(4, 'salas montadas', metades[1].salas.length, 17);
+conta(4, 'salas montadas na metade de baixo (17 do 4, 16 do 5, 15 do 6, 3 do 7)', metades[1].salas.length, 17 + 16 + 15 + 3);
 const nomes = le('story/roomnames.ts');
 const semNome = planta.filter((n) => !nomes.includes(`'${n}'`));
 tem(4, `nomes das salas em três idiomas${semNome.length ? ` (faltam: ${semNome.join(', ')})` : ''}`, semNome.length === 0);

@@ -351,7 +351,7 @@ async function altar() {
 // o portão PEQUENO do abismo: com o NÃO no dado, a grade sobe, e o corredor dá na s1; sem a chave, a pedra de sempre
 async function portao() {
   const L = [-9.6, -6, -0.5];
-  for (const [busca, abre6, t] of [['cap5=1&ir=abismo', false, 'sem a chave do capítulo 6'], ['cap6=1&ir=pedramolhada', false, 'com a chave, mas sem o NÃO no dado'], ['cap6=1&ir=abismo', true]]) {
+  for (const [busca, abre6, t] of [['cap6=0&ir=abismo', false, 'sem a chave do capítulo 6'], ['cap6=1&ir=pedramolhada', false, 'com a chave, mas sem o NÃO no dado'], ['cap6=1&ir=abismo', true]]) {
     const { page, ate, vai, foto } = await abre(busca, 'O Abismo');
     const e = () => page.evaluate(() => { const s = window.__mdd.state(); return { sala: window.__mdd.rooms()[s.room].n, x: s.x, y: s.y, z: s.z }; });
     await vai(L[0], L[1], -20, 1.6, L[1], L[2]);
@@ -612,10 +612,10 @@ async function conto4() {
   ok((await hist()).f === 'nada' && (await muro(page)) === 'true,true,true,true,false' && !(await sinos()), 'conto4: recarregado, o muro com os quatro, e nada chama outra vez');
   await cx.close();
   // sem a chave do capítulo 6, o mesmo jogo salvo: a cidade como estava
-  const q = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6', 'conto4'], 'cap5=1');
+  const q = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6', 'conto4'], 'cap6=0');
   ok(await q.page.evaluate(async () => (await import('/src/story/conto.ts')).conto.pendente()) === null && (await muro(q.page)) === 'true,true,true', 'conto4: sem a chave, nem o desenho de quem já a ouviu');
   await q.cx.close();
-  const q1 = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6'], 'cap5=1');
+  const q1 = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6'], 'cap6=0');
   await q1.page.waitForTimeout(6000);
   ok((await q1.page.evaluate(() => window.__historia.estado().f)) === 'nada' && !(await q1.page.evaluate(() => window.__sinos)) && (await muro(q1.page)) === 'true,true,true', 'conto4: sem a chave, nem sino, nem roda, nem desenho');
   await q1.cx.close();
@@ -1576,7 +1576,7 @@ async function passocurto() {
 // s15, «Vinte Passos»: subir e descer sem nada (a laje cede, e mais nada); uma recusa; o Peso arremessado, que cai; a solução inteira, a andar; o altar que não dá nada, os vinte
 // lances, o cartão, a s1 pela fresta larga, a tela do fim; e o jogo guardado
 async function vintepassos(soFim) {
-  const { page, i, ate, vai, naMao, foto, face, recolhe, pronta } = await abre('cap6=1&ir=vintepassos', 'Vinte Passos');
+  const { page, i, ate, vai, naMao, foto, face, recolhe, pronta } = await abre('cap7=0&ir=vintepassos', 'Vinte Passos');
   const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6vintepassos.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
   const v = () => page.evaluate(() => { const { SALA, ...o } = window.__c6vinte(); return { ...o, pes: window.__mdd.feet() }; });
   const [COMECO, CERTA] = ['escuro ir fogo vir sino dizer tempo', 'fogo ir escuro vir sino dizer tempo'];
@@ -1810,7 +1810,7 @@ async function depoisDaPorta({ page, i, ate, vai, foto, naMao, segue, v, S, LIB,
 // a s15 guardada: na escada, por resolver (a descida desfaz a subida); com a porta aberta, antes do altar; e depois dele
 async function passossalvo(room) {
   if (room === undefined) {
-    const { page, i } = await abre('cap6=1&ir=vintepassos', 'Vinte Passos');
+    const { page, i } = await abre('cap7=0&ir=vintepassos', 'Vinte Passos');
     room = i;
     await page.close();
   }
@@ -1850,7 +1850,17 @@ async function passossalvo(room) {
     if (FOTOS) await page.screenshot({ path: `${FOTOS}/c6_s1_volta.png`, timeout: 120000 });
     await page.evaluate((i) => window.__mdd.placeIn(i, -4.5, -2.5, Math.PI / 2, 0, 0), room - 14);
     await page.keyboard.down('w');
-    ok(await ate((k) => window.__mdd.state().room === k, room, 60000), 's1, guardada depois do altar: pela fresta larga volta-se à s15');
+    // (o prazo conta o que ele ANDA, não o relógio: num computador cheio, um minuto não dava para os 30 m; parado 20 s é que é preso)
+    const anda1 = async () => {
+      const t0 = Date.now();
+      for (let ant = [1e9, 1e9], parado = Date.now(); ; ) {
+        if (await ate((k) => window.__mdd.state().room === k, room, 3000)) return true;
+        const q = await page.evaluate(() => { const o = window.__mdd.state(); return [o.x, o.z, o.room, window.__mdd.feet()]; });
+        if (Math.hypot(q[0] - ant[0], q[1] - ant[1]) > 0.1) [ant, parado] = [q, Date.now()];
+        else if (Date.now() - parado > 20000) return console.log(`  (preso em ${q.map((x) => x.toFixed(2)).join(' ')} ao fim de ${Math.round((Date.now() - t0) / 1000)} s)`), false;
+      }
+    };
+    ok(await anda1(), 's1, guardada depois do altar: pela fresta larga volta-se à s15');
     await page.waitForTimeout(1200);
     await page.keyboard.up('w');
     ok(Math.abs((await v(page)).pes - 15) < 0.1, 's15: de pé no último patamar');

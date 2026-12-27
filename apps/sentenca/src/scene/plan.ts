@@ -29,14 +29,15 @@ export const CAP3 = DEMO ? false : CAP2 && Q.get('cap3') !== '0';
 // chave na URL (antes só com ?cap4=1, que continua valendo e não muda nada). A METADE B do mundo (§234, engine/constants.ts) tem as 17 salas dele, e
 // a viagem do fim do capítulo 3 chega na s1. Só para teste, ?cap4=0 volta ao jogo de antes: o capítulo 3 acabando na tela de fim.
 export const CAP4 = DEMO ? false : CAP3 && Q.get('cap4') !== '0';
-// O CAPÍTULO 5 (a planta aprovada pelo Pedro em 23/12, docs/cap5/planta.md): EM FEITURA, só com ?cap5=1. As salas dele entram na metade B, depois da
-// s17 do capítulo 4; entra-se pelo portão do cais, em «Os Que Ficaram»
-export const CAP5 = DEMO ? false : CAP4 && (Q.get('cap5') === '1' || Q.get('cap6') === '1' || Q.get('cap7') === '1');
-// O CAPÍTULO 6 (a planta aprovada pelo Pedro em 24/12, docs/cap6/planta.md): EM FEITURA, só com ?cap6=1, que liga também o 5. Entra-se pelo portão
-// PEQUENO, no fundo do abismo (rooms/c5abismo.ts)
-export const CAP6 = DEMO ? false : CAP5 && (Q.get('cap6') === '1' || Q.get('cap7') === '1');
-// O CAPÍTULO 7 (docs/cap7/planta.md, 26/12): EM FEITURA, só com ?cap7=1, que liga também o 5 e o 6. Entra-se pela porta da luz, na última sala do 6
-export const CAP7 = DEMO ? false : CAP6 && Q.get('cap7') === '1';
+// OS CAPÍTULOS 5, 6 E 7: PUBLICADOS desde 26/12 (pedido do Pedro: «vai fazendo tudo até ficar pronto»; DESIGN.md §308): são o padrão, sem chave na URL
+// (`?cap5=1`, `?cap6=1` e `?cap7=1` continuam valendo e não mudam nada). Só para teste, `?cap5=0`, `?cap6=0` e `?cap7=0` voltam ao jogo que acaba no
+// capítulo anterior, com a tela «Continua no capítulo...» dele.
+// O 5 (docs/cap5/planta.md): as salas entram na metade B, depois da s17 do capítulo 4; entra-se pelo portão do cais, em «Os Que Ficaram»
+export const CAP5 = DEMO ? false : CAP4 && Q.get('cap5') !== '0';
+// O 6 (docs/cap6/planta.md): entra-se pelo portão PEQUENO, no fundo do abismo (rooms/c5abismo.ts)
+export const CAP6 = DEMO ? false : CAP5 && Q.get('cap6') !== '0';
+// O 7 (docs/cap7/planta.md): entra-se pela porta da luz, na última sala do 6
+export const CAP7 = DEMO ? false : CAP6 && Q.get('cap7') !== '0';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,

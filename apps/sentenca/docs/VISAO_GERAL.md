@@ -124,7 +124,7 @@ Texto que antes ficava no `CLAUDE.md` da raiz (movido em 30/11 para o `CLAUDE.md
 
 ## Os capítulos 5, 6 e 7 e os finais (26/12)
 
-O resumo; o detalhe está no `DESIGN.md` (§281 a §313) e em `docs/cap5/`, `docs/cap6/` e `docs/cap7/`. Enquanto não abrem ao público, os três ficam atrás de `?cap5=1`, `?cap6=1` e `?cap7=1`.
+O resumo; o detalhe está no `DESIGN.md` (§281 a §313) e em `docs/cap5/`, `docs/cap6/` e `docs/cap7/`. Abertos ao público em 27/12 (v437, §308); só para teste, `?cap5=0`, `?cap6=0` e `?cap7=0` voltam ao jogo que acaba no capítulo anterior.
 
 - **Capítulo 5, Deslizar (ENTÃO), 16 salas:** o dado põe duas coisas em ordem, uma dispara a outra (`src/scene/engine/entao.ts`, §281). O lugar é o abismo (`src/scene/abismo.ts`): a beira, as varandas,
   o tobogã e o fundo. A nota dela cai na «Água Parada» (§286); a 3ª história do Contador, a da estrela (§288); o altar do Atravessar e o fecho em «Cinco Linhas» (§293).

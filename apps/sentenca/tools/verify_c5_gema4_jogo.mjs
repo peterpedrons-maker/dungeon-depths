@@ -33,7 +33,7 @@ async function abre(chave, flags, resolvida, gems = []) {
     JSON.stringify({ gems, rooms: [SALA], strokes: [], stamps: [] }),
     JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
   ]);
-  await page.goto(`${URL0}?${chave ? 'cap5=1&' : ''}titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${URL0}?${chave ? '' : 'cap5=0&'}titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
   if (process.argv.includes('--console')) page.on('console', (m) => /error|warn/.test(m.type()) && console.log('   [console]', m.text().slice(0, 300)));
   page.on('crash', () => console.log('  (a página caiu: falta de memória?)'));
   const pronto = async () => {

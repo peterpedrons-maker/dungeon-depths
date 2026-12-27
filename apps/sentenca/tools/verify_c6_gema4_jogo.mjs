@@ -290,7 +290,19 @@ if (quer('maos')) {
 if (quer('caminho')) {
   console.log('── o caminho de volta, a pé (a tecla W, a passo, sem correr) ──');
   const SO_BIB = arg('--de') === 'biblioteca'; // (só o último trecho, da porta da cabine ao Arquivo)
-  const p = await abre({ q: `cap6=1&ir=${SO_BIB ? 'arquivo6' : (arg('--de') ?? 'papeldeseda')}&`, tela: { width: 200, height: 112 } });
+  const tela = { width: 200, height: 112 };
+  // (um jogo salvo de verdade: a metade de cima resolvida e guardada pelo nome (`fora`), como a viagem 3→4 a deixa. Com `?ir=` numa sala de baixo ela vem por resolver, e a volta dorme com razão)
+  const salvo = async () => {
+    const a = await abre({ q: LINK, tela });
+    const fora = await a.page.evaluate(() => window.__mdd.rooms().map((r) => r.n.replace(/^Sala \d+ · /, '')).filter(Boolean));
+    await a.cx.close();
+    const b = await abre({ q: `cap6=1&ir=${arg('--de') ?? 'papeldeseda'}&`, tela });
+    const meta = await b.page.evaluate(() => { const M = window.__mdd; const s = M.state(); const [x, , z] = M.worldToLocal(s.room, s.x, 0, s.z); return { room: s.room, roomName: M.rooms()[s.room].n.replace(/^Sala \d+ · /, ''), x, z, metade: 1, solvedHere: false }; });
+    await b.cx.close();
+    ok(fora.includes(SALA) && meta.roomName, `o jogo salvo: em «${meta.roomName}», com ${fora.length} salas resolvidas em cima`);
+    return abre({ q: 'cap6=1&', meta, fora, tela });
+  };
+  const p = SO_BIB ? await abre({ q: LINK, tela }) : await salvo();
   const { page, ate } = p;
   await page.evaluate(() => {
     const M = window.__mdd;

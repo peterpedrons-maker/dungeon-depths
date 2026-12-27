@@ -59,7 +59,7 @@ await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}), ...(ECO_FLAG >= 2 ? { troca: true, elevador: true } : {}), ...(ECO_FLAG === 3 ? { deslizar: true } : {}) }, burned: {} }));
 }, VOLTA5 ? 3 : VOLTA4 ? 2 : ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 || VOLTA6 || ESCADA3 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}${CAP7 ? '&cap7=1' : ''}${VOLTA6 ? '&cap6=1&ir=arquivo6' : ESCADA3 ? '&cap6=1&ir=escada3' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 || VOLTA6 || ESCADA3 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 || VOLTA6 || ESCADA3 ? '' : '&cap5=0'}${CAP6 || VOLTA6 || ESCADA3 ? '' : '&cap6=0'}${CAP7 ? '' : '&cap7=0'}${VOLTA6 ? '&ir=arquivo6' : ESCADA3 ? '&ir=escada3' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {

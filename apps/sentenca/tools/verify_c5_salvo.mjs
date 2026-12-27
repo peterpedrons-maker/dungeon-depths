@@ -62,7 +62,7 @@ async function caso(nome, { sala, x, z, feet, yaw = 0, resolvida = false, flags 
   };
   const poe = (n, x, z, yaw, feet) => page.evaluate(([n, x, z, yaw, feet]) => window.__mdd.placeIn(window.__mdd.rooms().findIndex((r) => r.n.includes(n)), x, z, yaw, 0, feet), [n, x, z, yaw, feet]);
   try {
-    await page.goto(`${URL0}?cap5=1&titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${URL0}?cap6=0&titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
     await pronto();
     console.log(`── ${nome} ──`);
     await f({ page, ate, est, recarrega, poe, nome });
@@ -182,6 +182,34 @@ await caso('no corredor da beira', { sala: 'Frio nos Pés', x: -1, z: 4.1, feet:
   ok(await ate(() => { const j = window.__mdd.rooms().findIndex((r) => r.n.includes('Cinco Linhas')); return window.__mdd.state().x - window.__mdd.w(j, 0, 0, 0)[0] > -14.4; }, null, 20000), 'e entra-se nele a pé, sem cair');
   await page.keyboard.up('w');
   ok((await est()).pes > 20, 'no alto');
+});
+// ─── QUEM JÁ TINHA ACABADO O CAPÍTULO 4 (com a tela «continua» já vista) segue de onde parou: o portão do cais sobe, e entra-se a pé no 5
+await caso('o jogo de quem acabou o capítulo 4: do cais ao capítulo 5', { sala: 'Os Que Ficaram', x: 5.3, z: -6, feet: -6, yaw: Math.PI, flags: F4, done: ['Quatro Linhas'] }, async ({ page, est, ate }) => {
+  const e0 = await est();
+  ok(e0.sala === 'Os Que Ficaram' && Math.abs(e0.pes + 6) < 0.3, `carrega no cais de baixo (${e0.sala}, pés ${e0.pes})`);
+  // (pela calçada do leste, a água fica à direita; depois a passarela, para o oeste, até a frente do portão)
+  const no = () => page.evaluate(() => { const s = window.__mdd.state(); const o = window.__mdd.w(s.room, 0, 0, 0); return [s.x - o[0], s.z - o[2], s.room]; });
+  const anda = async (yaw, chega) => {
+    await page.evaluate((y) => window.__mdd.look(y, 0), yaw);
+    await page.keyboard.down('w');
+    for (let ant = [1e9, 1e9], parado = Date.now(); ; await page.waitForTimeout(60)) {
+      const q = await no();
+      if (chega(q)) break;
+      if (Math.hypot(q[0] - ant[0], q[1] - ant[1]) > 0.05) [ant, parado] = [q, Date.now()];
+      else if (Date.now() - parado > 15000) { ok(false, `preso em ${q.map((v) => v.toFixed(2)).join(' ')}`); break; }
+    }
+    await page.keyboard.up('w');
+  };
+  const eu = (await no())[2];
+  await anda(Math.PI, (q) => q[1] > -1.3);
+  await anda(Math.PI / 2, (q) => q[0] < 2.8);
+  await page.evaluate(() => window.__mdd.look(Math.PI, 0));
+  await page.keyboard.down('w');
+  ok(await ate((k) => window.__mdd.state().room !== k && window.__mdd.rooms()[window.__mdd.state().room].n.includes('Pedra Molhada'), eu, 60000), 'o portão sobe, e entra-se a pé no capítulo 5');
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('w');
+  const e = await est();
+  ok(e.sala === 'Pedra Molhada' && Math.abs(e.pes) < 1.2, `de pé na primeira sala dele (${e.sala}, pés ${e.pes})`);
 });
 await browser.close();
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nOK');

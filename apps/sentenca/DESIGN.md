@@ -14166,6 +14166,17 @@ O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vir
   Na Parede Lisa o limite do salto é 1100°/s, e não 620: ela arranca o giz do jogador do repouso à pedra em 0,3 s.
 - **Os furos da roupa** variam com o instante em que a cena começa: compare-se a média de cinco arranques, nunca um número só.
 
+## 308. Os capítulos 5, 6 e 7 abertos ao público (27/12, v437)
+
+O Pedro pediu para ir «fazendo tudo até ficar pronto», sem parar para pedir autorização. O jogo vai agora do acordar no Poço aos quatro finais sem chave na URL.
+
+- **As chaves** (`src/scene/plan.ts`): `CAP5`, `CAP6` e `CAP7` são o padrão. Só para teste, `?cap5=0`, `?cap6=0` e `?cap7=0` voltam ao jogo que acaba no capítulo anterior, com a tela «Continua no capítulo...». A demo da
+  Vercel não muda. Os links antigos com `=1` continuam valendo.
+- **Quem já tinha acabado o capítulo 4** segue de onde parou: o portão do cais abre com a face do Deslizar, que o altar do 4 já deu.
+- **O mapa do caderno** (`tools/bake_mapa.mjs`): 112 salas (61 na metade de cima, 51 na de baixo) e os 21 furos. Das salas que já lá estavam nenhuma saiu do lugar.
+- **A conta** (`tools/verify_orcamento.mjs`): as 21 gemas, os 21 furos, as folhas, as perguntas, as aparições do Escrivão e as cinco histórias do Contador, sem nada por fazer.
+- **Por testar:** num celular de verdade; e alguém jogar o jogo todo, do começo ao fim.
+
 ## 309. «Gravar», e o final secreto em dois símbolos (26/12, pedido do Pedro)
 - **O que ele disse:** «esse monte de passo é muita coisa, mesmo para um final secreto»; e, do giz: «você já ensinou alguma vez que ele tem que guardar o giz para que seja validado? Poderia ser: escreve, aí confirma, gravar». Não: nenhuma
   sala o ensinava. Era uma regra só da parede lisa, e uma mecânica escondida.
