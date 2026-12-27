@@ -39,3 +39,5 @@ s=s.replace("abre('cap6=1&ir=vintepassos', 'Vinte Passos')","abre('cap7=0&ir=vin
 open(f'{R}/tools/verify_c6_jogo.mjs','w',encoding='utf-8').write(s)
 # (a metade de baixo passa a ter as salas dos quatro capítulos)
 ed('tools/verify_orcamento.mjs',[("conta(4, 'salas montadas', metades[1].salas.length, 17);","conta(4, 'salas montadas na metade de baixo (17 do 4, 16 do 5, 15 do 6, 3 do 7)', metades[1].salas.length, 17 + 16 + 15 + 3);")])
+# (a tela «continua» no alto do elevador só existe sem o capítulo 6)
+ed('tools/verify_c5_salvo.mjs',[("${URL0}?cap5=1&titulo=0","${URL0}?cap6=0&titulo=0")])
