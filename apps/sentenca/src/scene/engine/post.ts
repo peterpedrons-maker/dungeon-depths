@@ -2,6 +2,7 @@
 // Saiu do scene.ts (DESIGN.md §145).
 import * as THREE from 'three';
 import { PALETTES } from '../palettes';
+import { TINTA_MAO } from './diehud';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface PostCtx {
@@ -101,6 +102,7 @@ export function createPost(cx: PostCtx) {
       // (DESIGN.md §191) A COR NO CAMINHO: a paleta do capítulo seguinte, misturada em pontilhado (0 = só `tLut`, 1 = só esta)
       tLut2: { value: lutTex },
       uLutMix: { value: 0 },
+      uTinta: TINTA_MAO, // (§318) a cor da face no ouro do dado da mão
       uBloom: { value: 1 },
       uBright: { value: 1 },
       uGlowK: { value: 0.16 },
@@ -143,7 +145,7 @@ export function createPost(cx: PostCtx) {
       uniform vec2 uRes; uniform float uNear; uniform float uFar;
       uniform vec3 uEdgeFog;
       uniform highp sampler3D tLut;
-      uniform highp sampler3D tLut2; uniform float uLutMix;
+      uniform highp sampler3D tLut2; uniform float uLutMix; uniform vec3 uTinta;
       uniform float uBloom;
       uniform float uBright;
       uniform float uGlowK;
@@ -348,6 +350,12 @@ export function createPost(cx: PostCtx) {
         // a grade fica deslocada da do pontilhado da cor, para as duas não andarem juntas)
         if (uLutMix > 0.0 && bayer4(floor(vUv * uRes) + vec2(1.0, 2.0)) < uLutMix) gl_FragColor = vec4(texture(tLut2, clamp(c, 0.0, 1.0)).rgb, 1.0);
         else gl_FragColor = vec4(texture(tLut, clamp(c, 0.0, 1.0)).rgb, 1.0);
+        if (hud.a > 0.6 && hud.a < 0.9) {
+          // (§318) o ouro tingido do dado da mão: quatro degraus da cor da face, fora da paleta do capítulo (que não tem todas)
+          vec3 tc = pow(uTinta, vec3(1.0 / 2.2));
+          float dg = clamp(dot(c, tc) / dot(tc, tc), 0.0, 1.2) + (bayer4(floor(vUv * uRes)) - 0.47) * 0.12;
+          gl_FragColor = vec4(min(tc * (dg < 0.4 ? 0.3 : dg < 0.66 ? 0.58 : dg < 0.92 ? 0.82 : 1.06), 1.0), 1.0);
+        }
         if (uDis >= 0.0 && bayer4(floor(vUv * uRes)) >= uDis * 1.0) gl_FragColor = texture2D(tSnap, vUv);
       }`,
     depthTest: false,

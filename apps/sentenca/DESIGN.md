@@ -27,7 +27,7 @@ substituir uma antiga.
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | **os filmes a giz (o prólogo e as duas histórias do Contador)** | **§279**; o roteiro `docs/cap4/historias_contador.md`; a mão nunca maior que 3/4 da cabeça e a música sempre com fim de verdade |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; a troca de face e a página das faces do caderno §147, e a plaquinha da face, hoje, §318; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
@@ -11092,6 +11092,8 @@ link `?ir=` uma pergunta do dado de sala pulada chega ~1 s depois e segura o rel
 
 ## 218. A face escolhida sempre à vista: a plaquinha da face e a troca mais clara (cenógrafo, 14/12)
 
+> **Mudou em 27/12 (§318):** em vez do glifo pequeno, a figura do que a face faz; a fileira das faces na troca; o dado da mão com a beirada na cor da face; o Peso em ferro.
+
 **O pedido (Pedro):** ao girar o dado (sair do Fogo para o Peso, e daí para o DE NOVO), o jogo tem de deixar claro qual face está na mão, sobretudo
 para usar o Eco (o eco nasce ao RECOLHER com o DE NOVO na mão e repete a face que o dado tem LÁ FORA, §192).
 **O que estava ruim (capturas de antes):** a face escolhida fica na face de CIMA do dado da mão, que aparece deitada (uma fresta escura no alto
@@ -14281,3 +14283,25 @@ inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só
   tempo do que o carregamento.
 - **Sala nova com luz de verdade (SpotLight ou outra):** pô-la em `COM_LUZ` (`engine/aospoucos.ts`); em desenvolvimento, o console avisa.
 - **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).
+
+## 318. Qual face está na mão: a figura, a fileira e a cor do dado (27/12, pedido do Pedro; v440)
+
+**O pedido:** «aparece um símbolo no lado direito ali […] fica mudando de cor, mas é um símbolo meio aleatório. […] A legibilidade, sabe, do jogador entender […] com qual face do dado
+que ele está, é o peso, é o fogo, é o troca. Ele tem que saber ver melhor isso.»
+
+**O defeito:** a plaquinha do §218 mostrava o glifo da face só depois de a palavra ter sido vista; antes, um losango igual para todas, só com a cor diferente. Nos links de teste eram as
+seis; no jogo de verdade, a face 6 nunca saía do losango (`FACE_WORD` não tem palavra para ela). E o glifo pequeno pedia para lembrar a palavra.
+
+**O que ficou** (três ideias mostradas em imagem; o Pedro: «Pode juntar as três ideias»):
+1. **A figura do que a face faz** (`src/ui/faceicon.ts`, 24 x 24, do cenógrafo): Eco = o dado e a cópia atrás; Peso = o peso de balança; Fogo = a chama; Troca = o bloco e a esfera com as
+   duas setas; Deslizar = o dado a correr na laje polida; Atravessar = o dado cravado no vão da parede, com a seta que passa. As seis distinguem-se só pela forma. A moldura tem a cor da
+   face. A plaquinha escolhida cresceu de 52 para 96 pixels a 1280 x 720 (`--fk`, um pixel e meio do kit, sempre inteiro). Continua sem número e sem nome (§147), e o glifo continua no dado.
+2. **A fileira** (`src/ui/FaceChip.tsx`): na troca, as faces que o jogador JÁ TEM abrem-se para a esquerda por 1,3 s, na ordem do giro, a escolhida grande e acesa, as outras apagadas; a face
+   que está no dado lá fora leva um ponto em cima. A face selada não aparece: nada anuncia o que vem. Com uma face só, nada muda.
+3. **O dado da mão com a beirada na cor da face** (`tingeOuro`, `engine/diehud.ts`): o filete, os cravos e os rebites passam do ouro para a cor; o rosto e o glifo continuam em ouro. É um
+   cálculo no próprio material, sem textura nova. As paletas dos capítulos não têm todas as cores (o ciano do Eco virava o verde do Deslizar), por isso o pixel tingido vai marcado no alfa e
+   sai do pós-processo em quatro degraus da própria cor (`post.ts`): a mesma em todos os capítulos, e o cenário não muda.
+
+**Decisões:** o **Peso** passou do bronze `#d9a066` ao ferro `#c8c3ba` (confundia-se com o laranja do Fogo); a luz que a mão carrega no Peso ficou a de antes, para nenhuma sala mudar. **O dado
+lá fora continua em ouro:** nos capítulos 5 a 7 quase não há cor na paleta e o ouro é o que o faz ser achado; quem diz a face dele é a plaquinha menor ao lado. Nas cenas, no título e com uma
+face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco» subiu para cima da plaquinha, para a fileira ter lugar.

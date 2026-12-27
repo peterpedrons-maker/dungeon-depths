@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { DIE_FACES, FACE_EULER, BENCH } from './constants';
 import { FACES } from '../../faces';
 
-const LUZ_NEUTRA = new THREE.Color('#e8e4dc');
 import { blobShadowTexture } from '../textures';
 import { dieFaceTexture, dieGlowTexture, dieFlashTextures, dieSketchBlend, dieRostoBlend, faceMarks } from '../dietex';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -25,6 +24,40 @@ import type { Sfx } from '../audio';
 import type { DieState, Room } from '../types';
 import type { Opening } from '../kit';
 import type { Tool } from './api';
+
+const LUZ_NEUTRA = new THREE.Color('#e8e4dc');
+const LUZ_PESO = '#d9a066'; // (a luz que a mão carrega no Peso continua a de sempre, morna: só o dado e a plaquinha viraram ferro)
+
+// O OURO DO DADO PEGA A COR DA FACE (DESIGN.md §318, pedido do Pedro, 27/12): o filete e os cravos da beirada de cada face, e os rebites dos cantos,
+// passam do ouro para a cor da face escolhida. Só no dado DA MÃO: o que está lá fora continua em ouro, que é o que o faz ser achado nos capítulos
+// quase sem cor (5 a 7), e a plaquinha menor diz a face dele. O rosto e o glifo continuam em ouro. É um cálculo a mais no desenho do próprio material (nenhuma textura refeita): `k` 0 = o ouro de sempre, 1 = a cor inteira; `em` = quanto a beirada
+// brilha sozinha, para se ler no escuro
+interface Tinta { cor: { value: THREE.Color }; k: { value: number }; em: { value: number } }
+// a tinta do dado da mão, que o pós-processo também lê: a paleta de cada capítulo não tem todas as cores das faces (o ciano do Eco virava o verde do
+// Deslizar do capítulo 2 em diante), então o pixel tingido vai marcado (alfa 0,75 no quadro do HUD) e sai em degraus da própria cor (post.ts)
+export const TINTA_MAO = { value: new THREE.Color(0xd4ac4e) };
+function tingeOuro(m: THREE.MeshLambertMaterial, t: Tinta, rebite = false) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTCor = t.cor;
+    sh.uniforms.uTK = t.k;
+    sh.uniforms.uTEm = rebite ? { value: 0 } : t.em; // (o rebite já brilha pela cor dele)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef OPAQUE\nif (ouroK > 0.5) gl_FragColor.a = 0.75;\n#endif');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uTCor; uniform float uTK; uniform float uTEm; float ouroK = 0.0;')
+      .replace(
+        '#include <map_fragment>',
+        rebite ? '#include <map_fragment>\nouroK = uTK;' : `#include <map_fragment>
+        { // a beirada (os 9 pixels de fora dos 64) e, nela, só o que é ouro (mais vermelho que azul; a pedra é violeta)
+          vec2 b9 = min(vMapUv, 1.0 - vMapUv);
+          ouroK = step(min(b9.x, b9.y), 9.0 / 64.0) * smoothstep(0.03, 0.1, diffuseColor.r - diffuseColor.b) * uTK;
+          float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) / 0.42;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uTCor * lum, ouroK);
+        }`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uTCor * (ouroK * uTEm);');
+  };
+  m.customProgramCacheKey = () => `dado-tinta${rebite ? 1 : 0}`; // i18n-ok (chave interna do material)
+}
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface DieHudCtx {
@@ -105,7 +138,13 @@ export function createDieHud(cx: DieHudCtx) {
   // rebites dourados nos 8 cantos
   const studGeo = new THREE.IcosahedronGeometry(0.075, 1);
   const studMat = new THREE.MeshLambertMaterial({ color: 0xd4ac4e, emissive: 0x6a4a10, emissiveIntensity: 0.6 });
-  const buildDie = (mats: THREE.Material[]) => {
+  const OURO = new THREE.Color(0xd4ac4e);
+  const OURO_EM = new THREE.Color(0x6a4a10);
+  const tMao: Tinta = { cor: TINTA_MAO, k: { value: 0 }, em: { value: 0 } };
+  handMats.forEach((m) => tingeOuro(m, tMao));
+  const studMao = studMat.clone();
+  tingeOuro(studMao, tMao, true);
+  const buildDie = (mats: THREE.Material[], studMat: THREE.Material) => {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(dieGeo, mats));
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
@@ -130,7 +169,7 @@ export function createDieHud(cx: DieHudCtx) {
   dieScene.add(dieGroup);
   const dieHolder = new THREE.Group();
   dieGroup.add(dieHolder);
-  dieHolder.add(buildDie(handMats));
+  dieHolder.add(buildDie(handMats, studMao));
   // tela inicial: quanto a sala desfoca
   const TB = { blur: 0.9 };
   // onde o dado da mão está na tela (NDC)
@@ -142,7 +181,7 @@ export function createDieHud(cx: DieHudCtx) {
 
   // dado arremessado: vive dentro da sala, com física própria
   const worldDie = new THREE.Group();
-  const worldModel = buildDie(dieMats);
+  const worldModel = buildDie(dieMats, studMat);
   worldModel.scale.setScalar(0.42);
   worldModel.traverse((o) => (o.castShadow = true)); // o dado pousado também faz sombra nas chamas que projetam sombra
   worldDie.add(worldModel);
@@ -439,7 +478,21 @@ export function createDieHud(cx: DieHudCtx) {
   // (a da tela inicial, apagada durante o jogo) acende um contorno na cor dela; tudo volta ao normal quando o efeito acaba
   const FILL_COL = fill.color.clone();
   const FILL_I = fill.intensity;
+  // a tinta anda para a cor da face em ~0,2 s; nas cenas, no título e com uma face só, o ouro de sempre
+  const tCor = new THREE.Color();
+  let pronto = false; // (o 1º applyFace roda antes de o createScene ter o modo do jogo)
+  const tinge = (t: Tinta, n: number, on: boolean, studs: THREE.MeshLambertMaterial, brilho: number) => {
+    const alvo = on ? 1 : 0;
+    t.k.value += (alvo - t.k.value) * 0.16;
+    if (Math.abs(alvo - t.k.value) < 0.004) t.k.value = alvo;
+    if (on) t.cor.value.lerp(tCor.set(FACES[n - 1]?.color ?? '#d4ac4e'), t.k.value < 0.05 ? 1 : 0.22);
+    t.em.value = (n === 2 ? 0.14 : 0.34) * brilho;
+    studs.color.copy(OURO).lerp(t.cor.value, t.k.value);
+    studs.emissive.copy(OURO_EM).lerp(tCor.copy(t.cor.value).multiplyScalar(n === 2 ? 0.2 : 0.42), t.k.value);
+  };
   const updateMats = () => {
+    const jogo = pronto && cx.mode === 'play' && !cx.booting && cx.dieCineTarget < 0.5 && !cx.cineCam && FACES.some((f) => f.unlocked && f.n !== 3);
+    tinge(tMao, cx.face, jogo, studMao, 1 - 0.65 * cx.handDim);
     const fg = flash.glow(); // (só passa de 0 durante o efeito, que só começa com o dado na mão, no jogo)
     const fm = flash.mark();
     if (fg > 0) {
@@ -467,7 +520,7 @@ export function createDieHud(cx: DieHudCtx) {
     dieFaceHud.face(n); // (a plaquinha da face na tela, §218)
     rostosDirty = true;
     updateMats();
-    accentLight.color.set(FACES[n - 1]?.color ?? '#ffffff');
+    accentLight.color.set(n === 2 ? LUZ_PESO : (FACES[n - 1]?.color ?? '#ffffff'));
     // (cenógrafo, 20/12, DESIGN.md §241) a luz que a mão carrega na face 4 é o roxo da Troca LAVADO: o roxo cheio pintava de roxo a pedra perto
     // (a pedra clara das casas, os colares) e brigava com o verde-cobre do capítulo. A face continua roxa no dado, na plaquinha e no fantasma
     // do posicionar (frame.ts lê a cor da face, não a da luz); só a luz que bate no mundo fica quase neutra
@@ -632,6 +685,7 @@ export function createDieHud(cx: DieHudCtx) {
   const unsubDiaryFaces = diaryStore.subscribe(refreshFaces);
   buildRostos();
   curQ.copy(targetQ);
+  pronto = true;
   const spinSnap = (x: number) => Math.PI + Math.round((x - Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
   return { dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, corpo, ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos, lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP, showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash, flashFace };
 }

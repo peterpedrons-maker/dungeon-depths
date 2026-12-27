@@ -244,7 +244,7 @@ export function dieGlowCanvas(n: number, accent: string, locked = false, gems = 
 
 // ── a TROCA DE FACE (DESIGN.md §147): variantes do brilho (emissiveMap) da face escolhida, feitas uma vez por glifo e trocadas durante o
 // efeito (nada de redesenhar textura no quadro). 'fire' k/(n-1): o FOGO corre pelo sulco do glifo na ordem da escrita (as cores da luz dos
-// glifos da parede), com a parte ainda apagada em brasa escura e duas ou três fagulhas na frente do fogo; 'dull': o glifo em ouro pesado e
+// glifos da parede), com a parte ainda apagada em brasa escura e duas ou três fagulhas na frente do fogo; 'dull': o glifo em ferro pesado e
 // fosco (o Peso). Os pontinhos do número continuam como no brilho normal (drawFaceMark).
 export function dieFlashTextures(n: number, accent: string, g: GlyphDef, mode: 'fire' | 'dull', frames = 1): THREE.CanvasTexture[] {
   const out: THREE.CanvasTexture[] = [];
@@ -254,8 +254,8 @@ export function dieFlashTextures(n: number, accent: string, g: GlyphDef, mode: '
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, 64, 64);
     if (mode === 'dull') {
-      drawGlyphPart(ctx, g, 32, 32, 44, '#5a3e14', 1, 1);
-      drawGlyph(ctx, g, 32, 32, 44, '#d8a850');
+      drawGlyphPart(ctx, g, 32, 32, 44, '#45423f', 1, 1);
+      drawGlyph(ctx, g, 32, 32, 44, '#e2dccf');
     } else {
       const f = frames > 1 ? k / (frames - 1) : 1;
       drawGlyph(ctx, g, 32, 32, 44, '#3a160a'); // a brasa: o sulco ainda apagado

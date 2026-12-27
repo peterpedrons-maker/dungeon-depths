@@ -125,7 +125,7 @@
 .facechip.still.call .fc-main::after { animation: fc-call-still 1.1s steps(2) infinite; inset: calc(var(--kp) * -3); }
 @keyframes fc-call-still { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 /* (§219) no PC, o que o recolher faz agora, ao lado da plaquinha da face: com o DE NOVO na mão e o dado parado numa sala que ecoa */
-.eco-recall { position: absolute; right: calc(var(--kp) * 62); bottom: calc(var(--kp) * 10); z-index: 11; display: flex; align-items: center;
+.eco-recall { position: absolute; right: calc(var(--kp) * 9); bottom: calc(var(--kp) * 64); z-index: 11; display: flex; align-items: center;
   gap: calc(8px * var(--ui, 1)); padding: 2px 12px 2px 6px; pointer-events: none; color: #efe6d0; font-size: var(--fm); text-shadow: 2px 2px 0 #05040a;
   white-space: nowrap; background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
   border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.7); }
@@ -259,20 +259,31 @@
   .done.over-card { padding-bottom: 3vh; gap: 4px; }
 }
 
-/* ── A PLAQUINHA DA FACE (DESIGN.md §218; ui/FaceChip.tsx): a face escolhida à vista, e a do dado lá fora ao lado. Pixel do kit (--kp). ── */
-.facechip { --fc: calc(var(--kp) * 26); --fo: calc(var(--kp) * 20); display: flex; align-items: flex-end; gap: calc(var(--kp) * 3); pointer-events: none; }
+/* ── A PLAQUINHA DA FACE (DESIGN.md §218 e §318; ui/FaceChip.tsx): a face escolhida à vista, a do dado lá fora ao lado, e a fileira que abre na
+   troca. As pequenas usam o pixel do kit (--kp); a escolhida, um pixel e meio dele (--fk, sempre inteiro na tela). ── */
+.facechip { --fk: calc(var(--kp) * 1.5); --fc: calc(var(--fk) * 32); --fo: calc(var(--kp) * 32); position: relative; width: var(--fc); height: var(--fc); flex: none; pointer-events: none; }
+@supports (width: round(1.5px, 1px)) { .facechip { --fk: round(calc(var(--kp) * 1.5), 1px); } }
 .facechip img { display: block; image-rendering: pixelated; user-select: none; }
-.facechip.pc { position: absolute; right: calc(var(--kp) * 9); bottom: calc(var(--kp) * 9); z-index: 11; }
+.facechip.pc { position: absolute; right: calc(var(--kp) * 7); bottom: calc(var(--kp) * 6); z-index: 11; }
 @media (pointer: coarse) { .facechip.pc { display: none; } }
 .facechip.touch { margin: 0 calc(var(--kp) * 2) calc(var(--kp) * 1) 0; }
-.fc-main { position: relative; width: var(--fc); height: var(--fc); flex: none; }
-.fc-face { position: relative; width: 100%; height: 100%; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); transform-origin: 70% 80%; }
-.facechip.touch .fc-face { transform-origin: 80% 50%; }
-.fc-halo { position: absolute; left: calc(var(--kp) * -10); top: calc(var(--kp) * -10); width: calc(var(--kp) * 46); height: calc(var(--kp) * 46); opacity: 0; }
+.fc-item { position: absolute; right: 0; bottom: 0; width: var(--fo); height: var(--fo); opacity: 0; transition: transform 0.14s steps(4), opacity 0.14s steps(3); }
+.fc-item.on { width: var(--fc); height: var(--fc); opacity: 1; z-index: 2; }
+.facechip.open .fc-item { opacity: 1; }
+.fc-off { width: 100%; height: 100%; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); }
+/* na fileira, a face que está no dado lá fora leva um ponto em cima */
+.fc-pip { position: absolute; left: 50%; top: calc(var(--kp) * -5); width: calc(var(--kp) * 3); height: calc(var(--kp) * 3); margin-left: calc(var(--kp) * -1.5); background: var(--fcol);
+  box-shadow: 0 0 0 var(--kp) #05040a; opacity: 0; }
+.facechip.open .fc-pip { opacity: 1; }
+.fc-main { position: relative; width: 100%; height: 100%; }
+.fc-face { position: relative; width: 100%; height: 100%; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); transform-origin: 50% 80%; }
+.fc-halo { position: absolute; left: calc(var(--fk) * -10); top: calc(var(--fk) * -10); width: calc(var(--fk) * 52); height: calc(var(--fk) * 52); opacity: 0; }
 .fc-ring { position: absolute; inset: 0; border: var(--kp) solid var(--fcol); opacity: 0; box-sizing: border-box; }
-/* a face lá fora: menor, um pouco mais apagada (está longe), com a sombra no chão; sai da grande quando o dado sai da mão, e volta para ela */
-.fc-out { width: var(--fo); height: var(--fo); flex: none; margin-bottom: calc(var(--kp) * 1); filter: brightness(0.82) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75));
+/* a face lá fora: menor, um pouco mais apagada (está longe), com a sombra no chão; sai da grande quando o dado sai da mão, e volta para ela. Com a
+   fileira aberta ela dá lugar (o ponto diz qual é) */
+.fc-out { position: absolute; right: calc(var(--fc) + var(--kp) * 3); bottom: 0; width: var(--fo); height: var(--fo); filter: brightness(0.86) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75));
   animation: fc-out-in 0.28s steps(4) both; }
+.facechip.open .fc-out { visibility: hidden; }
 .fc-out img { width: 100%; height: 100%; }
 .fc-out.back { animation: fc-out-back 0.3s steps(4) both; }
 @keyframes fc-out-in { from { transform: translateX(calc(var(--fc) * 0.9)) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -301,6 +312,7 @@
 @keyframes fc-nope { 0%, 50%, 100% { transform: none; } 12%, 62% { transform: translateX(calc(var(--kp) * -2)); } 37%, 87% { transform: translateX(calc(var(--kp) * 2)); } }
 /* «Reduzir o movimento»: sem saltar, cair nem estremecer (fica o halo); «Reduzir clarões»: o halo pela metade */
 .facechip.still .fc-face, .facechip.still .fc-out { animation: none !important; }
+.facechip.still .fc-item { transition: none; }
 .facechip.still .fc-ring { display: none; }
 .facechip.calm .fc-main.go .fc-halo { filter: opacity(0.5); }
 .facechip.calm .fc-main.go.k-weight .fc-halo { filter: saturate(0.55) brightness(0.8) opacity(0.5); }
