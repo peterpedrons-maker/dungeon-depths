@@ -67,6 +67,7 @@ export const PW = 132;
 export const PH = 176;
 const INK = '#3a2214';
 const INK2 = '#7a5030';
+const INK_LEVE = '#5c3b24'; // a tinta dos símbolos que não estão escolhidos na lista
 const RED = '#a8321a';
 const GOLD = '#a87a28';
 const STAMP_BLUE = '#2c4a7a';
@@ -916,7 +917,7 @@ function noteEditor(ctx: CanvasRenderingContext2D, x0: number, cur: string, d: D
   let by = 110;
   let nl = 4;
   if (her) {
-    drawText(ctx, tx(her.text), x0 + 1, by, SEPIA);
+    drawText(ctx, tx(her.text), Math.min(x0 + 1, Math.round(cx - textWidth(tx(her.text)) / 2)), by, SEPIA); // (a mais comprida, centrada: passava da margem)
     if (her.doodle === 'brasa') herBrazier(ctx, x0 + CW - 26, by - 4);
     by += LINE + 4;
     nl = 3;
@@ -940,6 +941,26 @@ function noteEditor(ctx: CanvasRenderingContext2D, x0: number, cur: string, d: D
   regions.push({ x: x0 - 2, y: by - 2, w: CW + 4, h: nl * LINE + 4, id: 'edit:note' });
 }
 
+// O círculo de tinta à volta do escolhido: uma volta de caneta que começa em cima à direita, treme um pouco e passa do ponto onde começou (redondo e vermelho: nunca se confunde com a moldura
+// de um símbolo, que é quadrada e da tinta da escrita)
+function circulo(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, n = 0) {
+  ctx.fillStyle = 'rgba(250,226,180,0.4)'; // (o papel um pouco mais claro por dentro)
+  for (let y = -ry + 1; y < ry; y++) {
+    const w = Math.floor(rx * Math.sqrt(1 - (y / ry) ** 2)) - 1;
+    ctx.fillRect(Math.round(cx - w), Math.round(cy + y), 2 * w + 1, 1);
+  }
+  ctx.fillStyle = RED;
+  const N = 150;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const a = -0.95 + u * (Math.PI * 2 + 0.42);
+    const k = 1 + 0.028 * Math.sin(a * 2 + n * 1.7) - 0.07 * (u - 0.5); // (a volta fecha um pouco por dentro de onde começou)
+    const x = Math.round(cx + Math.cos(a) * rx * k);
+    const y = Math.round(cy + Math.sin(a) * ry * k);
+    ctx.fillRect(x, y, u > 0.12 && u < 0.86 && Math.abs(Math.cos(a)) > 0.45 ? 2 : 1, u > 0.2 && u < 0.8 && Math.sin(a) > 0.2 ? 2 : 1);
+  }
+}
+
 // as casas de uma frase copiada (a Cópia e as Conversas): o símbolo, a anotação dele embaixo (a última linha, cortada no que cabe; nada anotado
 // = um pontilhado esperando) e a região de toque (`csel:` na Cópia, `vsel:` nas Conversas)
 function phraseCells(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, cells: { id: string; side: 'L' | 'R'; row: number; col: number }[], sel: number | null, d: DiaryState, regions: Region[], tag: string) {
@@ -957,8 +978,7 @@ function phraseCells(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number,
       return;
     }
     if (sel === i) {
-      ctx.fillStyle = HILITE;
-      ctx.fillRect(cx - 1, cy - 1, 50, 34);
+      circulo(ctx, cx + 23.5, cy + 9.5, glyphsOf(c.id).length > 1 ? 25 : 17, 13, i);
     }
     drawWord(ctx, c.id, cx + 3, cy, 42, 20, INK);
     // a anotação dele, a lápis, cortada no que cabe (8 letras)
@@ -1219,20 +1239,14 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
         items.forEach((id, i) => {
           const cx = x0 + (i % 3) * 35;
           const cy = 34 + Math.floor(i / 3) * 28;
-          ctx.fillStyle = 'rgba(90,50,20,0.22)'; // sombrinha: o cartão está colado no papel
-          ctx.fillRect(cx + 1, cy + 26, 32, 1);
-          ctx.fillRect(cx + 32, cy + 1, 1, 26);
-          ctx.fillStyle = cur === id ? HILITE : 'rgba(250,226,180,0.45)';
-          ctx.fillRect(cx, cy, 32, 26);
-          ctx.fillStyle = cur === id ? INK : INK2;
-          ctx.fillRect(cx, cy, 32, 1);
-          ctx.fillRect(cx, cy + 25, 32, 1);
-          ctx.fillRect(cx, cy, 1, 26);
-          ctx.fillRect(cx + 31, cy, 1, 26);
-          drawWord(ctx, id, cx + 2, cy + 2, 28, 22, INK);
-          if (d.notes[id]?.trim()) {
-            ctx.fillStyle = GOLD;
-            ctx.fillRect(cx + 26, cy + 3, 3, 3);
+          // (Pedro, 27/12) sem casinha em volta: a moldura é PARTE do símbolo (o □ das coisas; os números não têm), e uma caixa à volta de todos confundia. O escolhido leva um círculo a
+          // tinta vermelha, feito à mão; os outros ficam um pouco mais claros
+          if (cur === id) circulo(ctx, cx + 15.5, cy + 11.5, 17, 13, i);
+          drawWord(ctx, id, cx + 4, cy + 2, 24, 19, cur === id ? INK : INK_LEVE);
+          // já tem anotação dele: um visto da mesma caneta vermelha, no canto (vermelho = o que ELE marcou; a tinta escura = a língua, para nada parecer parte do símbolo)
+          if (cur !== id && d.notes[id]?.trim()) {
+            ctx.fillStyle = RED;
+            for (const [vx, vy] of [[0, 3], [1, 4], [2, 5], [3, 4], [3, 3], [4, 2], [5, 1], [5, 0], [6, -1]]) ctx.fillRect(cx + 27 + vx, cy + 20 + vy, 1, 1);
           }
           regions.push({ x: cx, y: cy, w: 32, h: 26, id: `sel:${id}` });
         });
@@ -1765,13 +1779,10 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
         const i = first + k;
         const x = PW + 20 + k * 19;
         if (i === sel) {
-          cx.fillStyle = HILITE;
-          cx.fillRect(x, ty, 18, 14);
-          cx.fillStyle = INK;
-          cx.fillRect(x, ty, 18, 1);
-          cx.fillRect(x, ty + 13, 18, 1);
-          cx.fillRect(x, ty, 1, 14);
-          cx.fillRect(x + 17, ty, 1, 14);
+          // (o escolhido: um risco vermelho por baixo; nada de caixa, que se confundia com a moldura do símbolo)
+          cx.fillStyle = RED;
+          cx.fillRect(x + 2, ty + 13, 14, 1);
+          cx.fillRect(x + 3, ty + 14, 14, 1);
         }
         drawWord(cx, d.order[i], x + 2, ty + 2, 14, 10, STAMP_BLUE);
         regs.push({ x, y: ty, w: 18, h: 14, id: `stamp:${i}` });

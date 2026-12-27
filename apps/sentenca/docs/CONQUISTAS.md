@@ -1,7 +1,7 @@
 # As conquistas (Steam)
 
 > **Estado (27/12): LISTA APROVADA pelo Pedro («Eu gostei de todas aí, eu só mudaria essa cartógrafo»), textos revistos pelo `narrador` e LIGADA NO JOGO** (`src/story/conquistas.ts`, `DESIGN.md` §319).
-> São **39**, das quais **16 ocultas**. Na web nada aparece: ficam guardadas no aparelho. Os ícones: `tools/conquistas_icones.mjs` → `loja/conquistas/` (em feitura). Falta só a Steam.
+> São **39**, das quais **16 ocultas**. Na web nada aparece: ficam guardadas no aparelho. Os ícones: `tools/conquistas_icones.mjs` → `loja/conquistas/` (256×256, a colorida e a apagada; `folha.png` mostra todos). Falta só a Steam.
 
 ## As regras
 1. **Nenhuma conquista à vista conta o que vem.** As ocultas só mostram título e texto depois de ganhas. Mesmo assim há sites que listam as ocultas de todo jogo: por isso o texto delas também não entrega nada.
