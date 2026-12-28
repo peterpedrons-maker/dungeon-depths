@@ -1,6 +1,6 @@
-// node grava.mjs <plano> [<plano>…] [prova=8]  — prova=N: só N fotos espalhadas (OUT/probe), sem vídeo
+// node grava_mundo.mjs <plano> [<plano>…] [prova=8]  — prova=N: só N fotos espalhadas (OUT/probe), sem vídeo
 import { grava } from './lib.mjs';
-import { PLANOS } from './planos.mjs';
+import { PLANOS_MUNDO as PLANOS } from './planos_mundo.mjs';
 const a = process.argv.slice(2);
 const prova = +(a.find((x) => x.startsWith('prova='))?.slice(6) ?? 0);
 const T0 = Date.now();

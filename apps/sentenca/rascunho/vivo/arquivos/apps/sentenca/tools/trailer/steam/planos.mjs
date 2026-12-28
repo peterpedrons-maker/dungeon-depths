@@ -89,6 +89,35 @@ export const PLANOS = {
       await C.uma(t, 3.2, 'anda', () => { C.anda(0.5, -9.6, 0.9); C.olha(-0.45, 0.2, -10.3); });
     },
   },
+  // a Troca: Pedra Solta (cap. 4): o ✕ na pedra do tablado, e ela aparece no buraco da passarela
+  face_troca: {
+    ir: 'pedrasolta', secs: 4.6, hz: 1.1, giz: false, mostra: SEM_DICA,
+    async setup(C) { await C.face(4); await C.espera(1.5); await C.place(1.0, -8.0, [3.0, 0.6, -11.4]); },
+    async each(t, C) {
+      await C.uma(t, 0.3, 'marca', () => C.act());
+      await C.uma(t, 1.35, 'olha', () => C.olha(0, -0.3, -9.7));
+      await C.uma(t, 2.35, 'troca', () => C.act());
+    },
+  },
+  // o Deslizar: Pedra Molhada (cap. 5): o dado escorrega pela calha e passa por baixo da grade, onde o jogador não passa
+  face_deslizar: {
+    ir: 'pedramolhada', secs: 3.8, hz: 1, giz: false, mostra: SEM_DICA,
+    async setup(C) {
+      await C.face(5); await C.espera(1.5); await C.place(-0.6, -12.9, [-2, 0, -11]); await C.put(); await C.espera(2);
+      await C.place(-1.1, -13.1, [-2, 0.1, -10.2]);
+    },
+    async each(t, C) {
+      await C.uma(t, 0.1, 'olha', () => C.olha(-2, 0.2, -7));
+      await C.uma(t, 0.9, 'empurra', () => C.act());
+      await C.uma(t, 1.0, 'anda', () => C.anda(-0.9, -10.6, 1.3));
+    },
+  },
+  // o Escrivão de longe: a janela de grade de Os Nichos e a Cisterna (a 1ª vez: a cena do jogo conduz o olhar)
+  mundo_escrivao: {
+    ir: 'osnichoseacisterna', secs: 4.2, giz: false, livre: true, mostra: SEM_FACE,
+    // (sem o dado na mão, que tapa a janela; ele entra no arco iluminado uns 6 s depois, e vira o capuz no meio dele)
+    async setup(C) { await C.face(3); await C.ev(() => { window.__noDieHand = true; }); await C.espera(1); await C.place(-6.0, -7, [-13, 1.6, -7]); await C.espera(6.4); },
+  },
   // 4 · o dado no centro diz VOCÊ
   dado_voce: {
     ir: 'ovestibulo', secs: 3, livre: true, mostra: SEM_FACE + BALAO,
