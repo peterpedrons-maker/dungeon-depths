@@ -1,5 +1,9 @@
 # O trailer da Steam (28/12)
 
+**A versão final (28/12):** o Pedro aprovou o 6º rascunho («Ficou ótimo agora»); é ele, gravado em 1920 × 1080 a 60 quadros por segundo, nos três idiomas, com o logo novo (`DESIGN.md` §326) no cartão do
+fim: as letras nascem do branco aos pares, em pedra fria, e na última nota a luz dourada corre pelo alto delas, da esquerda para a direita (antes, o triângulo pegava fogo). `monta.py` põe todos os
+pedaços no mesmo formato de cor. A gravação: `final.sh`; os sons: `som.mjs`; a música: `musica.py`; a montagem: `monta.py <idioma>/clips,comum/clips musica.wav saida.mp4 1920x1080 60`.
+
 **A 3ª versão (28/12):** até o fim dos lugares, o Pedro gostou («até o segundo 54 o trailer estava legal»). O que vinha depois caiu (a volta à mesma parede, a música que afinava, o corte). Agora, a pedido dele: o corredor que
 desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
 assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.

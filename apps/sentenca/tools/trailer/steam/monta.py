@@ -23,6 +23,10 @@ def acha(nome):
     return next((os.path.join(p, nome) for p in pastas if os.path.exists(os.path.join(p, nome))), None)
 
 
+# (todos os pedaços no MESMO formato de cor: senão o vídeo emendado muda de formato no meio, e alguns tocadores falham no cartão do nome)
+COD = ["-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15"]
+
+
 def roda(*a):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *a], check=True)
 
@@ -51,14 +55,14 @@ def video(i):
              f"[a0]split[x][y];[y]colorchannelmixer=rr=0.26:gg=0.26:bb=0.31,format=gbrp[esc];"
              f"[x][esc]blend=all_expr='A+(B-A)*clip((T-{ini - 0.2})/0.5,0,1)'[a];"
              f"[1]scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,tpad=start_duration={ini}:start_mode=add:color=black:stop_mode=add:stop_duration=9,format=gbrp[b];"
-             "[a][b]blend=all_mode=screen:shortest=1,format=yuv420p",
-             "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
+             "[a][b]blend=all_mode=screen:shortest=1,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p",
+             "-t", str(dur), *COD, f"{tmp}/{i:02d}.mp4")
         return
     f = f"crop=iw*{corte[2]}:ih*{corte[2]}:iw*{corte[0]}:ih*{corte[1]}," if corte else ""
     fim = f",fade=t=out:st={dur - BRANCO[nome] - 0.05:.3f}:d={BRANCO[nome]}:color=white" if nome in BRANCO else ""
     roda("-ss", str(de), "-t", str(dur), "-i", v, "-an", "-vf",
-         f"{f}scale={W}:{H}:flags={'neighbor' if not nome.startswith('cartao') else 'lanczos'},fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration=1{fim}",
-         "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
+         f"{f}scale={W}:{H}:flags={'neighbor' if not nome.startswith('cartao') else 'lanczos'}:out_range=tv:out_color_matrix=bt709,fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration=1{fim}",
+         "-t", str(dur), *COD, f"{tmp}/{i:02d}.mp4")
 
 
 with ThreadPoolExecutor(2) as ex:

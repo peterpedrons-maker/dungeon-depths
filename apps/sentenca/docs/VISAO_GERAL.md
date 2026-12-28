@@ -108,7 +108,7 @@ Texto que antes ficava no `CLAUDE.md` da raiz (movido em 30/11 para o `CLAUDE.md
   capítulo 4 (`setKey`). É o mesmo Escrivão em TODAS as cenas (o poço, a janela dos Nichos, a Galeria, onde escreve debruçado no banco,
   e o escritório da Biblioteca); o de código só na vitrine e com `?escrivao=antigo`. **Ícones** 16/24 pixel a pixel (`tools/build_icons.py` → `src/ui/icons.ts`) sem as formas que são
   palavras (pausa = ampulheta; nada de X, +, setas retas, duas barras, losango); aviso de ação = tecla de pedra + ícone + texto. **Logo** pixel
-  «SENTENÇA» com o triângulo ACENDER (`tools/build_logo.py` → `src/ui/logo.ts`) e o ícone do app, que é o dado 2D da tela de carregamento, de rosto para quem vê (`tools/build_app_icon.mjs`, `DESIGN.md` §90).
+  «SENTENÇA», só o nome, com as letras do jogo em pedra talhada (`tools/build_logo.py` → `src/ui/logo.ts` e `loja/logo/`, `DESIGN.md` §326) e o ícone do app, que é o dado 2D da tela de carregamento, de rosto para quem vê (`tools/build_app_icon.mjs`, `DESIGN.md` §90).
   **Cenas** travam o olhar e escondem a mira (`lookLocked`/`onCine`); o dado caído da abertura chega de rosto para o jogador, de olhos fechados, e
   acorda antes de falar; o **tutorial do caderno** começa no índice e leva parte por parte: a linha da vez pisca em ouro, o personagem diz o que é aquilo e o que dá para
   fazer (anotar o que acha que é BRASEIRO, riscar o mapa), a tarefa pisca até ser feita e o caderno volta sozinho ao índice; um toque passa o

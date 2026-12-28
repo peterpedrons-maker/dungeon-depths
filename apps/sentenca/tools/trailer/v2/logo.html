@@ -4,7 +4,7 @@ html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
 </style></head><body><canvas id="c" width="1920" height="1080"></canvas><script type="module">
 // o plano 18: o logo SENTENÇA como a tela inicial o desenha (Menus.tsx, `Logo`: a pedra talhada com luz em cima, sombra embaixo, contorno e
 // sombra projetada; o ACENDER em ouro e a brasa), que BATE no lugar com o baque (t = 0,05 s), o ACENDER acende e «Coming soon» entra devagar
-import { LOGO } from '../../../src/ui/logo.ts';
+import { LOGO } from './logo_antigo.ts';
 const c = document.getElementById('c');
 const g = c.getContext('2d');
 const W = LOGO[0].length, H = LOGO.length;

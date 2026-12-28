@@ -14412,3 +14412,17 @@ frase ficou um pouco menor) e **Quase Sem Som** (a reserva alargada). O texto n�
 
 **O realce de mira das frases que se acendem** (`src/scene/burnline.ts`) também era um fio: um retângulo dourado que pulsava em volta da frase sob a mira do Fogo e sobrava para fora da laje. Saiu. Agora a própria escrita
 esquenta (o marfim vira brasa, sem pulsar), e a mira continua a virar chama: sabe-se qual frase é, sem caixa nenhuma. Continua a valer a regra do §58: o brilho fica só no desenho.
+
+## 326. O logo novo: as letras do jogo, em pedra, só o nome (v448, 28/12, pedido do Pedro)
+
+O Pedro perguntou se valia mudar o logo e mandou uma imagem de referência: letras pesadas de pedra rachada, com luz dourada em cima. Depois das
+rodadas (serifa, dado em 3D e em 2D, o ACENDER no lugar do A, o nome escrito com as peças da língua), ficou assim:
+- **as formas são as da letra do jogo** (`mdd-pixel`), engrossadas: o T de pontas caídas, o N e o A em escada, os cantos em degrau;
+- **o último A é um A** (o ACENDER do §45 saiu do logo) e **não há dado no logo**: na tela inicial e no fim do trailer ele já está na cena, e
+  pequeno vira mancha. O dado e os símbolos ficam para a arte da capa;
+- **uma grade só**: 1 pixel do logo = 1 pixel do jogo (a tela tem ~280 linhas). Uma cor por pixel (12 cores), sem degradê automático nem
+  meio-tom; as rachaduras são cinco caminhos desenhados à mão. O pixel é sempre inteiro na tela do aparelho (3× em 720 linhas, 4× em 1080);
+- **três tamanhos, cada um desenhado no seu** (nunca encolher o grande): 263×52, 176×36 (os créditos) e 89×19 (a menor capa da Steam).
+
+`tools/build_logo.py` gera `src/ui/logo.ts` e os PNG de fundo transparente em `loja/logo/`. O componente é o `Logo` de `src/ui/Menus.tsx`. A grade
+antiga ficou só para os trailers velhos (`tools/trailer/v2/logo_antigo.ts`).

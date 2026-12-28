@@ -168,7 +168,7 @@
 @media (max-height: 520px) { .pause > .board-s { width: max-content; min-width: calc(300px * var(--ui)); } }
 @media (max-height: 375px) { .pause > .board-s > :not(.title-list) { display: none; } }
 .logo { display: flex; line-height: 0; }
-.logo svg { display: block; overflow: visible; }
+.logo canvas { display: block; image-rendering: pixelated; }
 
 /* ── ESPAÇOS: três folhas do caderno na pedra ── */
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--kp) * 7); padding: var(--kp) calc(var(--kp) * 2) calc(var(--kp) * 2); }

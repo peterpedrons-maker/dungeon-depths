@@ -8,7 +8,7 @@ import { useStore } from '../story/store';
 import { T, tx, useLang, LANGS, type Lang, type Tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
 import { PixelIcon, type IconName } from './PixelIcon';
-import { LOGO } from './logo';
+import { LOGO, LOGO_CORES, LOGO_MEDIO } from './logo';
 import { kitPx, uiScaleStore } from './scale';
 import { useSlab, type SlabKind } from './uikit';
 import { menuNav, padRoute, padSeenStore, synthKey, type Btn } from '../input/gamepad';
@@ -248,50 +248,42 @@ export function useBoard<T extends HTMLElement>(kind: SlabKind, name: string, na
   return useMerged<T>(nav, paint);
 }
 
-// ── o LOGO «SENTENÇA» em pixel, em pedra talhada (INTERFACE.md §7; a grade vem de tools/build_logo.py) ──
-// As letras: luz em cima, sombra embaixo, contorno escuro e sombra projetada. O último A é o glifo ACENDER (ouro), com a brasa no vértice de cima.
-const LOGO_COL: Record<string, string> = { g: '#c9a35a', y: '#ffd36b', r: '#ff8a3a' };
-export function Logo({ px, big }: { px?: number; big?: boolean }) {
+// ── o LOGO «SENTENÇA» em pixel, em pedra talhada (DESIGN.md §326; a grade vem de tools/build_logo.py) ──
+// Pixel sempre inteiro na tela do aparelho (nunca encolher com borrão): o grande na tela inicial, o médio nos créditos.
+export function Logo({ big }: { big?: boolean }) {
   const k = useStore(uiScaleStore);
   const [vw, setVw] = useState(() => [window.innerWidth, window.innerHeight]);
+  const ref = useRef<HTMLCanvasElement>(null);
+  const rows = big ? LOGO : LOGO_MEDIO;
+  const W = rows[0].length + (rows[0].length % 2); // (par, para o meio da tela cair num pixel inteiro)
+  const Hh = rows.length;
   useEffect(() => {
     if (!big) return;
     const f = () => setVw([window.innerWidth, window.innerHeight]);
     window.addEventListener('resize', f);
     return () => window.removeEventListener('resize', f);
   }, [big]);
-  // grande, na tela inicial: ~62% da largura (pixel inteiro, para ficar nítido), sem passar de um quarto da altura
+  useEffect(() => {
+    const g = ref.current?.getContext('2d');
+    if (!g) return;
+    g.clearRect(0, 0, W, Hh);
+    rows.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (c === '.') return;
+        g.fillStyle = LOGO_CORES[c];
+        g.fillRect(x, y, 1, 1);
+      }),
+    );
+  }, [rows, W, Hh]);
+  // grande: ~64% da largura (80% no celular em pé), sem passar de 28% da altura
   // (no celular deitado ele divide a largura com a estela, §322)
   const deitado = vw[1] <= 520 && vw[0] / vw[1] >= 4 / 3;
-  const bigPx = Math.max(3, Math.floor(Math.min((vw[0] * (deitado ? 0.52 : 0.62)) / (LOGO[0].length + 2), (vw[1] * 0.26) / (LOGO.length + 2))));
-  const p = px ?? (big ? bigPx : Math.max(3, Math.round(4 * k)));
-  const W = LOGO[0].length;
-  const Hh = LOGO.length;
-  const at = (x: number, y: number) => (y >= 0 && y < Hh && x >= 0 && x < W ? LOGO[y][x] : '.');
-  const rects: React.ReactElement[] = [];
-  // sombra projetada (2 pixels) e contorno
-  LOGO.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      if (c === '.') return;
-      rects.push(<rect key={`d${x}-${y}`} x={x + 1} y={y + 2} width={1} height={1} fill="#05040a" />);
-      rects.push(<rect key={`e${x}-${y}`} x={x + 1} y={y + 1} width={1} height={1} fill="#2a2232" />);
-    }),
-  );
-  LOGO.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      if (c === '.') return;
-      let fill = LOGO_COL[c];
-      if (!fill) fill = at(x, y - 1) === '.' ? '#f6eedc' : at(x, y + 1) === '.' ? '#8a8278' : at(x - 1, y) === '.' ? '#e8dfca' : '#cfc6b2';
-      rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={fill} />);
-    }),
-  );
+  const dpr = window.devicePixelRatio || 1;
+  const cabe = Math.min((vw[0] * (deitado ? 0.52 : vw[0] < vw[1] ? 0.8 : 0.64)) / W, (vw[1] * 0.28) / Hh);
+  const p = big ? Math.max(1, Math.floor(cabe * dpr)) / dpr : Math.max(1, Math.round(2 * k));
   return (
     <div className="logo" aria-label="Sentença" role="img"> {/* i18n-ok (o nome do jogo) */}
-      <svg viewBox={`0 0 ${W + 2} ${Hh + 2}`} width={(W + 2) * p} height={(Hh + 2) * p} shapeRendering="crispEdges" aria-hidden="true">
-        {/* o brilho da brasa */}
-        <circle cx={W - 6} cy={1.5} r={2.6} fill="#ff8a3a" opacity={0.12} />
-        {rects}
-      </svg>
+      <canvas ref={ref} width={W} height={Hh} style={{ width: W * p, height: Hh * p }} aria-hidden="true" />
     </div>
   );
 }

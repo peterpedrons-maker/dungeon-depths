@@ -194,11 +194,10 @@ são as únicas cores além da pedra.
 ## 7. O logo e o ícone do app
 - **Nome:** «Sentença» (decidido pelo Pedro), sem artigo. Em inglês, *Sentence* (mesmo duplo sentido: frase e pena). Antes de fechar: conferir na
   Steam e nas lojas de celular se o nome está livre.
-- **O triângulo no lugar do último A tem de ser o glifo ACENDER de verdade:** um ponto no meio de cima e um em cada canto de baixo, **nos
-  vértices**, ligados por três linhas; o ponto de cima pode ser a brasa. Nada de pontos dentro do triângulo, nada de ponto solto, linha simples.
-- **O traço do triângulo** com a grossura das hastes das letras (ele faz o papel de um A).
-- **O Ç desenhado à mão** (os geradores erram a cedilha).
-- **Versões:** vetor limpo (loja, cartaz, redes: base = a versão clara enviada pelo Pedro) e pixel em pedra talhada com a brasa (tela de título).
+- **O logo (28/12, `DESIGN.md` §326):** só o nome, com as letras do jogo engrossadas e talhadas em pedra, a luz dourada no alto e cinco
+  rachaduras. O último A é um A (o triângulo ACENDER e o dado não fazem parte do logo).
+- **Pixel do tamanho do pixel do jogo**, sempre inteiro na tela; três tamanhos desenhados (nunca encolher o grande): 263×52, 176×36 e 89×19.
+- **O Ç desenhado à mão** em cada tamanho. Gerador: `tools/build_logo.py` (o jogo e os PNG transparentes de `loja/logo/`).
 - **Ícone do app:** o dado 2D da tela de carregamento, de rosto para quem vê (o Pedro trocou; antes era a face do dado com o triângulo
   ACENDER; `DESIGN.md` §90).
 
