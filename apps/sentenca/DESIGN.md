@@ -14375,3 +14375,12 @@ a junta funda, a quina que pega luz e as rachaduras que saem do meio (`coldCrack
 **A sala 4.** As três lousas ensinam o fogo que corre, mas acender a certa só deixava a lousa acesa. Agora são **um caminho**: a 1ª acorda a 2ª, a 2ª acorda a 3ª, e o fogo da 3ª acende o lampião da **grade** que fecha a escada para o chão, que afunda
 (`fio.ts`; as canaletas são o `makeTrilha` do §256). O jogador vê para que serve cada uma e, no caminho, vê o fogo correr de longe, que é a ideia da porta lá embaixo. A lousa 1 passou a ter um certo (os dois acesos). A porta, a solução dela e o segredo S10
 não mudaram. A recusa da Casa não fecha a grade; recomeçar fecha; um salvo feito lá embaixo por quem ainda não resolveu a sala a encontra aberta. Conferido: `tools/verify_fio_jogo.mjs` (novo), `tools/verify_fio.mjs` e a colisão da sala.
+
+## 323. As anotações do jogador na própria parede, e a placa que piscava (v446, 28/12)
+**As anotações.** O Pedro, sobre o trailer: «seria importante o vídeo mostrar (...) o jogador encarando uma frase na parede com algumas "traducoes" abaixo do glifo que ele anotou». A opção que existia (§101, «Minhas anotações embaixo dos
+símbolos») mostrava isso numa tira de papel no pé da tela, longe da pedra. Agora, com a mesma opção ligada, cada anotação fica **na parede, numa etiqueta de papel logo abaixo do símbolo dela**, e acompanha o olhar (`WallNotes` em
+`ui/NoteTags.tsx`; `pinTags` em `engine/reading.ts` põe cada uma no lugar a cada quadro). O símbolo sem anotação fica só com uma linha pontilhada. De longe ou de esguelha, quando as etiquetas se atropelariam ou a frase sai da tela, volta a tira de antes.
+O jogo continua sem traduzir nada: é a letra do jogador, certa ou errada. A opção continua desligada por padrão.
+
+**A placa.** A placa do Peso, afundada, parava com a face de cima exatamente no plano do piso, e as duas pedras disputavam os mesmos pontos (piscava quando o jogador andava). Ela agora desce 1,2 cm a menos à vista (`LAJE`, `pesoFisica.ts`); a
+física (o que pisa, o que cai) não mudou.

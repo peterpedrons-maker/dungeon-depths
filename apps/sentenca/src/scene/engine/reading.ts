@@ -1,7 +1,7 @@
 // A LEITURA: olhar uma inscrição manda os símbolos para o diário (avistados, lidos, os autos) e as anotações junto dos símbolos
 // (DESIGN.md §101; story/reading.ts): a escrita lida agora, a palavra sob a mira, a tira de papel. Saiu do scene.ts (DESIGN.md §145).
 import * as THREE from 'three';
-import { aimNoteStore, lookingStore, readingStore, shortNote } from '../../story/reading';
+import { aimNoteStore, lookingStore, readingStore, shortNote, wallTags } from '../../story/reading';
 import type { Inscription } from '../inscription';
 import { dieSketchBlend } from '../dietex';
 import { createDiaryBook } from '../../book/book3d';
@@ -98,6 +98,41 @@ export function createReading(cx: ReadingCtx) {
     const list = occluders(ri, now).filter((m) => m.visible);
     return occRay.intersectObjects(list, false).length > 0;
   };
+  // AS ETIQUETAS NA PAREDE (§323): a anotação dele logo abaixo de cada símbolo da escrita olhada, todo quadro atrás dela. Só quando cabem lado a
+  // lado e a frase está inteira na tela; senão (de longe, de esguelha), a tira de papel no pé da tela, como antes.
+  let lookIns: Inscription | null = null;
+  let wallOn = false;
+  const tagP = new THREE.Vector3();
+  const pinTags = () => {
+    const { box, tags } = wallTags;
+    if (!box) return;
+    const l = lookingStore.get();
+    const W = box.clientWidth, H = box.clientHeight;
+    let ok = !!l && !!lookIns && W > 0 && lookIns.panels.length === l.words.length;
+    if (ok) {
+      cx.camera.updateMatrixWorld();
+      const xs: number[] = [];
+      lookIns!.panels.forEach((p, k) => {
+        const g = p.mesh.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const b = g.boundingBox!;
+        p.mesh.updateWorldMatrix(true, false);
+        p.mesh.localToWorld(tagP.set((b.min.x + b.max.x) / 2, b.min.y, b.max.z)).project(cx.camera);
+        const x = ((tagP.x + 1) / 2) * W, y = ((1 - tagP.y) / 2) * H;
+        const el = tags[k];
+        if (!el || tagP.z > 1 || x < W * 0.02 || x > W * 0.98 || y > H * 0.94 || y < 0) return void (ok = false);
+        el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, 0)`;
+        xs.push(x);
+      });
+      // (a folga: para ligar, um pouco mais do que para continuar, senão a etiqueta e a tira se revezavam na beira)
+      const folga = wallOn ? 2 : 10;
+      for (let k = 1; ok && k < xs.length; k++) ok = Math.abs(xs[k] - xs[k - 1]) >= (tags[k]!.offsetWidth + tags[k - 1]!.offsetWidth) / 2 + folga;
+    }
+    if (ok !== wallOn || box.dataset.on !== (ok ? '1' : '0')) {
+      wallOn = ok;
+      box.dataset.on = ok ? '1' : '0';
+    }
+  };
   const readNotes = (dt: number, canRead: boolean) => {
     if (!canRead || cx.mode !== 'play') {
       if (aimNoteStore.get()) aimNoteStore.set(null);
@@ -139,7 +174,10 @@ export function createReading(cx: ReadingCtx) {
     } else if (best) {
       const want = configStore.get().glyphNotes && now - lookHold >= 0.8 && best.words.some((w) => w && shortNote(w));
       const cur = lookingStore.get();
-      if (want && cur?.key !== key) lookingStore.set({ words: best.words, key, chalk: !!best.ins.chalk || undefined });
+      if (want && cur?.key !== key) {
+        lookIns = best.ins;
+        lookingStore.set({ words: best.words, key, chalk: !!best.ins.chalk || undefined });
+      }
       else if (!want && cur) lookingStore.set(null);
     }
     // a palavra sob a mira
@@ -217,6 +255,7 @@ export function createReading(cx: ReadingCtx) {
       }
     }
     readNotes(dt, canRead);
+    pinTags();
     cx.activeRooms.forEach((i) => {
       for (const ins of cx.rooms[i].inscriptions ?? []) {
         ins.setGlow(cx.inscGlow);

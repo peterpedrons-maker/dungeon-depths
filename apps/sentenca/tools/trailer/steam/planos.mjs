@@ -6,12 +6,28 @@ const SEM_FACE = '.facechip{display:none!important}';
 const SEM_DICA = '.eco-tut{display:none!important}';
 // (o balão do dado 1,5 vez maior, com o bico no mesmo lugar)
 const BALAO = '.boato{display:flex!important;scale:1.5;transform-origin:50% 0;transform:translate(-50%,calc(-100% - var(--die-up,19vh)/1.5))!important;animation:none!important}';
+// os palpites do jogador, embaixo dos símbolos da parede (a opção do jogo, §323). Nunca a resposta: o que ele ACHA, quase sempre errado
+const anota = (C, notas) => C.ev(async (n) => {
+  const c = (await import('/src/story/config.ts')).configStore, d = (await import('/src/story/diary.ts')).diaryStore;
+  c.set({ ...c.get(), glyphNotes: true });
+  const o = d.get();
+  d.set({ ...o, notes: { ...o.notes, ...n } });
+}, notas);
+const P = {
+  porta: L('uma porta?', 'a door?', '¿una puerta?'), ponte: L('uma ponte?', 'a bridge?', '¿un puente?'), boca: L('boca?', 'mouth?', '¿boca?'),
+  muitos: L('muitos', 'many', 'muchos'), subir: L('subir?', 'climb?', '¿subir?'), poco: L('poço?', 'a well?', '¿pozo?'), olho: L('olho?', 'eye?', '¿ojo?'), fim: L('fim?', 'end?', '¿fin?'),
+};
+// O Tribunal dos Rumores: a frase grande da parede do fundo, com o dado à direita dela
+const FRASE = { cfg: { glyphNotes: true, uiSize: 140 }, ir: 'otribunaldosrumores', mostra: SEM_FACE, giz: false };
+const naFrase = async (C, x = -3.1, z = -13.0) => { await C.face(3); await C.espera(1); await C.place(x, z, [-3.0, 1.25, -15.97]); };
 // o caderno aberto numa palavra (já aberto quando o plano começa) e a anotação do jogador entrando letra a letra
-const caderno = (w, nota, secs = 2.5) => ({
+const caderno = (w, nota, secs = 2.5, antes = '') => ({
   ir: 'ovestibulo', secs, livre: true, mostra: SEM_FACE,
   async setup(C) {
     await C.face(3); await C.espera(0.5);
-    await C.ev((w) => { for (const x of ['acender', 'n2', 'brasa', 'voce', 'ler', 'perg']) window.__mdd.seen(x); window.__mdd.diary(true); }, w);
+    await C.ev((w) => { for (const x of ['acender', 'n2', 'ordem', 'todos', 'conf', 'antes', 'igual', 'voce', 'porta', 'depois']) window.__mdd.seen(x); }, w);
+    if (antes) await anota(C, { [w]: antes });
+    await C.ev(() => window.__mdd.diary(true));
     await C.espera(2.5);
     await C.ev((w) => window.__mdd.bookClick('word:' + w), w);
     await C.espera(2);
@@ -19,15 +35,35 @@ const caderno = (w, nota, secs = 2.5) => ({
     await C.espera(0.3);
   },
   async each(t, C) {
-    const n = Math.max(0, Math.min(nota.length, Math.floor((t - 0.45) * 14)));
+    const n = Math.max(0, Math.min(nota.length, Math.floor((t - 0.4) * 15)));
     if (n === (C.n ?? 0)) return;
     C.n = n;
     C.mark('letra' + n, t);
-    await C.ev((v) => { const a = document.querySelector('textarea'); a.value = v; a.setSelectionRange(v.length, v.length); a.dispatchEvent(new Event('input')); }, nota.slice(0, n));
+    await C.ev((v) => { const a = document.querySelector('textarea'); a.value = v; a.setSelectionRange(v.length, v.length); a.dispatchEvent(new Event('input')); }, (antes ? antes + '\n' : '') + nota.slice(0, n));
   },
 });
 
 export const PLANOS = {
+  // 1 · o Tribunal: escrita em todas as paredes, em três olhares lentos com corte seco (um giro rápido pela sala fazia as pedras cintilarem), e a mensagem
+  // vem por cima do terceiro, que para diante da frase do fundo
+  parede_a: { ...FRASE, secs: 2.6, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(-2.9, -0.5, [-6.17, 1.75, -0.9]); await C.anda(-3.4, -0.7, 0.3); } },
+  parede_b: { ...FRASE, secs: 2.6, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(1.6, -3.6, [6.17, 1.7, -5.0]); await C.anda(2.1, -3.8, 0.3); } },
+  parede_abre: { ...FRASE, secs: 5, hz: 0.5, async setup(C) { await naFrase(C, -3.05, -11.9); await C.anda(-3.0, -13.1, 0.3); } },
+  // 3 · a frase com os primeiros palpites
+  parede_palpite1: { ...FRASE, secs: 4, hz: 0.6, async setup(C) { await anota(C, { todos: P.muitos, brasa: P.boca, ordem: P.porta }); await naFrase(C); await C.anda(-3.0, -13.5, 0.12); } },
+  // 6 · os palpites mudaram
+  parede_palpite2: { ...FRASE, secs: 4, hz: 0.6, async setup(C) { await anota(C, { acender: P.subir, todos: P.muitos, brasa: P.poco, ordem: P.ponte }); await naFrase(C); await C.anda(-3.0, -13.5, 0.12); } },
+  // o fim, em dois cortes: a frase toda anotada, com dúvida em tudo; e ele TENTA: o dado voa para o braseiro que fica na frente dela, o fogo pega, e o preto
+  parede_fim: { ...FRASE, secs: 3.6, hz: 0.5, async setup(C) { await anota(C, { acender: P.subir, todos: P.muitos, brasa: P.poco, ordem: P.ponte, conf: P.fim }); await naFrase(C, -2.6, -13.0); await C.anda(-2.6, -13.4, 0.12); } },
+  fim_fogo: {
+    ...FRASE, secs: 3.4, hz: 0.7,
+    async setup(C) { await C.face(3); await C.espera(2); await C.place(-2.9, -8.0, [-3.0, 1.05, -10.7]); },
+    async each(t, C) {
+      C.op.sway = t < 0.5 ? 0 : 0.6;
+      await C.uma(t, 0.4, 'arremesso', () => C.act());
+      await C.glide(t, 1.1, 2.2, [-3.0, 1.05, -10.7], [-3.2, 1.4, -13]);
+    },
+  },
   // 6 · o Fogo: O Fogo que Corre: o dado no braseiro da frente e o fogo correndo pelas canaletas da parede (não é a solução, que pede outra ordem)
   face_fogo: {
     ir: 'ofogoquecorre', secs: 4.6, hz: 0.9, mostra: SEM_DICA,
@@ -143,6 +179,8 @@ export const PLANOS = {
       await C.uma(t, 1.6, 'fala', () => C.ev(() => window.__mdd.dieSay(['voce', 'ler', 'perg'])));
     },
   },
+  caderno_porta: caderno('ordem', P.porta, 2.2),
+  caderno_ponte: caderno('ordem', P.ponte, 2.2, P.porta),
   caderno_brasa: caderno('brasa', L('braseiro', 'brazier', 'brasero')),
   caderno_voce: caderno('voce', L('você', 'you', 'tú'), 2),
   caderno_ler: caderno('ler', L('ler', 'read', 'leer'), 2),

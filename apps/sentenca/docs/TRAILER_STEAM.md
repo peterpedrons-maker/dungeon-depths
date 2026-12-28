@@ -1,14 +1,22 @@
 # O trailer da Steam (28/12)
 
-**A ideia (aprovada pelo Pedro em 28/12): o trailer ensina a ler.** Começa com «Você não sabe ler isto. Ainda.» e acaba com o dado perguntando, só em
-símbolos e sem tradução, «VOCÊ LER ?» (uma fala do próprio jogo): quem assistiu lê sozinho. ~75 s, 1920 × 1080, 60 quadros por segundo, uma versão
-por idioma (pt, en, es). Tem de funcionar **mudo** (os textos são curtos e a imagem conta tudo).
+**A ideia (2ª versão, 28/12): o trailer mostra alguém DECIFRANDO, e errando.** O jogador para diante de uma parede toda escrita; por cima dela, «Você ainda não sabe ler isto.». Ele anota
+palpites no caderno, e os palpites aparecem na parede, embaixo de cada símbolo («boca?», «uma porta?»); depois descobre que errou e troca. Vêm as faces, os lugares, e no fim ele volta à mesma parede, agora
+anotada, e TENTA: o dado voa para o braseiro, e o corte vai para o preto. **Nenhuma anotação do trailer é o sentido certo de um símbolo** e nenhum plano mostra a solução de uma sala. ~69 s; 1920 × 1080, 60 quadros
+por segundo na versão final, uma por idioma (pt, en, es). Tem de funcionar **mudo**.
+
+**Por que a 1ª versão caiu (Pedro, 28/12):** «voce ja deu resposta de algumas coisas, mostrou alguns puzzles que acho que não são os melhores»; a mensagem tinha de vir logo depois de uma parede com inscrições; numa
+parte o dado estava fora da mão; faltava «o jogador encarando uma frase na parede com algumas "traducoes" abaixo do glifo que ele anotou»; e texturas piscando (a placa era defeito do jogo, `DESIGN.md` §323; o resto era a
+gravação em pixels grossos demais: agora o tamanho «fino», 360 linhas, a 30 ou 60 quadros).
 
 **Regras.** Só o jogo de verdade, pelos olhos do jogador (a mão com o dado, o olhar com mola, o andar do analógico; nada de câmera em trilho nem
 cena inventada: `docs/TRAILER_ROTEIRO.md`, as versões 1 a 4). **Fica de fora:** o Juiz e todo o capítulo 7, os finais, a 6ª face (Atravessar), que
 a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qualquer solução de puzzle inteira.
 
-**O rascunho 1 (28/12, 78 s, português; a ordem e os tempos estão em `LISTA`, em `tools/trailer/steam/monta.py`):** `abre_frase` (O Que a Casa Confirma),
+**A ordem de agora** está em `tools/trailer/steam/lista.py`, em BATIDAS: a música (`musica.py`, escrita nota a nota com os instrumentos do jogo, 96 por minuto) e a montagem (`monta.py`) leem a mesma lista, e todo corte cai no
+tempo. Medir a piscada de cada plano antes de montar (menos de 1,5% nos planos parados).
+
+**O rascunho 1, que caiu (28/12, 78 s, português; a ordem e os tempos estão no git, commit `d14a9eb`):** `abre_frase` (O Que a Casa Confirma),
 `abre_porta`, cartão «Você não sabe ler isto. Ainda.», `aprende_fogo`, `caderno_brasa`, `dado_voce`, `caderno_voce`, `caderno_ler`, `caderno_perg`,
 cartão «Um dado. Seis faces.», `face_fogo`, `face_peso`, `face_eco`, `face_troca`, `face_deslizar`, `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_casacheia`,
 `mundo_cinza`, `mundo_escrivao`, `fim_dado`, cartão com os três símbolos, logo. A música é provisória (a do capítulo 1).

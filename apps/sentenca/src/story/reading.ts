@@ -5,8 +5,9 @@
 //      histórico de cópias apagaria a "informação espalhada" de salas como a Lei Pequena, a Memória e o Tribunal (§17);
 //   2. APONTAR (sempre): a mira parada numa palavra da parede mostra a anotação só daquela palavra (`aimNoteStore`, ui/AimNote.tsx); numa
 //      conversa, tocar num símbolo (ou passar o mouse) mostra a dele (ui/DialogueBox.tsx);
-//   3. EMBAIXO DOS SÍMBOLOS (opção, desligada por padrão: Configurações → Acessibilidade): em toda conversa e balão do dado, e numa tira de
-//      papel quando o jogador olha uma escrita da parede (`lookingStore`, ui/ReadingStrip.tsx).
+//   3. EMBAIXO DOS SÍMBOLOS (opção, desligada por padrão: Configurações → Acessibilidade): em toda conversa e balão do dado, e NA PAREDE, uma
+//      etiqueta logo abaixo de cada símbolo da escrita que o jogador olha (§323); de longe, quando não cabem, a tira de papel de antes
+//      (`lookingStore`, ui/NoteTags.tsx).
 // A pergunta do dado («VOCÊ SABER ?») e os pedidos dele («BRASEIRO ONDE ?») nunca mostram anotação, e as anotações DELA (sépia) ficam só
 // no caderno. Ficam de fora, de propósito (o enigmista conferiu): a cal (só aparece no escuro; copiar faria a anotação pelo jogador), os
 // desenhos de fogo e luz (lousas de lampiões, a moldura da Sombra, as constelações: não são escrita) e a página do C-Bib (é um desenho).
@@ -24,6 +25,8 @@ export interface Reading {
 export const readingStore = createStore<Reading | null>(null);
 // a escrita que o jogador está olhando agora, parado (para a tira da opção 3); null = nenhuma
 export const lookingStore = createStore<{ words: string[]; key: string; chalk?: boolean } | null>(null);
+// as etiquetas na parede (§323): os elementos (ui/NoteTags.tsx os põe aqui) e o quadro delas; o motor (engine/reading.ts) as leva atrás dos símbolos
+export const wallTags: { box: HTMLElement | null; tags: (HTMLElement | null)[] } = { box: null, tags: [] };
 // a palavra da parede sob a mira (forma 2): o id e a anotação curta
 export const aimNoteStore = createStore<{ id: string; text: string } | null>(null);
 

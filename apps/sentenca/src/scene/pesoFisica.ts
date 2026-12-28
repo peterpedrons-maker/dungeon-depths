@@ -36,6 +36,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
   const y = o.y ?? 0;
   const half = o.half ?? 0.7;
   const DROP = 0.07;
+  const LAJE = 0.058; // (28/12, pedido do Pedro: «texturas piscando») a laje desenhada para 1,2 cm acima do chão: com os 7 cm certos o topo dela ficava no plano das pedras e as duas brigavam. A colisão continua a de 7 cm
   kit.zone('plate', (px, pz) => Math.abs(px - o.x) < half && Math.abs(pz - o.z) < half);
   // a moldura de pedra (parada) e a laje (desce)
   const { side, rim, top: topM, pit: pitM } = plateMats();
@@ -105,7 +106,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
         o.onChange?.(down);
       }
       k += ((down ? 1 : 0) - k) * Math.min(1, dt * 9);
-      slab.position.y = y + 0.035 - DROP * k;
+      slab.position.y = y + 0.035 - LAJE * k;
       top.max.y = y + 0.07 - DROP * k;
     },
     reset() {
@@ -117,7 +118,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
     force(d: boolean) {
       down = d;
       k = d ? 1 : 0;
-      slab.position.y = y + 0.035 - DROP * k;
+      slab.position.y = y + 0.035 - LAJE * k;
       top.max.y = y + 0.07 - DROP * k;
     },
   };

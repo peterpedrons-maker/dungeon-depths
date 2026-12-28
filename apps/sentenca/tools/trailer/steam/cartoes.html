@@ -7,8 +7,9 @@ import { LOGO } from '../../../src/ui/logo.ts';
 import { glyphsOf } from '../../../src/story/lexicon.ts';
 const L = { pt: 0, en: 1, es: 2 }[new URLSearchParams(location.search).get('lang') ?? 'pt'];
 const TXT = {
-  naosabe: ['Você não sabe ler isto.', 'You can’t read this.', 'No sabes leer esto.'],
-  ainda: ['Ainda.', 'Yet.', 'Todavía.'],
+  naosabe: ['Você ainda não sabe ler isto.', 'You can’t read this yet.', 'Todavía no sabes leer esto.'],
+  acha: ['Anote o que você acha.', 'Write down your best guess.', 'Anota lo que crees.'],
+  errou: ['Descubra onde errou.', 'Find out where you were wrong.', 'Descubre en qué te equivocaste.'],
   faces: ['Um dado. Seis faces.', 'One die. Six faces.', 'Un dado. Seis caras.'],
   convite: ['Adicione à lista de desejos', 'Wishlist on Steam', 'Añádelo a tu lista de deseados'],
 };
@@ -31,7 +32,10 @@ const W = LOGO[0].length, H = LOGO.length, S = 16, X0 = Math.round((1920 - (W + 
 const COR = { g: '#c9a35a', y: '#ffd36b', r: '#ff8a3a' };
 const em = (x, y) => (y >= 0 && y < H && x >= 0 && x < W ? LOGO[y][x] : '.');
 const PLANOS = {
-  naosabe: [3.4, (t) => { txt(TXT.naosabe[L], 540, 84, cl((t - 0.2) / 0.35) * cl((3.3 - t) / 0.3)); txt(TXT.ainda[L], 690, 84, cl((t - 1.7) / 0.35) * cl((3.3 - t) / 0.3), '#ffb050'); }],
+// (naosabe vai POR CIMA da parede escurecida: monta.py soma o branco do cartão à imagem)
+  naosabe: [2.9, (t) => txt(TXT.naosabe[L], 285, 88, cl((t - 0.15) / 0.35) * cl((2.85 - t) / 0.3))],
+  acha: [1.9, (t) => txt(TXT.acha[L], 570, 84, cl((t - 0.1) / 0.25) * cl((1.8 - t) / 0.25))],
+  errou: [1.9, (t) => txt(TXT.errou[L], 570, 84, cl((t - 0.1) / 0.25) * cl((1.8 - t) / 0.25))],
   faces: [1.9, (t) => txt(TXT.faces[L], 570, 84, cl((t - 0.1) / 0.25) * cl((1.8 - t) / 0.25))],
   frase: [3.2, (t) => {
     const a = cl((3.1 - t) / 0.3), pal = ['voce', 'ler', 'perg'].map((w) => glyphsOf(w)), h = 92;

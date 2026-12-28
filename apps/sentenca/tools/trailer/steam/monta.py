@@ -1,43 +1,17 @@
 #!/usr/bin/env python3
 """A MONTAGEM DO TRAILER DA STEAM (docs/TRAILER_STEAM.md).
   python3 tools/trailer/steam/monta.py <pasta dos clips>[,<outra pasta>] <musica.wav> <saida.mp4> [LARGURAxALTURA] [fps]
-Cada linha de LISTA: (plano, de onde começa no clip, quanto dura, corte). Um plano sem clip é pulado e avisado. O som de cada plano é o do jogo
+A ordem está em lista.py. Um plano sem clip é pulado e avisado. O som de cada plano é o do jogo
 (<plano>.wav, de som.mjs), com entrada e saída curtas para o corte não estalar; por baixo, a música."""
 import os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(__file__))
+from lista import BT, LISTA, TEXTO
 
-# o caderno chega mais perto da folha, para a anotação se ler numa janela pequena: (x, y, tamanho), em fração do quadro
-FOLHA = (0.16, 0.06, 0.76)
-JANELA = (0.2, 0.2, 0.62)  # a janela de grade, com o Escrivão pequeno no fundo
-LISTA = [
-    ("abre_frase", 0.3, 3.7, None),
-    ("abre_porta", 0.4, 3.2, None),
-    ("cartao_naosabe", 0, 3.4, None),
-    ("aprende_fogo", 0.1, 3.5, None),
-    ("caderno_brasa", 0.1, 2.7, FOLHA),
-    ("dado_voce", 0, 2.8, None),
-    ("caderno_voce", 0.2, 2.4, FOLHA),
-    ("caderno_ler", 0.2, 2.4, FOLHA),
-    ("caderno_perg", 0.2, 2.4, FOLHA),
-    ("cartao_faces", 0, 1.9, None),
-    ("face_fogo", 0.2, 4.0, None),
-    ("face_peso", 0.1, 3.5, None),
-    ("face_eco", 0.2, 4.6, None),
-    ("face_troca", 0.1, 4.0, None),
-    ("face_deslizar", 0.2, 3.4, None),
-    ("mundo_agua", 0, 2.8, None),
-    ("mundo_cidade", 0, 2.8, None),
-    ("mundo_abismo", 0, 2.8, None),
-    ("mundo_casacheia", 0, 2.4, None),
-    ("mundo_cinza", 0, 2.4, None),
-    ("mundo_escrivao", 0.4, 3.6, JANELA),
-    ("fim_dado", 0.4, 4.6, None),
-    ("cartao_frase", 0, 3.2, None),
-    ("cartao_logo", 0, 5.4, None),
-]
 # quanto a música baixa em cada plano (dB); fora daqui, 0
-BAIXA = {"fim_dado": -9, "cartao_frase": -9}
-SOM_DB = {"abre_porta": -7}
+SOBRE = {"parede_abre": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
+BAIXA = {}
+SOM_DB = {}
 
 pastas, musica, saida = sys.argv[1].split(","), sys.argv[2], sys.argv[3]
 W, H = map(int, (sys.argv[4] if len(sys.argv) > 4 else "1280x720").split("x"))
@@ -54,7 +28,8 @@ def roda(*a):
 
 tmp = tempfile.mkdtemp()
 planos, t = [], 0.0
-for nome, de, dur, corte in LISTA:
+for nome, de, bat, corte, _ in LISTA:
+    dur = bat * BT
     v = acha(nome + ".mp4")
     if not v:
         print("FALTA", nome)
@@ -67,6 +42,17 @@ total = t
 
 def video(i):
     nome, v, _, de, dur, corte, _ = planos[i]
+    if nome in SOBRE:  # o texto por cima do fim do plano: a imagem escurece e o cartão (branco no preto) se soma a ela
+        cartao, ini = SOBRE[nome]
+        c = acha(cartao + ".mp4")
+        roda("-ss", str(de), "-t", str(dur), "-i", v, "-i", c, "-an", "-filter_complex",
+             f"[0]scale={W}:{H}:flags=neighbor,fps={FPS},format=gbrp[a0];"
+             f"[a0]split[x][y];[y]colorchannelmixer=rr=0.4:gg=0.4:bb=0.46,format=gbrp[esc];"
+             f"[x][esc]blend=all_expr='A+(B-A)*clip((T-{ini - 0.2})/0.5,0,1)'[a];"
+             f"[1]scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,tpad=start_duration={ini}:start_mode=add:color=black:stop_mode=add:stop_duration=9,format=gbrp[b];"
+             "[a][b]blend=all_mode=screen:shortest=1,format=yuv420p",
+             "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
+        return
     f = f"crop=iw*{corte[2]}:ih*{corte[2]}:iw*{corte[0]}:ih*{corte[1]}," if corte else ""
     roda("-ss", str(de), "-t", str(dur), "-i", v, "-an", "-vf",
          f"{f}scale={W}:{H}:flags={'neighbor' if not nome.startswith('cartao') else 'lanczos'},fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration=1",

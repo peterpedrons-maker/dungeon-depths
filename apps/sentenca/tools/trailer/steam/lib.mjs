@@ -15,6 +15,8 @@ export const FPS = +(process.env.FPS ?? 20);
 export const W = +(process.env.TW ?? 960);
 export const H = +(process.env.TH ?? 540);
 export const LANG = process.env.TLANG ?? 'pt';
+// (o tamanho de pixel do jogo: Configurações → Vídeo; «fino» treme menos com a câmera andando)
+export const PIXEL = process.env.PIXEL ?? 'fino';
 const VT = fileURLToPath(new URL('../vt.js', import.meta.url));
 for (const d of ['clips', 'probe', 'som']) mkdirSync(OUT + d, { recursive: true });
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -30,11 +32,13 @@ export function encoder(file) {
 }
 
 // abre o jogo já dentro da sala do plano, sem interface, com o relógio virtual
-export async function abre({ ir, url, mostra = '', flags = {} }) {
+export async function abre({ ir, url, mostra = '', cfg = {} }) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await ctx.addInitScript({ content: readFileSync(VT, 'utf8') });
-  await ctx.addInitScript((lang) => { localStorage.clear(); localStorage.setItem('mdd-config-v1', JSON.stringify({ lang })); localStorage.setItem('mdd-instalar', 'nunca'); }, LANG);
+  // (o dado da mão não «traduz» as palavras: o rabisco dele na face de cima entregaria a resposta a quem vê o trailer)
+  await ctx.addInitScript(() => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return /sketch$/.test(k) ? '{"brasa":9,"acender":9,"porta":9,"placa":9}' : g.call(this, k); }; });
+  await ctx.addInitScript((c) => { localStorage.clear(); localStorage.setItem('mdd-config-v1', JSON.stringify(c)); localStorage.setItem('mdd-instalar', 'nunca'); }, { lang: LANG, pixel: PIXEL, ...cfg });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('ERR', e.message));
   await page.goto(URL0 + (url ?? `?ir=${ir}&titulo=0&intro=0&splash=0&aviso=0&lang=${LANG}`));
