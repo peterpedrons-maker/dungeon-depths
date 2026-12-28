@@ -8,6 +8,8 @@ pedaços no mesmo formato de cor. A gravação: `final.sh`; os sons: `som.mjs`; 
 desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
 assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.
 
+**APROVADO pelo Pedro (28/12, «Agora acho que está ótimo!»): a versão final, em português, inglês e espanhol.** Para refazer os arquivos: `final.sh`, `som.mjs`, `musica.py` e `monta.py`.
+
 **O dado que fala (28/12, pedido do Pedro: «ele deveria mover o rosto, porque ele fica estático e não dá a entender que ele tá falando»).** O rosto do dado caído passou a falar no próprio jogo
 (`DESIGN.md` §327: boca, sobrancelhas, olhos, o pulinho de cada palavra), e `dado_acorda` foi gravado de novo. Os tempos são os mesmos: nada mais mudou na montagem.
 

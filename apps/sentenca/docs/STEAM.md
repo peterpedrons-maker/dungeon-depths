@@ -21,17 +21,17 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 
 | Item | Exigência | Estado |
 |---|---|---|
-| Capsule do topo (header) | 920 × 430 | falta |
-| Capsule pequena | 462 × 174 (o nome tem de ser lido a 120 × 45) | falta |
-| Capsule principal | 1232 × 706 | falta |
-| Capsule vertical | 748 × 896 | falta |
-| Biblioteca: capa | 600 × 900 | falta |
-| Biblioteca: cabeçalho | 920 × 430 | falta (pode ser a do topo) |
-| Biblioteca: fundo (hero) | 3840 × 1240, **sem nenhuma palavra**; o importante no centro, 860 × 380 | falta |
-| Biblioteca: logo | PNG transparente, 1280 de largura e/ou 720 de altura | falta exportar (o logo existe) |
-| Ícone de atalho | 256 ou 512, PNG | falta exportar (o ícone existe) |
-| Ícone do aplicativo | 184 × 184, JPG | falta exportar |
-| Fundo da página | 1438 × 810 (opcional) | falta |
+| Capsule do topo (header) | 920 × 430 | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/topo.png`) |
+| Capsule pequena | 462 × 174 (o nome tem de ser lido a 120 × 45) | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/pequena.png`) |
+| Capsule principal | 1232 × 706 | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/principal.png`) |
+| Capsule vertical | 748 × 896 | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/vertical.png`) |
+| Biblioteca: capa | 600 × 900 | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/biblioteca.png`) |
+| Biblioteca: cabeçalho | 920 × 430 | a mesma do topo |
+| Biblioteca: fundo (hero) | 3840 × 1240, **sem nenhuma palavra**; o importante no centro, 860 × 380 | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/fundo_biblioteca.png`) |
+| Biblioteca: logo | PNG transparente, 1280 de largura e/ou 720 de altura | pronto: `loja/logo/sentenca_1315.png` |
+| Ícone de atalho | 256 ou 512, PNG | pronto: `loja/arte/icone_512.png` |
+| Ícone do aplicativo | 184 × 184, JPG | pronto: `loja/arte/icone_184.jpg` |
+| Fundo da página | 1438 × 810 (opcional) | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/fundo_pagina.png`) |
 | Capturas | no mínimo 5, 1920 × 1080, só o jogo de verdade; 5 marcadas como jogo e 4 «para todas as idades» | falta |
 | Trailer | no mínimo 1 **de jogo**; até 1920 × 1080, 30 ou 60 qps, 5.000 kbps ou mais, H.264 + AAC; o vídeo base é o inglês | **pronto em pt, en e es** (28/12, 1:21, 1080p60, 12.000 kbps; `TRAILER_STEAM.md`; os arquivos foram para o Pedro guardar) |
 | Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
@@ -43,6 +43,10 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Desenvolvedora e editora | nome | «Cinco Riscos» |
 | Questionário de conteúdo | classificação, conteúdo adulto e **uso de IA** | falta (seção 4) |
 | Data prevista | pode aparecer só como o ano ou «em breve» | Pedro |
+
+**A arte das capas:** é o próprio jogo (o dado, a pedra e a escrita são as peças dele), numa cena só, com um enquadramento por tamanho, desenhada nos pixels da arte e nunca encolhida.
+Na parede, atrás do dado, está a primeira fala dele na abertura. Refazer: `node tools/loja/capa.mjs <pasta>` (servidor 5321) e `python3 tools/loja/capa.py <pasta> loja/arte`; os
+enquadramentos em `tools/loja/capas.mjs`.
 
 **Regras das imagens:** só a arte, o nome do jogo e o subtítulo. Nada de «adicione à lista de desejos», nota, prêmio ou preço nas capas. Na
 descrição, nenhum link nem botão que imite a Steam (os links têm campo próprio).
@@ -60,6 +64,11 @@ do jogo à vista ajuda.
 5. **O que o jogo manda pela internet** (relatórios de erro, registro dos jogadores): decidir o que fica na versão da Steam e dizer isso ao jogador.
 6. **A bateria de testes** do `ROTEIRO.md`, a instalação num computador limpo e 5 minutos jogados pela própria Steam (exigência).
 7. **O beta fechado**: o Steam Playtest serve para isso e não atrapalha o Next Fest.
+
+8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
+   no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
+   sempre. Empacotar de novo a cada mudança é um comando só; a Steam manda aos jogadores apenas o que mudou.
+9. **Na versão instalável:** embaralhar os nomes internos e as respostas, e tirar as chaves de teste da URL (`?ir=`, `&gemas=`, `&fim=`).
 
 ## 4. O uso de IA: tem de ser declarado
 

@@ -14437,3 +14437,11 @@ Agora (`rostoVivo`, em `engine/opening.ts`), do fim do acordar até ir para a m�
 - **o que ele diz muda a cara**: «EU CAIR» com as sobrancelhas tristes, e em CAIR os olhos sobem para o alto do poço, de onde ele veio; «VOCÊ AJUDAR
   EU ?» curioso, olhando para quem joga. Depois da pergunta ele espera, piscando.
 O texto, os tempos e os sons da cena são os mesmos. O primeiro plano do trailer (`dado_acorda`) é esta cena, gravada de novo.
+
+## 328. O dicionário sem as traduções no jogo publicado (v450, 28/12, pedido do Pedro)
+Pedro: «a gente deveria tirar lá dos arquivos do jogo coisas que são desnecessárias para o jogo rodar [...] se o jogador conseguir acessar os arquivos, ele consegue
+resolver as coisas». Conferido no pacote montado: nenhum `.md`, verificador ou mapa de código vai junto; mas o `lexicon.json` ia inteiro, com o significado de cada símbolo
+em português e inglês. O jogo não usa essas palavras (só o desenho, o nome interno e a família), então o `vite.config.ts` (`semTraducoes`) tira `pt`, `en`, `cap`, `lote` e `uso`
+do pacote, no jogo e na demo; o arquivo do repositório continua completo, que as ferramentas precisam dele, e o tipo `Word` já não os oferece ao código do jogo.
+O que ainda se acha, por quem souber abrir o código: os nomes internos dos símbolos (`acender`...) e as respostas das salas. Esconder isso de todo é impossível num jogo que
+roda no aparelho do jogador; embaralhar para a versão instalável é da etapa C (`docs/STEAM.md`). O que entrega tudo de verdade é o repositório público (ROTEIRO, «Proteger as soluções»).

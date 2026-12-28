@@ -12,11 +12,7 @@ export interface GlyphDef {
 
 export interface Word {
   id: string;
-  pt: string;
-  en: string;
-  fam: string;
-  cap: number;
-  uso: 'puzzle' | 'historia';
+  fam: string; // (o JSON tem também pt, en, cap, lote e uso: são dos bastidores, e o vite.config.ts tira-os do jogo publicado)
   g?: GlyphDef; // símbolo próprio
   c?: string[]; // palavra composta: sequência de outras palavras
 }

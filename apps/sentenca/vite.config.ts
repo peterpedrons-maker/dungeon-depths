@@ -29,13 +29,26 @@ const demoHtml = (): Plugin => ({
   },
 });
 
+// O DICIONÁRIO SEM AS TRADUÇÕES no jogo publicado (DESIGN.md §328): o jogo desenha os símbolos e não usa o significado escrito deles; quem abrir os
+// arquivos do jogo não o acha pronto ali.
+const semTraducoes = (): Plugin => ({
+  name: "sentenca-sem-traducoes",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.replace(/\\/g, "/").endsWith("/src/story/lexicon.json")) return null;
+    const palavras = (JSON.parse(code) as Record<string, unknown>[]).map(({ pt: _pt, en: _en, cap: _cap, lote: _lote, uso: _uso, ...w }) => w);
+    return { code: JSON.stringify(palavras), map: null };
+  },
+});
+
 const FORA_DA_DEMO = /\/src\/(scene\/rooms\/(c2|c3|cap\d|lab|vitrine|juiz|trailerfrase|ecoconversa|escrivaodesenho|contador|casafrase|estilosFundo)[^/]*|scene\/engine\/ir|book\/mapdemo)\.ts$/;
 
 export default defineConfig(({ mode }) => ({
   // Servido em https://<user>.github.io/dungeon-depths/sentenca/ no GitHub Pages (a demo, na raiz do Vercel).
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
-  plugins: mode === "demo" ? [react(), demoHtml()] : [react()],
+  plugins: mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
   define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
