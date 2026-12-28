@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [q]=process.argv.slice(2);
+const b = await chromium.launch({ channel:'chromium', args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
+const p = await b.newPage({ viewport:{width:640,height:360} });
+await p.addInitScript(()=>{ const P=WebGL2RenderingContext.prototype; const T=globalThis.__T={viva:new Map(),tot:0,max:0,b:0}; const bt=P.bindTexture; const c={}; let cur=null; P.bindTexture=function(t,x){ cur=x; return bt.call(this,t,x)};
+ const soma=(mb)=>{ if(!cur)return; const a=T.viva.get(cur)||0; T.viva.set(cur,a+mb); T.tot+=mb; T.max=Math.max(T.max,T.tot);} ;
+ const s2=P.texStorage2D; P.texStorage2D=function(t,l,f,w,h){ soma(w*h*4*(l>1?1.33:1)*(t===34067?6:1)/1048576); return s2.apply(this,arguments)}; const ti=P.texImage2D; P.texImage2D=function(...a){ if(a.length>=9&&a[1]===0) soma(a[3]*a[4]*4/1048576); return ti.apply(this,a)}; const d=P.deleteTexture; P.deleteTexture=function(x){ const a=T.viva.get(x)||0; T.tot-=a; T.viva.delete(x); return d.call(this,x)}; });
+await p.goto('http://127.0.0.1:5322/dungeon-depths/sentenca/?'+q+'&splash=0&lang=pt&titulo=0&intro=0');
+await p.waitForFunction(()=>globalThis.__mdd?.boot?.().mode==='play',null,{timeout:240000}); await p.waitForTimeout(3000);
+const f=()=>p.evaluate(()=>{ const R=__mdd.three(); const im=new Map(); let n=0; R.rooms.forEach((r)=>r.group.traverse((o)=>{ const m=o.material; if(!m) return; for(const mt of Array.isArray(m)?m:[m]) for(const [k,v] of Object.entries(mt)) if(v?.isTexture){ n++; const i=v.image; if(i&&!im.has(i)) im.set(i,(i.width||0)*(i.height||0)*4/1048576); } }));
+ return `imagens unicas ${im.size}: ${[...im.values()].reduce((a,x)=>a+x,0).toFixed(0)} MB de pixels; na placa agora ${__T.tot.toFixed(0)} MB em ${__T.viva.size} (pico ${__T.max.toFixed(0)})`; });
+console.log(await f());
+await p.evaluate(async()=>{ const n=__mdd.rooms().length; for(let i=0;i<n;i++){ try{__mdd.goto(i)}catch{} await new Promise(r=>setTimeout(r,250)); } }); console.log('todas as salas', await f());
+await b.close();

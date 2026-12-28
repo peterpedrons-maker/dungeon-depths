@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [lang='pt', modo='pc'] = process.argv.slice(2);
+const D='/tmp/claude-0/s/744101831698/scratchpad/pente/fotos/';
+const b = await chromium.launch({ channel:'chromium', args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
+const cel = modo==='cel';
+const c = await b.newContext({ viewport: cel?{width:800,height:360}:{width:1280,height:720}, deviceScaleFactor: cel?2:1, hasTouch:cel, isMobile:cel });
+await c.addInitScript(() => { const g={}; const t=Date.now(); for (const i of [1,2,3,4,12,13,20,23,28,37]) g['S'+String(i).padStart(2,'0')]=t-i*864e5; localStorage.setItem('mdd-conquistas-v1', JSON.stringify({ganhas:g,avisar:['S13']})); });
+const p = await c.newPage(); p.on('pageerror',e=>console.log('✗',e.message)); p.on('console',m=>m.type()==='error'&&console.log('✗c',m.text().slice(0,200)));
+await p.goto(`http://127.0.0.1:5322/dungeon-depths/sentenca/?splash=0&aviso=0&lang=${lang}`);
+const nome={pt:'Conquistas',en:'Achievements',es:'Logros'}[lang];
+const bt=p.getByText(nome,{exact:true}).last(); await bt.waitFor({timeout:120000}); await p.waitForTimeout(2500);
+await p.screenshot({path:D+`menu_${lang}_${modo}.png`});
+await bt.evaluate(e=>e.closest('button,[data-nav]').click()); await p.waitForTimeout(1200);
+await p.screenshot({path:D+`lista_${lang}_${modo}.png`});
+const f=()=>p.evaluate(()=>[document.activeElement?.getAttribute('aria-label')||document.activeElement?.textContent, document.querySelector('.cq-det b')?.textContent]);
+console.log(await f());
+if(!cel){ for (const k of ['ArrowDown','ArrowRight','ArrowRight','ArrowDown','ArrowDown','ArrowDown','ArrowDown','ArrowUp','ArrowUp']) { await p.keyboard.press(k); await p.waitForTimeout(80); console.log(k, await f()); } }
+await p.screenshot({path:D+`lista2_${lang}_${modo}.png`});
+await b.close();
