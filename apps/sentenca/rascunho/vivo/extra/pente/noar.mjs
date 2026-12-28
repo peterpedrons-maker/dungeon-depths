@@ -1,0 +1,10 @@
+import { createRequire } from 'module'; import { execSync } from 'child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const er = [];
+p.on('pageerror', (e) => er.push(e.message)); 
+await p.goto('https://peterpedrons-maker.github.io/dungeon-depths/sentenca/?intro=0&splash=0&lang=pt');
+await p.getByText('Conquistas', { exact: false }).first().click({ timeout: 90000 });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: '/tmp/claude-0/s/744101831698/scratchpad/pente/noar.png' });
+console.log('erros', er.length, er.slice(0, 2)); await b.close();
