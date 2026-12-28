@@ -49,6 +49,8 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 beirada laranja, como na mão com a face do Fogo. Nada de roxo nem de dado azul; o que chama atenção é o contraste, não a cor. Na parede, atrás do dado, está a primeira fala dele na abertura. Refazer: `node tools/loja/capa.mjs <pasta>` (servidor 5321) e `python3 tools/loja/capa.py <pasta> loja/arte`; os
 enquadramentos em `tools/loja/capas.mjs`.
 
+**O pacote para o Pedro guardar (28/12):** `python3 tools/loja/pacote.py <arquivo.zip>` junta capas, biblioteca, imagens, GIFs, textos e conquistas num zip só, com pastas na ordem do painel e um `LEIA_PRIMEIRO.txt`. Mudou alguma coisa em `loja/`: refazer e mandar de novo.
+
 **Regras das imagens:** só a arte, o nome do jogo e o subtítulo. Nada de «adicione à lista de desejos», nota, prêmio ou preço nas capas. Na
 descrição, nenhum link nem botão que imite a Steam (os links têm campo próprio).
 
