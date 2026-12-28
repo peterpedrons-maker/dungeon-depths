@@ -33,16 +33,17 @@ function escrita(foco, raio, tam, linhas) {
       const t = Math.max(0, 1 - d / raio) * 0.85; // 1 = em brasa; 0 = só o sulco
       const px = Math.round((x + LARG / 2) * PPM), py = Math.round((ALT - y) * PPM), s = tam * PPM * 1.15;
       for (const [dx, dy] of [[-2, -2], [-1, -1], [-2, 0], [0, -2]]) drawGlyph(g, gl, px + dx, py + dy, s, '#07050b'); // a sombra do sulco (a luz vem de cima)
-      drawGlyph(g, gl, px + 1, py + 1, s, '#6e6480');
+      drawGlyph(g, gl, px + 1, py + 1, s, '#6a5a48');
       const cor = (a, e) => `rgb(${a.map((v, n) => Math.round(v + (e[n] - v) * Math.min(1, t * 1.8))).join(',')})`;
-      drawGlyph(g, gl, px, py, s, cor([122, 110, 132], [255, 176, 74]));
+      drawGlyph(g, gl, px, py, s, cor([132, 112, 92], [255, 212, 148]));
       if (t > 0.02) {
-        drawGlyph(h, gl, px, py, s, `rgba(255,${Math.round(120 + 90 * t)},${Math.round(40 + 90 * t)},${Math.min(1, t * 1.6)})`);
+        drawGlyph(h, gl, px, py, s, `rgba(255,${Math.round(180 + 40 * t)},${Math.round(104 + 70 * t)},${Math.min(1, t * 1.6)})`);
       }
     });
   });
   // o clarão na pedra: a mesma escrita, borrada de perto e de longe, uma vez para a parede inteira
   for (const [px, forca] of [[8, 1], [24, 1]]) { q.filter = `blur(${px}px) saturate(1.5)`; q.globalAlpha = forca; q.globalCompositeOperation = 'lighter'; q.drawImage(b, 0, 0); }
+  q.filter = 'none'; q.globalAlpha = 1; q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffa03c'; q.fillRect(0, 0, z.width, z.height);
   const tex = (cv) => { const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t; };
   return { sulco: tex(c), brasa: tex(b), clarao: tex(z) };
 }
@@ -55,8 +56,8 @@ document.body.appendChild(r.domElement);
 window.capa = (o) => {
   semente = o.semente ?? 7;
   const s = new THREE.Scene();
-  s.background = new THREE.Color('#07060d');
-  s.fog = new THREE.Fog('#0a0814', o.nevoa?.[0] ?? 6, o.nevoa?.[1] ?? 15);
+  s.background = new THREE.Color('#0b0808');
+  s.fog = new THREE.Fog('#0f0b0a', o.nevoa?.[0] ?? 6, o.nevoa?.[1] ?? 15);
   const Z = -1.75;
   const parede = new THREE.Mesh(new THREE.PlaneGeometry(26, 9), new THREE.MeshLambertMaterial({ map: brickTexture([26 / 1.2, 9 / 1.2], 1, 11, 'crypt') }));
   parede.position.set(0, 4.5, Z);
@@ -69,18 +70,38 @@ window.capa = (o) => {
   const E = escrita(o.foco ?? [0, 1.6], o.raio ?? 3.4, o.glifo ?? 0.78, o.linhas);
   const plano = (map, z, extra) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(LARG, ALT), new extra.M({ map, transparent: true, depthWrite: false, ...extra.o })); m.position.set(0, ALT / 2 + (o.sobe ?? 0), Z + z); s.add(m); return m; };
   plano(E.sulco, 0.012, { M: THREE.MeshLambertMaterial, o: {} });
-  plano(E.clarao, 0.02, { M: THREE.MeshBasicMaterial, o: { blending: THREE.AdditiveBlending, opacity: o.halo ?? 0.34, fog: false } });
+  plano(E.clarao, 0.02, { M: THREE.MeshBasicMaterial, o: { blending: THREE.AdditiveBlending, opacity: o.halo ?? 0.24, fog: false } });
   plano(E.brasa, 0.03, { M: THREE.MeshBasicMaterial, o: { fog: false } });
 
   const D = fazDado({ cima: o.cima ?? 3, frente: o.frente ?? 2 });
   D.g.position.set(o.dado?.[0] ?? 0, 0.5, o.dado?.[1] ?? 0.55);
   D.g.rotation.y = o.giro ?? -0.42;
   D.olha(o.olhar ?? { ex: 0, ey: -1, by: -1 });
-  D.brilho(o.brilho ?? 1.9);
+  D.brilho(o.brilho ?? 1.0);
+  // como na mão, com a face do Fogo: o filete e os cravos na cor dela, o rosto no ouro claro, a pedra quase preta
+  D.g.traverse((m) => {
+    if (!m.isMesh) return;
+    for (const k of [].concat(m.material)) {
+      if (!k.map) { k.color.set('#ff9a4a'); k.emissive.set('#c25a16'); k.emissiveIntensity = 0.55; continue; }
+      const antes = k.onBeforeCompile;
+      k.onBeforeCompile = (sh, g) => {
+        antes(sh, g);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { vec2 b = abs(vMapUv - 0.5); float borda = step(0.36, max(b.x, b.y)); float ouro = smoothstep(0.03, 0.1, diffuseColor.r - diffuseColor.b);
+            float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) / 0.42; // (a mesma conta do dado da mão: engine/diehud.ts, tingeOuro)
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(0.42, 0.66, 0.80), vec3(1.0, 0.86, 0.95), ouro), vec3(1.0, 0.36, 0.09) * lum, ouro * borda); }`)
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance *= vec3(1.0, 0.88, 0.95);
+          { vec2 b = abs(vMapUv - 0.5); if (max(b.x, b.y) > 0.365) totalEmissiveRadiance *= vec3(1.0, 0.5, 0.2); }`);
+      };
+      k.customProgramCacheKey = () => 'capa-dado';
+      k.needsUpdate = true;
+    }
+  });
   s.add(D.g);
 
-  s.add(new THREE.AmbientLight('#4a4478', o.amb ?? 1.5));
-  const poco = new THREE.SpotLight('#b9c4ff', o.poco ?? 260, 14, 0.34, 0.75, 1.6); // a luz do alto do poço, em cima dele
+  s.add(new THREE.AmbientLight('#7a6a62', o.amb ?? 1.25));
+  const poco = new THREE.SpotLight('#ffdcae', o.poco ?? 170, 14, 0.34, 0.75, 1.6); // a luz do alto do poço, em cima dele
   poco.position.set((o.dado?.[0] ?? 0) - 1.3, 6.8, (o.dado?.[1] ?? 0.55) + 1.6);
   poco.target.position.set(o.dado?.[0] ?? 0, 0.3, o.dado?.[1] ?? 0.55);
   poco.castShadow = true;
@@ -88,9 +109,9 @@ window.capa = (o) => {
   poco.shadow.radius = 2;
   poco.shadow.bias = -0.0006;
   s.add(poco, poco.target);
-  const quente = new THREE.PointLight('#ff8a34', o.quente ?? 8, 9, 1.5); // a escrita em brasa ilumina por trás
+  const quente = new THREE.PointLight('#ffc070', o.quente ?? 9, 9, 1.5); // a escrita em brasa ilumina por trás
   quente.position.set((o.foco?.[0] ?? 0), (o.foco?.[1] ?? 1.6), Z + 0.8);
-  const frente = new THREE.PointLight('#ffc890', o.luzFrente ?? 7, 7, 1.6);
+  const frente = new THREE.PointLight('#ffd9ac', o.luzFrente ?? 4, 7, 1.6);
   frente.position.set((o.dado?.[0] ?? 0) + 0.9, 1.1, (o.dado?.[1] ?? 0.55) + 2.1);
   s.add(quente, frente);
 
@@ -100,7 +121,7 @@ window.capa = (o) => {
     const g = c.getContext('2d');
     for (let x = 0; x < 64; x++) for (let y = 0; y < 128; y++) {
       const lado = 1 - Math.abs(x - 31.5) / (18 + y * 0.11);
-      if (lado > 0) { g.fillStyle = `rgba(190,200,255,${lado * lado * (1 - y / 150) * 0.55})`; g.fillRect(x, y, 1, 1); }
+      if (lado > 0) { g.fillStyle = `rgba(255,222,176,${lado * lado * (1 - y / 150) * 0.55})`; g.fillRect(x, y, 1, 1); }
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: o.feixe ?? 0.4, fog: false }));

@@ -45,7 +45,8 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Data prevista | pode aparecer só como o ano ou «em breve» | Pedro |
 
 **A arte das capas:** é o próprio jogo (o dado, a pedra e a escrita são as peças dele), numa cena só, com um enquadramento por tamanho, desenhada nos pixels da arte e nunca encolhida.
-Na parede, atrás do dado, está a primeira fala dele na abertura. Refazer: `node tools/loja/capa.mjs <pasta>` (servidor 5321) e `python3 tools/loja/capa.py <pasta> loja/arte`; os
+**As cores são as do jogo** (Pedro, 28/12, sobre a 1ª versão: «tem umas cores bem diferentes do jogo»): pedra marrom com luz de tocha, escrita cor de osso, o dado quase preto com a
+beirada laranja, como na mão com a face do Fogo. Nada de roxo nem de dado azul; o que chama atenção é o contraste, não a cor. Na parede, atrás do dado, está a primeira fala dele na abertura. Refazer: `node tools/loja/capa.mjs <pasta>` (servidor 5321) e `python3 tools/loja/capa.py <pasta> loja/arte`; os
 enquadramentos em `tools/loja/capas.mjs`.
 
 **Regras das imagens:** só a arte, o nome do jogo e o subtítulo. Nada de «adicione à lista de desejos», nota, prêmio ou preço nas capas. Na
