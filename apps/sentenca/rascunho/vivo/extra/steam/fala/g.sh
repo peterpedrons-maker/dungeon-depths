@@ -1,0 +1,2 @@
+cd /home/user/dungeon-depths/apps/sentenca; S=/tmp/claude-0/s/744101831698/scratchpad/steam; export FPS=60 TW=1920 TH=1080 TLANG=pt; t=$S/final/tmp/comum_dado_acorda; mkdir -p $t
+TRAILER_OUT=$t/ node tools/trailer/steam/grava.mjs dado_acorda > $t/log 2>&1; tail -n 2 $t/log; mv $t/som/dado_acorda.json $S/final/comum/som/; mv $t/clips/dado_acorda.mp4 $S/final/comum/clips/ && echo PRONTO $(date -u +%H:%M)
