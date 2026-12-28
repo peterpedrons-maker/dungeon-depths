@@ -75,8 +75,8 @@ b = BT
 # ── Z · o dado acorda e fala: quase silêncio; só as duas primeiras notas do tema, uma vez para cada frase dele (o resto quem dá é a parede)
 if "Z" in P:
     t0, t1 = P["Z"]
-    longa("voice_oohs", 50, t0, t1, 0.09, 1.2)
-    longa("contrabass", 38, t0 + 0.05, t1 + 0.4, 0.26, 1.6)
+    longa("voice_oohs", 50, t0, t1, 0.035, 1.6)
+    longa("contrabass", 38, t0 + 0.05, t1 + 0.4, 0.1, 1.8)
     for x, ms in zip(P["falas"], ((69,), (69, 74), (76,))):
         for i, m in enumerate(ms):
             nota(x + i * b, "orchestral_harp", m, 0.42, r=1.2, verb=0.9, pan=-0.15)

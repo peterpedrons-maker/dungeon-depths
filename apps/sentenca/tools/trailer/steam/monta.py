@@ -12,7 +12,7 @@ from lista import BT, LISTA, TEXTO
 SOBRE = {"parede_abre": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
 BRANCO = {"fim_luz": 0.7}  # plano: quantos segundos, no fim dele, a imagem leva para chegar ao branco puro (de onde nasce o cartão do nome)
 BAIXA = {}
-SOM_DB = {}
+SOM_DB = {"dado_acorda": 6}
 
 pastas, musica, saida = sys.argv[1].split(","), sys.argv[2], sys.argv[3]
 W, H = map(int, (sys.argv[4] if len(sys.argv) > 4 else "1280x720").split("x"))

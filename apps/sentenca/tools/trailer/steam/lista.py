@@ -4,8 +4,8 @@ BT = 0.625
 # o caderno chega mais perto da folha, para a anotação se ler numa janela pequena: (x, y, tamanho), em fração do quadro
 FOLHA = (0.16, 0.06, 0.76)
 LISTA = [
-    ("dado_acorda", 0.87, 8, None, "Z"),  # acorda, leva um susto, olha em volta e diz a 1ª frase
-    ("dado_acorda", 9.1, 6, None, "Z"),  # mais perto: a 2ª frase já começada, até o fim dela
+    ("dado_acorda", 0.75, 8, None, "Z"),  # acorda, leva um susto, olha em volta e diz a 1ª frase
+    ("dado_acorda", 9.55, 6, None, "Z"),  # mais perto: a 2ª frase já começada, até o fim dela
     ("dado_acorda", 16.7, 3, None, "Z"),  # a mão o pega
     ("parede_a", 0.2, 3, None, "A"),
     ("parede_b", 0.2, 3, None, "A"),
