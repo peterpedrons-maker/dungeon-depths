@@ -17,7 +17,7 @@ def letras(im,x0,y0,k,quente=None):
         if quente: # o reflexo da brasa, em degraus, só nas últimas letras
             q=round(max(0,1-(66-x)/quente)*4)/4*.55; w=(255,176,96); c=tuple(round(a*(1-q)+a*b/255*q*1.08) for a,b in zip(c,w)); c=tuple(min(255,v) for v in c)
         r(x,y,c)
-LACA={'f':(h('#2b2340'),h('#332a4a')),'t':(h('#51466e'),h('#5b4f79')),'l':(h('#1a1528'),h('#1e182e'))}
+LACA={'f':(h('#2b2340'),h('#332a4a')),'t':(h('#3d3557'),h('#463d62')),'l':(h('#15111f'),h('#191425'))}
 AM={'c':h('#ffd36b'),'e':h('#c9903c'),'t':h('#d8a24a'),'l':h('#7a5424')}
 LAT={'f':h('#e6b450'),'b':h('#fff0b0'),'s':h('#a8742c'),'t':h('#ffd980'),'l':h('#8a5c22')}
 rng=np.random.default_rng(3)
