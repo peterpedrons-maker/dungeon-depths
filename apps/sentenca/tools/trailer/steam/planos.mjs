@@ -47,7 +47,7 @@ export const PLANOS = {
   // 0 · a primeira conversa, como ela é no jogo (engine/opening.ts, fases 10 a 11.5): o dado caído no fundo do Poço abre os olhos, leva um susto, olha em
   // volta, olha para quem joga e fala, em símbolos, sem tradução; depois a mão o pega. A cena do Escrivão no alto do poço passa inteira ANTES, sem gravar
   dado_acorda: {
-    url: '?titulo=0&splash=0&intro=poco&aviso=0&lang=' + (process.env.TLANG ?? 'pt'), secs: 17, livre: true, giz: false,
+    url: '?titulo=0&splash=0&intro=poco&aviso=0&lang=' + (process.env.TLANG ?? 'pt'), secs: 18.6, livre: true, giz: false,
     // (o balão 2,4 vezes maior, com o bico no mesmo lugar, e a câmera mais perto do que a da cena: numa janela pequena o rosto e os símbolos têm de se ler)
     mostra: SEM_FACE + '.boato{display:flex!important;scale:2.4;transform-origin:50% 0;transform:translate(calc(-50%/2.4),calc(-100% - var(--die-up,19vh)/2.4))!important;animation:none!important}',
     async setup(C) {
