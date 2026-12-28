@@ -22,6 +22,12 @@ conseguiu ler «deu um estalo». **O que melhorar na gravação final:**
 5. cada página do caderno um pouco mais curta, com a palavra inteira na tela mais cedo;
 6. o Escrivão com 1 s a menos; a música própria, com os cortes no compasso.
 
+**Notas do `cenografo` para a gravação final:** a cidade pela praça, olhando para cima (fachadas, feixe de luz, ecos perto; mais clara e viva que o balcão); a
+água com o olhar subindo 0,6 s antes (o cristal aparece tarde); o abismo já escorregando no quadro 0, 1 m adiante e com 3,5 s, para passar pelo segundo arco; Casa Cheia
+0,7 s antes (o eco se lê entre 0,5 e 1,7 s); a ordem água, abismo, cidade, Casa Cheia, cinza. Em `tools/trailer/steam/receitas.mjs` (gestos testados, planos
+não gravados): a Troca da lanterna n'A Obra Parada (a luz vai junto, causa e efeito no mesmo quadro), o Deslizar que acende um braseiro, e o Escrivão
+ao longe na sala branca.
+
 **Como se monta.** `som.mjs` refaz o som do jogo de cada plano; `python3 tools/trailer/steam/monta.py <pastas dos clips> <música.wav> <saída.mp4>`.
 
 **Como se grava.** Servidor sem recarga (`npx vite --config vite.nohmr.config.ts --port 5321 --strictPort --host 127.0.0.1`), depois

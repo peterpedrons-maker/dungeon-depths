@@ -13,9 +13,9 @@ export const PLANOS_MUNDO = {
   // Os Que Ficaram: a cidade dos ecos, do alto da escada das fachadas
   mundo_cidade: {
     ir: 'osqueficaram', secs: 2.8, mostra: SEM_FACE, hz: 0.55,
-    // (do fundo do balcão até a beira: a cidade se abre embaixo. Mais para o oeste, a mureta da escada tapa a praça)
-    async setup(C) { await C.face(4); await C.espera(2); await C.place(0.9, -74.1, [0.6, 14, -48], 20); await C.espera(0.4); await C.anda(0.4, -72.6, 0.8); await C.espera(0.2); },
-    async each(t, C) { await C.glide(t, 0, 2.2, [0.6, 14, -48], [1.6, 3, -50]); },
+    // (do balcão até a beira: a cidade sobe de trás da mureta. Nos lances da escada a mureta em degraus tapa a praça; olhar mais para baixo, também)
+    async setup(C) { await C.face(4); await C.espera(2); await C.place(1.5, -74.8, [0.2, 16, -48], 20); await C.espera(0.4); await C.anda(1.2, -73.2, 1.0); },
+    async each(t, C) { await C.glide(t, 0, 2, [0.2, 16, -48], [1.0, 8.5, -48]); },
   },
   // O Abismo: escorregando pela calha, com os braseiros acesos (como eles ficam depois do Parapeito); sem o Escrivão
   mundo_abismo: {
