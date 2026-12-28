@@ -1,2 +1,3 @@
 docs/videos/
 dist-demo/
+__pycache__/

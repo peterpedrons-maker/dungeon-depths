@@ -114,6 +114,16 @@ export const PLANOS = {
       await C.glide(t, 1.0, 2.2, [0, 0.4, -5.2], [0.1, 1.55, -3.6]);
     },
   },
+  // Vertigem (Peso), de perto: o dado pesado na placa e a ponte levadiça desce na frente dele. É o engano de todo mundo (a porta não abre).
+  ponte_peso: {
+    ir: 'vertigem', secs: 3.4, hz: 1.4, giz: false, mostra: SEM_DICA + SEM_FACE,
+    async setup(C) { await C.face(2); await C.espera(1.5); await C.place(0.3, -4.1, [0.75, 0.1, -5.5]); await C.espera(0.5); },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.6;
+      await C.uma(t, 0.25, 'posiciona', () => C.put());
+      await C.glide(t, 0.6, 1.25, [0.75, 0.1, -5.5], [5.5, 1.35, -5.6]);
+    },
+  },
   face_eco: {
     ir: 'vertigem', secs: 5, hz: 0.9, mostra: SEM_DICA,
     async setup(C) { await C.face(2); await C.espera(2); await C.place(1.5, -8.8, [-0.6, 0, -10.3]); },
@@ -151,8 +161,8 @@ export const PLANOS = {
   // o Escrivão de longe: a janela de grade de Os Nichos e a Cisterna (a 1ª vez: a cena do jogo conduz o olhar)
   mundo_escrivao: {
     ir: 'osnichoseacisterna', secs: 4.2, giz: false, livre: true, mostra: SEM_FACE,
-    // (sem o dado na mão, que tapa a janela; ele entra no arco iluminado uns 6 s depois, e vira o capuz no meio dele)
-    async setup(C) { await C.face(3); await C.ev(() => { window.__noDieHand = true; }); await C.espera(1); await C.place(-6.0, -7, [-13, 1.6, -7]); await C.espera(6.4); },
+    // (o dado na mão, com a janela à esquerda dele; o Escrivão entra no arco iluminado uns 6 s depois, e vira o capuz no meio dele)
+    async setup(C) { await C.face(3); await C.espera(1); await C.place(-6.0, -7, [-13, 1.6, -8.4]); await C.espera(6.4); },
   },
   // 4 · o dado no centro diz VOCÊ
   dado_voce: {

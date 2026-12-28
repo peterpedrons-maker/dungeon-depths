@@ -34,7 +34,7 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Fundo da página | 1438 × 810 (opcional) | falta |
 | Capturas | no mínimo 5, 1920 × 1080, só o jogo de verdade; 5 marcadas como jogo e 4 «para todas as idades» | falta |
 | Trailer | no mínimo 1 **de jogo**; até 1920 × 1080, 30 ou 60 qps, 5.000 kbps ou mais, H.264 + AAC; o vídeo base é o inglês | em produção (`TRAILER_STEAM.md`) |
-| Descrição curta | umas duas frases, sem data nem formatação | falta (pt-BR, en, es) |
+| Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
 | «Sobre este jogo» | texto com títulos e imagens ou GIFs (cada um < 5 MB, tudo < 15 MB) | falta (pt-BR, en, es) |
 | Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | falta |
 | Requisitos mínimos | obrigatórios | falta medir |

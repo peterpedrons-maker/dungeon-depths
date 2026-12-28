@@ -16,6 +16,10 @@ a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qua
 **A ordem de agora** está em `tools/trailer/steam/lista.py`, em BATIDAS: a música (`musica.py`, escrita nota a nota com os instrumentos do jogo, 96 por minuto) e a montagem (`monta.py`) leem a mesma lista, e todo corte cai no
 tempo. Medir a piscada de cada plano antes de montar (menos de 1,5% nos planos parados).
 
+**O rascunho 2 (28/12, 65,6 s, português, mandado ao Pedro):** três olhares por paredes escritas, a mensagem por cima da terceira, caderno, parede com os palpites, caderno corrigido, parede outra vez; «Um dado. Seis faces.» com
+`puz_lanterna` (Troca), `ponte_peso` (Peso), `puz_relogio` (Deslizar), `puz_cinza` e `puz_entulho` (Fogo); `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_escrivao`; a parede anotada, o arremesso no braseiro, o logo.
+Fora: `mundo_escala` (os dados gigantes sugerem o segredo da Casa) e o Eco (o efeito não se leu em nenhuma tentativa). Falta: a resposta do Pedro, e a gravação final (1920 × 1080, 60 quadros, pt, en, es).
+
 **O rascunho 1, que caiu (28/12, 78 s, português; a ordem e os tempos estão no git, commit `d14a9eb`):** `abre_frase` (O Que a Casa Confirma),
 `abre_porta`, cartão «Você não sabe ler isto. Ainda.», `aprende_fogo`, `caderno_brasa`, `dado_voce`, `caderno_voce`, `caderno_ler`, `caderno_perg`,
 cartão «Um dado. Seis faces.», `face_fogo`, `face_peso`, `face_eco`, `face_troca`, `face_deslizar`, `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_casacheia`,
