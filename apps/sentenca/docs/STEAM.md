@@ -72,6 +72,16 @@ do jogo à vista ajuda.
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
    sempre. Empacotar de novo a cada mudança é um comando só; a Steam manda aos jogadores apenas o que mudou.
 9. **Na versão instalável:** embaralhar os nomes internos e as respostas, e tirar as chaves de teste da URL (`?ir=`, `&gemas=`, `&fim=`). Tirar também o endereço do github.io, que está no `index.html` (imagem de partilha) e em `src/story/stats.ts`.
+   **A conferência do pacote montado (28/12, pergunta do Pedro).** Já fora: os documentos (nenhum `.md`), os verificadores, os mapas de código, o significado dos símbolos (§328), as salas da `reserva/` e o `__mdd`.
+   **Falta tirar ou esconder na versão instalável:**
+   - as respostas legíveis: o campo `solucao` das salas (umas 70 menções), as centenas de frases com o nome da palavra (`['voce', 'abrir', 'livro']`) e os nomes dos símbolos no `lexicon.json`. O motor precisa deles: trocar os nomes por códigos no build e guardar as soluções embaralhadas;
+   - as notas de trabalho que foram junto: os campos `_` dos `.json` (o `duro_cap1.json` e as plantas; o do capítulo 1 cita o `PUZZLES.md`) e os comentários dentro dos shaders;
+   - as chaves da URL (`?ir=`, `&gemas=`, `&fim=`, `?lab`, `?vitrine`, `?demo=mapa`, `?bench`, `?capN=0`...), as salas de teste e as vitrines que elas abrem, e a tela `?admin=1` (com o endereço do Supabase);
+   - imagens que contam o fim só pelo nome: `conversas/fim-*.png`; e o `conquistas.png`, que tem os ícones das ocultas; juntar num arquivo só, sem nome que se leia;
+   - o endereço do github.io e os comentários do `index.html`; o `sw.js` e o `manifest`, que não servem lá; as referências ao `DESIGN.md` no `audio/CREDITS.txt` (os créditos dos sons ficam);
+   - as ferramentas de desenvolvedor do Electron (F12), desligadas.
+   **Um verificador novo do pacote** abre o que foi montado e falha se achar qualquer um destes; roda a cada versão gerada. Nada disto torna impossível: quem desmonta o programa com tempo sempre
+   descobre alguma coisa. O objetivo é ninguém achar abrindo a pasta.
 10. **Com ela pronta, o repositório fica privado** (decidido com o Pedro, 28/12), antes de a página da loja ir ao ar.
 
 ## 4. O uso de IA: tem de ser declarado
