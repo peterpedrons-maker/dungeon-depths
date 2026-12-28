@@ -8,6 +8,9 @@ pedaços no mesmo formato de cor. A gravação: `final.sh`; os sons: `som.mjs`; 
 desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
 assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.
 
+**O dado que fala (28/12, pedido do Pedro: «ele deveria mover o rosto, porque ele fica estático e não dá a entender que ele tá falando»).** O rosto do dado caído passou a falar no próprio jogo
+(`DESIGN.md` §327: boca, sobrancelhas, olhos, o pulinho de cada palavra), e `dado_acorda` foi gravado de novo. Os tempos são os mesmos: nada mais mudou na montagem.
+
 **A 6ª versão (28/12, quatro pedidos do Pedro sobre o rascunho 5).** 1. *«de repente dá um zoom desnecessário»*: a abertura tem UMA câmera só, parada; o corte de tempo entre as duas falas do
 dado acontece no mesmo quadro e não se vê. 2. *A frase como era na 1ª versão*: «Você não sabe ler isto.» por cima da parede, que escurece; embaixo, maior e em brasa, «Ainda.», e corte seco para as salas.
 3. *«mostrar mais puzzles […] de ficar repetindo o mural»*: a parede anotada aparece uma vez só (saíram o cartão do erro, o 2º caderno e a 2ª parede), e as salas são oito, em dois grupos, com o caderno no

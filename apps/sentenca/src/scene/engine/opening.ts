@@ -3,12 +3,14 @@
 import * as THREE from 'three';
 import { T } from '../../i18n';
 import { FACES } from '../../faces';
-import { dieRostoBlend } from '../dietex';
+import { dieRostoBlend, type RostoLook } from '../dietex';
 import { Sfx } from '../audio';
 import { Place } from '../place';
 import { dialogue } from '../../story/dialogue';
 import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
+import { chatterStore } from '../../story/chatter';
+import { wordMs } from '../../story/writing';
 import type { DieState, Room } from '../types';
 import type { Gesto, ScribePose } from '../scribe';
 import { makeScribeRig } from '../scribeRig';
@@ -54,6 +56,7 @@ export interface OpeningCtx {
   talkGlow: number;
   readonly talkSeq: (lines: { glyphs: string[]; pic?: string; joy?: boolean; }[], o?: { delay?: number; gap?: number; }) => number;
   thrownFace: number;
+  readonly talkingNow: () => boolean;
   readonly tmpV: THREE.Vector3;
   readonly toL: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   topScribe: ReturnType<typeof makeScribeRig> | null;
@@ -88,7 +91,78 @@ export function createOpening(cx: OpeningCtx) {
     b.set(1);
     b.setLook({ ex: 0, ey: 1, by: 1, closed: true });
   };
+  // ACORDADO (Pedro, 28/12: «ele fica estático e não dá a entender que está falando»; DESIGN.md §327): dali até ir para a mão, o rosto do dado caído
+  // vive. Enquanto cada símbolo se escreve no balão a boca abre e fecha em sílabas, a cada palavra as sobrancelhas sobem e o dado dá um pulinho e vira
+  // um nada para o lado; em CAIR ele olha para o alto do poço; na pergunta, olha para quem joga e espera, piscando
+  const V = { on: false, key: '', sylT: 0, goal: 0, mouth: 0, id: -1, t: 0, w: -1, wT: 9, blinkT: 1.6, blink: 0, yaw: 0, yawTo: 0, ex: 0, ey: 0 };
+  const chaoY = new THREE.Vector3();
+  const qInv = new THREE.Quaternion();
+  const rostoVivo = (dt: number) => {
+    if (!worldRosto || !V.on) return;
+    const ch = chatterStore.get();
+    const fala = cx.talkingNow() && !!ch;
+    if (ch && ch.id !== V.id) Object.assign(V, { id: ch.id, t: 0, w: -1 });
+    V.t += dt;
+    V.wT += dt;
+    // em que palavra ele está (o mesmo tempo de escrita do balão)
+    let w = -1;
+    if (fala) {
+      let at = 0.15;
+      ch.glyphs.forEach((g, i) => {
+        if (V.t >= at) w = i;
+        at += wordMs(g) / 1000;
+      });
+    }
+    if (w >= 0 && w !== V.w) {
+      V.wT = 0;
+      V.sylT = 0;
+      cx.wakeHopV = 1.5;
+      V.yawTo = (w % 2 ? -1 : 1) * 0.09;
+    }
+    if (!fala) V.yawTo = 0;
+    V.w = w;
+    // a boca: sílabas
+    if (w >= 0) {
+      V.sylT -= dt;
+      if (V.sylT <= 0) {
+        V.sylT = 0.1 + Math.random() * 0.11;
+        V.goal = V.goal > 1 ? 0 : Math.random() < 0.2 ? 2 : 3.1 + Math.random(); // (abaixo de 3 pixels o vão some no brilho do ouro)
+      }
+    } else V.goal = 0;
+    V.mouth += (V.goal - V.mouth) * (1 - Math.exp(-dt * 26));
+    // o piscar: de tempos em tempos, e nunca no meio de uma palavra que começou agora
+    V.blinkT -= dt;
+    if (V.blinkT <= 0 && V.wT > 0.4) {
+      V.blinkT = 2 + Math.random() * 2.6;
+      V.blink = 0.13;
+    }
+    V.blink -= dt;
+    // o olhar: CAIR leva os olhos para cima (de onde ele veio); o resto é para quem joga
+    const id = w >= 0 ? ch!.glyphs[w] : '';
+    const triste = !!ch?.glyphs.includes('cair');
+    const k = 1 - Math.exp(-dt * 14);
+    V.ex += ((id === 'voce' ? 0 : id === 'cair' ? -1.4 : 0) - V.ex) * k;
+    V.ey += ((id === 'cair' ? -3 : 0) - V.ey) * k;
+    const salto = V.wT < 0.26 ? -2 : id === 'perg' ? -2 : 0;
+    const cara = triste ? 'triste:1' : 'curioso:2';
+    const look: RostoLook = {
+      ex: Math.round(V.ex), ey: Math.round(V.ey), by: salto, closed: V.blink > 0, mo: Math.round(V.mouth), mw: V.mouth > 0.5 && V.w % 2 ? -1 : 0,
+      pb: cara, pe: triste ? 'neutro:0' : 'curioso:1', pm: fala || triste ? 'neutro:0' : 'curioso:2',
+    };
+    if (id === 'cair' || id === 'voce' || fala) look.pe = 'neutro:0'; // (falando, ele olha de frente)
+    const key = JSON.stringify(look);
+    if (key !== V.key) {
+      V.key = key;
+      worldRosto.b.setLook(look);
+    }
+    // o corpo: vira um nada em volta do prumo, sem sair do chão
+    V.yaw += (V.yawTo - V.yaw) * (1 - Math.exp(-dt * 9));
+    chaoY.copy(cx.Y_AXIS).applyQuaternion(qInv.copy(cx.worldDie.quaternion).invert());
+    cx.worldModel.quaternion.setFromAxisAngle(chaoY, V.yaw);
+  };
   const endWorldRosto = () => {
+    V.on = false;
+    cx.worldModel.quaternion.identity();
     if (!worldRosto) return;
     const m = cx.dieMats[worldRosto.i];
     m.map = worldRosto.map;
@@ -213,6 +287,7 @@ export function createOpening(cx: OpeningCtx) {
   let FOV_UP = 11;
   const LONGE_ESCRIVAO = 4.5; // (a câmera da queda nunca sobe mais que isto abaixo da boca do poço: ele não aparece de perto)
   const updateScribeDrop = (dt: number, t: number) => {
+    rostoVivo(dt);
     const S = cx.scribeDrop;
     if (!S) return;
     const W = cx.wellWorld();
@@ -418,6 +493,7 @@ export function createOpening(cx: OpeningCtx) {
           if (S.t > 2.4 && S.t - dt <= 2.4) r.setLook({ ex: 0, ey: 0, by: -2, closed: false, expr: 'curioso' }); // e para o jogador
         }
         if (S.t > (worldRosto ? 2.8 : 0.3)) {
+          Object.assign(V, { on: true, key: '', blinkT: 1.6, blink: 0 }); // (dali em diante o rosto vive: rostoVivo)
           const ms = cx.talkSeq([{ glyphs: ['eu', 'cair'] }, { glyphs: ['voce', 'ajudar', 'eu', 'perg'] }], { delay: 0 });
           go(11.5);
           S.t = -ms / 1000;

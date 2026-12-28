@@ -14426,3 +14426,14 @@ rodadas (serifa, dado em 3D e em 2D, o ACENDER no lugar do A, o nome escrito com
 
 `tools/build_logo.py` gera `src/ui/logo.ts` e os PNG de fundo transparente em `loja/logo/`. O componente é o `Logo` de `src/ui/Menus.tsx`. A grade
 antiga ficou só para os trailers velhos (`tools/trailer/v2/logo_antigo.ts`).
+
+## 327. O dado que acorda FALA: o rosto dele na abertura (v449, 28/12, pedido do Pedro)
+Pedro, vendo o trailer: «ele deveria mover o rosto, porque ele fica estático e não dá a entender que ele tá falando». Era assim no jogo também: o dado
+da mão mexe a boca quando fala (`dielife.ts`), mas o dado caído da abertura é outro objeto, e o rosto dele parava na última cara do acordar.
+Agora (`rostoVivo`, em `engine/opening.ts`), do fim do acordar até ir para a mão:
+- **a boca** abre e fecha em sílabas enquanto cada símbolo se escreve no balão, e para quando a escrita para. A abertura é de 3 a 4 pixels: com
+  menos do que isso, o vão escuro some no brilho do ouro;
+- **a cada palavra** as sobrancelhas sobem por um instante, ele dá um pulinho e vira um pouco para o lado (em volta do prumo, sem sair do chão);
+- **o que ele diz muda a cara**: «EU CAIR» com as sobrancelhas tristes, e em CAIR os olhos sobem para o alto do poço, de onde ele veio; «VOCÊ AJUDAR
+  EU ?» curioso, olhando para quem joga. Depois da pergunta ele espera, piscando.
+O texto, os tempos e os sons da cena são os mesmos. O primeiro plano do trailer (`dado_acorda`) é esta cena, gravada de novo.
