@@ -168,3 +168,27 @@ export async function bancada(S, porta) {
   }).listen(porta, '127.0.0.1');
   console.log('bancada pronta', porta);
 }
+
+// UMA FOTO DA LOJA: o plano corre até cada instante pedido e a imagem sai em PNG, sem perda (tools/loja/capturas.mjs)
+// (antes = quantos quadros já na tela cheia; as anotações da parede precisam de uns 30, porque reaparecem aos poucos quando a tela muda)
+export async function fotografa(S, tempos, salva, antes = 5) {
+  const A = await abre(S);
+  try {
+    // (o caminho até a foto corre numa tela pequena, que é rápida; a tela cresce uns quadros antes de cada foto)
+    const tela = (g) => A.page.setViewportSize(g ? { width: W, height: H } : { width: W / 4, height: H / 4 });
+    let grande = false;
+    await tela(false);
+    const { C, tick } = await monta(S, A);
+    if (S.setup) await S.setup(C);
+    const falta = [...tempos].sort((a, b) => a - b);
+    for (let f = 0; falta.length; f++) {
+      const t = f / FPS, g = t >= falta[0] - antes / FPS;
+      if (g !== grande) await tela((grande = g));
+      if (S.each) await S.each(t, C);
+      await tick(1 / FPS);
+      await A.step(1);
+      if (f % 40 === 39) await unpause(A.page);
+      if (t >= falta[0] - 1e-6) salva(falta.shift(), await A.page.screenshot({ type: 'png' }));
+    }
+  } finally { await A.browser.close(); }
+}

@@ -166,6 +166,9 @@ Una biblioteca, una cascada bajo tierra, una ciudad de ventanas encendidas: todo
 ```
 
 ### Que imagem entra em cada bloco
+**Prontas (28/12) em `loja/gifs/`**, 520 × 292, os cinco de um idioma somam 14 MB. Refazer: `bash tools/loja/gifs.sh <pasta dos planos finais> loja/gifs`. Os planos usados estão no script; onde
+a tabela abaixo diz outro, vale o script (o caderno e a parede com «uma porta?», e a ponte para o peso e o eco).
+
 Os planos são os do trailer (`tools/trailer/steam/`). Limite: cada GIF com menos de 5 MB, todos juntos com menos de 15 MB (`docs/STEAM.md` §2).
 
 | arquivo | o que mostrar | plano | cuidado |

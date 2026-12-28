@@ -32,16 +32,16 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Ícone de atalho | 256 ou 512, PNG | pronto: `loja/arte/icone_512.png` |
 | Ícone do aplicativo | 184 × 184, JPG | pronto: `loja/arte/icone_184.jpg` |
 | Fundo da página | 1438 × 810 (opcional) | **pronto** (28/12, rascunho para o Pedro ver; `loja/arte/fundo_pagina.png`) |
-| Capturas | no mínimo 5, 1920 × 1080, só o jogo de verdade; 5 marcadas como jogo e 4 «para todas as idades» | falta |
+| Capturas | no mínimo 5, 1920 × 1080, só o jogo de verdade; 5 marcadas como jogo e 4 «para todas as idades» | **prontas** (28/12): 12 em `loja/capturas/`, na ordem da página; as duas com texto do jogador (`01`, `04`) têm uma versão por idioma. Refazer: `tools/loja/capturas.mjs` |
 | Trailer | no mínimo 1 **de jogo**; até 1920 × 1080, 30 ou 60 qps, 5.000 kbps ou mais, H.264 + AAC; o vídeo base é o inglês | **pronto em pt, en e es** (28/12, 1:21, 1080p60, 12.000 kbps; `TRAILER_STEAM.md`; os arquivos foram para o Pedro guardar) |
 | Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
-| «Sobre este jogo» | texto com títulos e imagens ou GIFs (cada um < 5 MB, tudo < 15 MB) | falta (pt-BR, en, es) |
-| Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | falta |
+| «Sobre este jogo» | texto com títulos e imagens ou GIFs (cada um < 5 MB, tudo < 15 MB) | **pronto** nos três idiomas (`loja/pagina.md`), com os GIFs em `loja/gifs/`; falta o Pedro ler |
+| Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | etiquetas propostas em `loja/pagina.md`, seção 4; conferir os nomes no painel |
 | Requisitos mínimos | obrigatórios **para enviar a página** | falta medir em computadores de verdade: o teste está pronto (`?bench=1`, `DESIGN.md` §329) |
 | Suporte a controle | um questionário | o jogo já tem o suporte completo |
 | Contato de suporte | e-mail ou site, público | falta (um e-mail só do jogo) |
 | Desenvolvedora e editora | nome | «Cinco Riscos» |
-| Questionário de conteúdo | classificação, conteúdo adulto e **uso de IA** | falta (seção 4) |
+| Questionário de conteúdo | classificação, conteúdo adulto e **uso de IA** | rascunho das respostas em `loja/questionario.md`; quem responde é o Pedro |
 | Data prevista | pode aparecer só como o ano ou «em breve» | Pedro |
 
 **A arte das capas:** é o próprio jogo (o dado, a pedra e a escrita são as peças dele), numa cena só, com um enquadramento por tamanho, desenhada nos pixels da arte e nunca encolhida.
@@ -69,7 +69,8 @@ do jogo à vista ajuda.
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
    sempre. Empacotar de novo a cada mudança é um comando só; a Steam manda aos jogadores apenas o que mudou.
-9. **Na versão instalável:** embaralhar os nomes internos e as respostas, e tirar as chaves de teste da URL (`?ir=`, `&gemas=`, `&fim=`).
+9. **Na versão instalável:** embaralhar os nomes internos e as respostas, e tirar as chaves de teste da URL (`?ir=`, `&gemas=`, `&fim=`). Tirar também o endereço do github.io, que está no `index.html` (imagem de partilha) e em `src/story/stats.ts`.
+10. **Com ela pronta, o repositório fica privado** (decidido com o Pedro, 28/12), antes de a página da loja ir ao ar.
 
 ## 4. O uso de IA: tem de ser declarado
 
