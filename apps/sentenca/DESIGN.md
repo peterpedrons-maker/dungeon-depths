@@ -14359,3 +14359,18 @@ caderno; as dicas de tecla mostram a tecla que o jogador escolheu; a S01 «No Fu
 **A medida final da memória (28/12):** quatro idas e voltas entre as metades, sozinho na máquina: a metade A para em 267, 288, 301 e 310 MB e a B em 236, 253, 264 e 273 MB (memória do código); cada volta soma menos que a
 anterior (21, 13, 9). Antes do conserto, eram uns 27 MB a mais por volta, sem parar. **Conferido no navegador:** a colisão de todas as salas, a gema, a troca de metade, as conquistas, os capítulos 5, 6 e 7 jogados sala por sala, os
 quatro finais, o carregamento (novo, salvo, celular). As duas gravuras de «Sem Nome» e a de «Água Parada» entraram na seção Conversas do caderno.
+
+## 322. O menu do celular, o dado que vai cair e a grade da sala 4 (v444, 28/12, prints do Pedro)
+O Pedro mandou três prints do celular: «O menu no celular ta cortando, e o que é isso ai no chão da sala 6? Alem disso, o print que estou te enviando da sala 4 (...) nao acha que fica parecendo um puzzle a parte? E o jogador resolve
+e nada acontece?»
+
+**O menu.** Com «Conquistas» (§321) a lista da tela inicial ficou de seis e saía por baixo do celular deitado. Em telas de até 520 px de altura (e pelo menos 560 de largura) a tela inicial e a pausa põem as opções em **duas colunas**
+(`menus.css`); as setas do teclado e do controle andam na grade (`data-grid`). Conferido em 932×430, 844×390 e 667×320, com «Continuar», nos três idiomas; no computador nada muda.
+
+**O que era aquilo no chão.** Duas coisas, uma em cima da outra. A mancha laranja era o fantasma do dado (onde ele cai com «Posicionar»): um cubo cheio, de uma cor só, que não se lia. Agora é o **contorno** do dado, as doze arestas e os cantos na cor
+da face, com o miolo quase transparente (`contornoDado`, `diehud.ts`). O anel com riscos é a marca de um segredo opcional (o braseiro que sobe do chão): deixou de ser um anel pontilhado e virou uma **tampa redonda de pedra** encaixada no piso, com
+a junta funda, a quina que pega luz e as rachaduras que saem do meio (`coldCracks`, `firegrid.ts`). Não conta o que faz.
+
+**A sala 4.** As três lousas ensinam o fogo que corre, mas acender a certa só deixava a lousa acesa. Agora são **um caminho**: a 1ª acorda a 2ª, a 2ª acorda a 3ª, e o fogo da 3ª acende o lampião da **grade** que fecha a escada para o chão, que afunda
+(`fio.ts`; as canaletas são o `makeTrilha` do §256). O jogador vê para que serve cada uma e, no caminho, vê o fogo correr de longe, que é a ideia da porta lá embaixo. A lousa 1 passou a ter um certo (os dois acesos). A porta, a solução dela e o segredo S10
+não mudaram. A recusa da Casa não fecha a grade; recomeçar fecha; um salvo feito lá embaixo por quem ainda não resolveu a sala a encontra aberta. Conferido: `tools/verify_fio_jogo.mjs` (novo), `tools/verify_fio.mjs` e a colisão da sala.

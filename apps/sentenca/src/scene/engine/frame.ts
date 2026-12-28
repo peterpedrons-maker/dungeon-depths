@@ -29,7 +29,6 @@ import type { Connector } from '../connector';
 import type { makeGemScene } from '../gemscene';
 import type { DieLife, LifeTarget } from '../dielife';
 import type { makePuffs } from '../puffs';
-import type { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { SceneOptions, Tool } from './api';
 import type { PassPhase } from './kinds';
 import type { ScribePose } from '../scribe';
@@ -163,7 +162,7 @@ export interface FrameCtx {
   readonly faceFlash: { sink: () => number; tilt: () => number };
   readonly gemFx: ReturnType<typeof makeGemScene>;
   gems: number;
-  readonly ghost: THREE.Mesh<RoundedBoxGeometry, THREE.MeshBasicMaterial>;
+  readonly ghost: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   readonly ghostMat: THREE.MeshBasicMaterial;
   goT: number;
   handDim: number;

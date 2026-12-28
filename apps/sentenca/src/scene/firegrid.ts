@@ -545,7 +545,9 @@ export function makeTorch(kit: Kit, ctx: Ctx, x: number, y: number, z: number, n
 
 // ── rachaduras frias e o braseiro que sobe ─────────────────────────────────
 function coldCracks(seed: number) {
-  const N = 96;
+  // UMA TAMPA redonda de pedra encaixada no chão (§322; antes era um anel pontilhado com riscos por cima, que não parecia nada): a junta funda, irregular,
+  // com a beira que pega luz do lado de cima; o miolo um tom mais gasto que o piso; e as rachaduras que partem do centro, grossas ali e finas na borda
+  const N = 128;
   const [a, ga] = canvas(N, N);
   let s = seed >>> 0;
   const r = () => {
@@ -554,31 +556,47 @@ function coldCracks(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  const C = N / 2 - 0.5;
+  const ph = [r() * 6.28, r() * 6.28, r() * 6.28];
+  const raio = (an: number) => 53 + 1.1 * Math.sin(an * 5 + ph[0]) + 0.8 * Math.sin(an * 11 + ph[1]) + 0.6 * Math.sin(an * 23 + ph[2]);
+  const lascas = Array.from({ length: 6 }, () => ({ an: r() * 6.28, w: 0.05 + r() * 0.07, d: 2 + r() * 3 }));
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
-      const d = Math.hypot(x - N / 2 + 0.5, y - N / 2 + 0.5);
-      if (d > 38 && d < 42) {
-        ga.fillStyle = r() < 0.2 ? '#6a6478' : '#2a2536';
-        ga.fillRect(x, y, 1, 1);
-      }
+      const dx = x - C;
+      const dy = y - C;
+      const an = Math.atan2(dy, dx);
+      let e = Math.hypot(dx, dy) - raio(an);
+      for (const l of lascas) if (Math.abs(Math.atan2(Math.sin(an - l.an), Math.cos(an - l.an))) < l.w) e = Math.max(e, -0.1) < l.d - 2 && e > -l.d ? 0 : e; // (um caco que saltou da beira)
+      const luz = -(dx + dy * 1.6) / (N * 0.95); // de cima e da esquerda
+      if (Math.abs(e) < 1.7) ga.fillStyle = Math.abs(e) < 0.9 ? '#07060b' : '#14111b';
+      else if (e > -3.4 && e < 0) ga.fillStyle = luz < -0.1 ? `rgba(168,158,176,${(0.2 - luz * 0.45).toFixed(2)})` : 'rgba(10,8,16,0.42)'; // a quina da tampa
+      else if (e > 0 && e < 3) ga.fillStyle = luz > 0.1 ? `rgba(160,150,170,${(0.12 + luz * 0.3).toFixed(2)})` : 'rgba(8,6,14,0.34)'; // a quina do buraco
+      else if (e < 0) ga.fillStyle = `rgba(12,10,20,${(0.2 + 0.1 * (r() < 0.5 ? 1 : 0)).toFixed(2)})`;
+      else continue;
+      ga.fillRect(x, y, 1, 1);
     }
-  for (let k = 0; k < 9; k++) {
-    let ang = (k / 9) * Math.PI * 2 + r() * 0.4;
-    let px = N / 2;
-    let py = N / 2;
-    for (let st = 0; st < 40; st++) {
-      ang += (r() - 0.5) * 0.6;
+  // as rachaduras: cada uma anda com uma direção que muda em quinas, afina, e às vezes se abre em duas
+  const racha = (px: number, py: number, ang: number, n: number, w: number) => {
+    for (let st = 0; st < n; st++) {
+      if (st % 5 === 4) ang += (r() - 0.5) * 1.1;
       px += Math.cos(ang);
       py += Math.sin(ang);
-      ga.fillStyle = '#0c0a12';
-      ga.fillRect(Math.round(px), Math.round(py), 2, 2);
+      if (Math.hypot(px - C, py - C) > 51) return;
+      const lw = Math.max(1, Math.round(w * (1 - (st / n) * 0.8)));
+      ga.fillStyle = '#08070d';
+      ga.fillRect(Math.round(px), Math.round(py), lw, lw);
+      ga.fillStyle = 'rgba(158,150,172,0.34)';
+      ga.fillRect(Math.round(px) + lw, Math.round(py) + lw - 1, 1, 1); // a beira de baixo pega luz
       // frestas FRIAS: cinza-azulado, sem brasa (o sinal das constelações)
-      if (st > 6 && r() < 0.22) {
-        ga.fillStyle = '#5a6478';
+      if (r() < 0.1) {
+        ga.fillStyle = '#5a6a84';
         ga.fillRect(Math.round(px), Math.round(py), 1, 1);
       }
+      if (st > 8 && w > 1 && r() < 0.05) racha(px, py, ang + (r() < 0.5 ? -1 : 1) * (0.6 + r() * 0.5), Math.round((n - st) * 0.7), w - 1);
     }
-  }
+  };
+  const nr = 5;
+  for (let k = 0; k < nr; k++) racha(C, C, (k / nr) * Math.PI * 2 + r() * 0.8, 38 + Math.round(r() * 26), 3);
   return tex(a);
 }
 export interface Riser {

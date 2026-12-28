@@ -1217,7 +1217,7 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
       </div>
       <div className="title-col" style={sub !== 'main' ? { visibility: 'hidden' } : undefined} onMouseLeave={() => api.mood(null)}>
         <div ref={useMerged(ref, stele)} className="title-stele">
-          <div className="title-list">
+          <div className="title-list" data-grid>
             {cont !== null && (
               <Rune tone="gold" onClick={() => go(cont)} snd={snd} onFocus={focusLook(null)}>
                 {tx(M.cont)}
@@ -1273,7 +1273,7 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
           <br />
           Elige el idioma
         </p>
-        <div className="title-list">
+        <div className="title-list" data-grid>
           {list.map((o) => (
             <Rune key={o.v} tone={o.v === first ? 'gold' : undefined} onClick={() => onPick(o.v)} snd={snd}>
               {o.label}
@@ -1333,7 +1333,7 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
         <Heading name="pausa" icon="pausa">
           {tx(M.pause)}
         </Heading>
-        <div className="title-list">
+        <div className="title-list" data-grid>
           <Rune tone="gold" onClick={onResume} snd={snd}>
             {tx(M.cont)}
           </Rune>

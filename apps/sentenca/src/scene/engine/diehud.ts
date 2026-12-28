@@ -8,6 +8,7 @@ import { FACES } from '../../faces';
 import { blobShadowTexture } from '../textures';
 import { dieFaceTexture, dieGlowTexture, dieFlashTextures, dieSketchBlend, dieRostoBlend, faceMarks } from '../dietex';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DieLife, type LifeTarget } from '../dielife';
 import { chatterStore, chatter } from '../../story/chatter';
 import { lineMs, LINGER_MS } from '../../story/writing';
@@ -115,6 +116,19 @@ export interface DieHudCtx {
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
 }
 
+// o contorno do dado: as doze arestas (barras) e os oito cantos (cubinhos), do tamanho de um dado de lado 1
+function contornoDado() {
+  const B = 0.06;
+  const H = 0.5 - B / 2;
+  const partes: THREE.BufferGeometry[] = [];
+  for (const a of [-H, H])
+    for (const b of [-H, H]) {
+      partes.push(new THREE.BoxGeometry(1 - B * 3, B, B).translate(0, a, b), new THREE.BoxGeometry(B, 1 - B * 3, B).translate(a, 0, b), new THREE.BoxGeometry(B, B, 1 - B * 3).translate(a, b, 0));
+      for (const c of [-H, H]) partes.push(new THREE.BoxGeometry(B * 2, B * 2, B * 2).translate(a, b, c));
+    }
+  return mergeGeometries(partes)!;
+}
+
 export function createDieHud(cx: DieHudCtx) {
   // as constantes do createScene declaradas antes desta fábrica, lidas uma vez (no caminho quente, sem passar pelo getter a cada uso)
   const { accentLight, camera, scene, sfx } = cx;
@@ -200,8 +214,13 @@ export function createDieHud(cx: DieHudCtx) {
   body.add(corpo.malha);
   scene.add(body);
   // "fantasma" do dado: mostra onde ele ficaria se for posicionado
-  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, fog: false });
-  const ghost = new THREE.Mesh(dieGeo, ghostMat);
+  // (§322, o Pedro: «o que é isso aí no chão?») um cubo cheio de uma cor só lia-se como uma mancha. Agora é o CONTORNO do dado: as doze arestas e os
+  // cantos na cor da face, como no dado da mão, com o miolo quase transparente
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, fog: false });
+  const ghost = new THREE.Mesh(contornoDado(), ghostMat);
+  const miolo = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.1, depthWrite: false, fog: false });
+  miolo.color = ghostMat.color; // (a cor muda com a face, num lugar só)
+  ghost.add(new THREE.Mesh(dieGeo, miolo));
   ghost.scale.setScalar(0.42);
   ghost.visible = false;
   scene.add(ghost);

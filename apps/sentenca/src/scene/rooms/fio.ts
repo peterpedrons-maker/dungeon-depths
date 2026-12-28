@@ -5,6 +5,8 @@
 //  · Balcão, lousa 1: demonstração (fogo no de cima desce para o de baixo).
 //  · Balcão, lousa 2: «ACENDER UM» + TRÊS: uma ignição só → fogo no CENTRO.
 //  · Balcão, lousa 3: ACENDER (o triângulo): fogo em qualquer ponta desenha as LINHAS do glifo (linha = fogo que correu).
+//  · (§322, o Pedro: «fica parecendo um puzzle à parte, o jogador resolve e nada acontece») as três são UM CAMINHO: escrita uma, o fogo sai dela por
+//    uma canaleta e acorda a seguinte; da última ele corre até o lampião da GRADE que fecha a escada para o chão, e ela afunda. A lição abre a sala.
 //  · Porta: «ACENDER DOIS» + CINCO: duas ignições → canto do fundo à direita (2) e canto da frente à esquerda (6).
 // Segredo S10 (para depois, com o lema «DIZER IGUAL FAZER» de um diário): acender o soquete frio da plaquinha do balcão e escrever FAZER com
 // UMA ignição (canto do fundo à direita) abre um nicho sob o balcão.
@@ -14,7 +16,8 @@ import { Kit, lambert, LAMP_OFF } from '../kit';
 import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
 import { skyHole } from '../skyhole';
-import { FireGrid, makeFloorChannel, makeGemNiche, makeWallBoard, type GridEdge, type WallBoard } from '../firegrid';
+import { edgeKey, FireGrid, grooveTexture, makeFloorChannel, makeGemNiche, makeWallBoard, type GridEdge, type WallBoard } from '../firegrid';
+import { makeTrilha } from '../trilha';
 import { DURO } from '../plan';
 import { mkBox, roomShell, shotGate, slopedWall, stairs, stairsX } from './shell';
 import type { Ctx, Rect, Room } from '../types';
@@ -135,11 +138,99 @@ export function buildFio(ctx: Ctx): Room {
   kit.inscribe({ words: ['acender', 'n1'], x: X0 + 0.025, y: BY + 1.0, z: -5.9, nx: 1, nz: 0, size: 0.34, age: 0.2, seed: 31 });
   const g2 = kit.inscribe({ words: ['n3'], x: X0 + 0.025, y: BY, z: -6.95, nx: 1, nz: 0, size: 0.36, age: 0.15, frame: true, seed: 33 });
   const g3 = kit.inscribe({ words: ['acender'], x: X1 - 0.025, y: BY, z: -4.25, nx: -1, nz: 0, size: 0.36, age: 0.15, frame: true, seed: 35 });
-  const boards: { b: WallBoard; target: string | null; key: string; ins: ReturnType<typeof kit.inscribe> | null; used: boolean; done: boolean; stop: number }[] = [
+  const boards: { b: WallBoard; target: string | null; key: string; ins: ReturnType<typeof kit.inscribe> | null; used: boolean; done: boolean; stop: number }[] = [ // (sem `target`: a 1ª, que só pede os dois acesos)
     { b: L1, target: null, key: 'fio1', ins: null, used: false, done: false, stop: 0 },
     { b: L2, target: 'n3', key: 'fio2', ins: g2, used: false, done: false, stop: 0 },
     { b: L3, target: 'acender', key: 'fio3', ins: g3, used: false, done: false, stop: 0 },
   ];
+
+  // ── o caminho do fogo entre as lousas, e a grade no alto da escada que desce (§322) ──
+  const WL = X0 + 0.012; // (rente à parede: as canaletas de parede)
+  const WR = X1 - 0.012;
+  const nE = new THREE.Vector3(1, 0, 0);
+  const nD = new THREE.Vector3(-1, 0, 0);
+  const nC = new THREE.Vector3(0, 1, 0);
+  const pe = BY - 0.72; // o pé das lousas
+  const GZG = BZ1 + 0.12; // a grade, no meio da espessura do parapeito
+  const estilo = { largura: 0.2, sulco: grooveTexture(), ladrilho: 0.24, chama: 0.3, passo: 0.2 };
+  const caminho = [
+    // da 1ª à 2ª: um U na parede, por baixo da tocha
+    { t: makeTrilha(kit, [[WL, pe, -3.7], [WL, BAL + 0.42, -3.7], [WL, BAL + 0.42, -5.45], [WL, pe, -5.45]], { ...estilo, normais: [nE, nE, nE] }), v: 3 },
+    // da 2ª à 3ª: desce a parede, atravessa o piso do balcão e sobe a outra parede
+    { t: makeTrilha(kit, [[WL, pe, -6.3], [WL, BAL + 0.004, -6.3], [X1 - 0.62, BAL + 0.004, -6.3], [X1 - 0.62, BAL + 0.004, -5.0], [WR, BAL + 0.004, -5.0], [WR, pe, -5.0]], { ...estilo, normais: [nE, nC, nC, nC, nD] }), v: 4.6 },
+    // da 3ª ao lampião da grade
+    { t: makeTrilha(kit, [[WR, pe, -5.8], [WR, BAL + 0.42, -5.8], [WR, BAL + 0.42, GZG + 0.22]], { ...estilo, normais: [nD, nD] }), v: 3 },
+  ].map((c) => ({ ...c, u: 0 }));
+  // a moldura: dois pilares e a verga de pedra lavrada
+  const GH = 2.15;
+  for (const px of [DN.x0 + 0.02, X1 - 0.11]) {
+    kit.box(0.22, GH + 0.02, 0.34, kit.slab, px, BAL + GH / 2, GZG, false);
+    kit.rects.push([px - 0.11, GZG - 0.17, px + 0.11, GZG + 0.17, BAL + GH + 0.3]);
+    S.boxes.push(mkBox(px - 0.11, BAL, GZG - 0.17, px + 0.11, BAL + GH, GZG + 0.17));
+  }
+  kit.box(X1 - DN.x0 + 0.18, 0.3, 0.42, kit.slab, (DN.x0 + X1) / 2 - 0.05, BAL + GH + 0.15, GZG, false);
+  S.boxes.push(mkBox(DN.x0 - 0.14, BAL + GH, GZG - 0.21, X1, BAL + GH + 0.3, GZG + 0.21));
+  // o lampião da grade, no pilar encostado na parede, onde a canaleta acaba
+  const cuba = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.13, 7), lambert(null, 0x7a5a34));
+  cuba.position.set(X1 - 0.16, BAL + 0.56, GZG + 0.24);
+  kit.add(cuba);
+  kit.solid(new THREE.Box3(new THREE.Vector3(X1 - 0.3, BAL + 0.46, GZG + 0.1), new THREE.Vector3(X1, BAL + 0.64, GZG + 0.38)));
+  const gFogo = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+  gFogo.scale.set(0.36, 0.32, 1);
+  gFogo.position.set(X1 - 0.18, BAL + 0.78, GZG + 0.26);
+  gFogo.visible = false;
+  kit.group.add(gFogo);
+  const gLuz = kit.light(X1 - 0.4, BAL + 0.95, GZG + 0.45, 0xff8a2a, 0);
+  // as barras: afundam para dentro do bloco do balcão
+  const grade = new THREE.Group();
+  const ferro = lambert(null, 0x34343c);
+  const gx0 = DN.x0 + 0.13;
+  const gx1 = X1 - 0.22;
+  for (let k = 0; k <= 5; k++) {
+    const x = gx0 + 0.06 + ((gx1 - gx0 - 0.12) * k) / 5;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.055, GH - 0.02, 0.055), ferro);
+    b.position.set(x, BAL + GH / 2, GZG);
+    grade.add(b);
+  }
+  for (const y of [0.3, 1.05, 1.8]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(gx1 - gx0, 0.075, 0.085), ferro);
+    b.position.set((gx0 + gx1) / 2, BAL + y, GZG);
+    grade.add(b);
+  }
+  kit.group.add(grade);
+  const gradeBox = mkBox(gx0, BAL, GZG - 0.06, gx1, BAL + GH, GZG + 0.06);
+  S.boxes.push(gradeBox);
+  let abre = false;
+  let gradeK = 0; // 0 = fechada, 1 = afundada
+  const poeGrade = () => {
+    const e = gradeK * gradeK * (3 - 2 * gradeK);
+    grade.position.y = -(GH + 0.05) * e;
+    grade.visible = gradeK < 1;
+    gradeBox.max.y = BAL + GH - (GH + 0.05) * e;
+    gradeBox.min.y = Math.min(BAL, gradeBox.max.y);
+  };
+  // uma lousa já escrita, sem som nem fogo correndo
+  const escreve = (b: WallBoard, casas: number[]) => {
+    const g = b.grid;
+    for (const i of casas) (g.lit[i] = true), g.nodes[i]?.set(true, true);
+    for (const e of g.edges) if (g.lit[e.a] && g.lit[e.b]) g.burnt.add(edgeKey(e.a, e.b)), e.vis?.set(1, true);
+  };
+  // tudo como no começo (só a 1ª lousa acordada), ou tudo aberto (a sala já resolvida)
+  const poeCaminho = (feito: boolean) => {
+    for (const c of caminho) {
+      c.u = feito ? 1 : 0;
+      c.t.set(0, false);
+      if (feito) c.t.set(1, true);
+    }
+    L2.setDim(feito ? 1 : 0);
+    L3.setDim(feito ? 1 : 0);
+    if (feito) escreve(L1, [1, 4]), escreve(L2, [0, 4, 8]), escreve(L3, [1, 6, 8]); // (acesas, como ficaram)
+    abre = feito;
+    gradeK = feito ? 1 : 0;
+    gFogo.visible = feito;
+    poeGrade();
+  };
+  poeCaminho(false);
 
   // ── a plaquinha do segredo (S10): «DIZER IGUAL ▢» · «ACENDER UM», com um soquete frio, no parapeito ──
   const PX = -5.0;
@@ -168,7 +259,7 @@ export function buildFio(ctx: Ctx): Room {
 
   // luz: tochas no balcão e embaixo
   kit.torch(X0 + 0.1, BAL + 1.6, -4.8, 1, 0, 0.4);
-  kit.torch(X1 - 0.1, BAL + 1.6, -6.9, -1, 0, 1.2);
+  kit.torch(X1 - 0.1, BAL + 1.6, -6.62, -1, 0, 1.2, 0xff9a3c, 24); // (§322: mais fraca e mais longe da verga da grade, que estourava de branco)
   kit.torch(X1 - 0.1, 1.8, 0.4, -1, 0, 2.2);
   kit.torch(X0 + 0.1, 1.8, -12.5, 1, 0, 3.1);
   kit.torch(X0 + 0.1, 1.8, -19.0, 1, 0, 3.7);
@@ -207,6 +298,7 @@ export function buildFio(ctx: Ctx): Room {
     prevWant = 0;
     readT = 0;
     niche.reset();
+    poeCaminho(false);
     S.door.setOpen(0);
     S.door.lampMats.forEach((m) => m.color.setHex(LAMP_OFF));
     for (const p of [...sign.panels, ...five.panels]) p.fire = 0;
@@ -223,7 +315,7 @@ export function buildFio(ctx: Ctx): Room {
     sockFlame.visible = false;
   };
   if (import.meta.env.DEV) {
-    ((globalThis as Record<string, unknown>).__fio = () => ({ lit: floor.points(), burnt: [...floor.burnt], used, solved, cold: +coldT.toFixed(1), secret: secretOn, boards: boards.map((b) => [b.b.grid.points(), [...b.b.grid.burnt], b.done]), bowls: braz.map((b) => b.bowl.toArray()), cells: (k: number) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => boards[k].b.cellPos(i).toArray().map((v) => +v.toFixed(2))), sock: sockPos.toArray() }));
+    ((globalThis as Record<string, unknown>).__fio = () => ({ grade: +gradeK.toFixed(2), caminho: caminho.map((c) => +c.u.toFixed(2)), lit: floor.points(), burnt: [...floor.burnt], used, solved, cold: +coldT.toFixed(1), secret: secretOn, boards: boards.map((b) => [b.b.grid.points(), [...b.b.grid.burnt], b.done]), bowls: braz.map((b) => b.bowl.toArray()), cells: (k: number) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => boards[k].b.cellPos(i).toArray().map((v) => +v.toFixed(2))), sock: sockPos.toArray() }));
   }
   kit.bake();
 
@@ -256,6 +348,7 @@ export function buildFio(ctx: Ctx): Room {
       r.push([LX0 - 1, UP.z1, UP.x0, UP.z1 + 0.2, BAL + 1.2]);
       r.push([UP.x0, BZ0 - 0.22, X1 + 1, BZ0, BAL + 1.2]); // frente do balcão (embaixo: a parede; em cima: o parapeito)
       r.push([X0 - 1, BZ1, DN.x0, BZ1 + 0.22, BAL + 1.2]); // fundo do balcão (o parapeito sobre o chão)
+      if (gradeK < 0.8) r.push([DN.x0, GZG - 0.12, X1 + 1, GZG + 0.12, BAL + GH]); // a grade
       r.push([DN.x0 - 0.16, DN.z1, DN.x0, DN.z0, BAL + 1.2]); // murinho da escada que desce
       return r;
     },
@@ -271,6 +364,7 @@ export function buildFio(ctx: Ctx): Room {
       // lousas do balcão: uma ignição cada; quando o fogo para, ou escreveu o glifo (fica acesa) ou se apaga em 3 s
       for (const b of boards) {
         b.b.update(dt, t);
+        if (b.ins) for (const p of b.ins.panels) p.fire = (p.fire ?? 0) + ((b.done ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 4);
         if (b.done) continue;
         const i = b.b.hit();
         if (i >= 0 && gate.take()) {
@@ -282,17 +376,46 @@ export function buildFio(ctx: Ctx): Room {
         }
         if (b.used && !b.b.grid.running()) {
           b.stop += dt;
-          if (b.target && b.b.grid.writes(b.target)) {
+          // (a 1ª: os dois acesos, que só acontece com o fogo no de cima)
+          if (b.target ? b.b.grid.writes(b.target) : b.b.grid.points().length === 2) {
             b.done = true;
             ctx.sfx('piece');
-          } else if (b.stop > (b.target ? 3 : 4)) {
+          } else if (b.stop > 3) {
             b.b.grid.clear();
             b.used = false;
             b.stop = 0;
           }
         } else b.stop = 0;
-        if (b.ins) for (const p of b.ins.panels) p.fire = (p.fire ?? 0) + ((b.done ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 4);
       }
+      // o caminho: a lousa escrita solta o fogo dela; ele chega e a seguinte acorda (o da 3ª acende o lampião, e a grade afunda)
+      caminho.forEach((c, k) => {
+        if (c.u >= 1 || !boards[k].done || ctx.paused()) return;
+        if (!c.u) ctx.sfx('spread');
+        c.u = Math.min(1, c.u + (dt * c.v) / c.t.length);
+        c.t.set(c.u, c.u >= 1);
+        if (c.u < 1) return;
+        if (k < 2) {
+          boards[k + 1].b.setDim(1);
+          ctx.sfx('ignite', `caminho${k}`);
+        } else {
+          gFogo.visible = true;
+          ctx.sfx('ignite', 'fioG');
+          abre = true;
+          ctx.sfx('door');
+          ctx.caption(T('A grade desceu', 'The grate sank', 'La reja bajó'), '', '#ffd36b');
+        }
+      });
+      // (um salvo feito lá embaixo antes de a sala ser resolvida: a grade não fecha atrás de quem já desceu)
+      if (!abre && ctx.here() && ctx.player.pos.z < BZ1 - 0.6 && ctx.player.pos.y < BAL + 1.2) {
+        poeCaminho(true);
+        for (const b of boards) b.done = true;
+      }
+      if (abre && gradeK < 1) {
+        gradeK = Math.min(1, gradeK + dt / 2);
+        poeGrade();
+      }
+      if (gFogo.visible) gFogo.material.map = kit.frame(t * 9 + 2);
+      gLuz.intensity = gFogo.visible ? 5 + Math.sin(t * 6) * 0.5 : 0;
       // o soquete frio da plaquinha: o dado de Fogo o acende (modo do segredo: UMA ignição, a Casa espera FAZER)
       if (!secretOn && !solved && ctx.die.face === 3 && (ctx.die.state === 'flying' || ctx.die.state === 'rest') && ctx.die.pos.distanceTo(sockPos) < 0.5) {
         secretOn = true;
@@ -383,6 +506,8 @@ export function buildFio(ctx: Ctx): Room {
     },
     // salvamento: a sala já resolvida (ao carregar um jogo, as salas de trás voltam abertas; a porta abre sem som)
     skip() {
+      poeCaminho(true);
+      for (const b of boards) b.done = true;
       solved = true;
       readT = 99;
       prevWant = 1;

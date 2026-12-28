@@ -3,7 +3,7 @@
 // - arquivos do build (nomes com hash): cache primeiro
 // - OS SONS E OS MODELOS (endereços com `?v=`, DESIGN.md §317) num cache próprio, que passa de uma versão do jogo para a outra: publicar o jogo não faz o
 //   aparelho baixar de novo o que não mudou. Quando um deles ganha outro `?v=`, o antigo sai
-const CACHE = 'sentenca-v443';
+const CACHE = 'sentenca-v444';
 const MIDIA = 'sentenca-midia';
 const ehMidia = (u) => new URL(u).searchParams.has('v');
 const guarda = async (req, res) => {
