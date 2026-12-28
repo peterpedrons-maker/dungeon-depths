@@ -224,7 +224,7 @@ async function cenaLimiar(page, shot) {
 // SEM NOME (cap. 4, s12): ele sentado no degrau, a mão estendida (VOCÊ DAR DADO ?), e depois de o jogador ficar com o dado, só a espera
 async function cenaSemNome(page, shot) {
   const { vai, ate } = await entra6(page, 'semnome');
-  await vai(5.4, -4.2, 8.3, 1.5, -4.6);
+  await vai(6.3, -4.35, 8.3, 1.45, -4.6);
   await ate(() => globalThis.__mdd.inv().prompt === 'Ouvir'); // i18n-ok
   await page.evaluate(() => globalThis.__mdd.interact());
   await sleep(3400);
@@ -297,6 +297,7 @@ const RECORTES = {
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460], 'deslizar-a': [170, 124, 620], 'atravessar-a': [170, 134, 620],
   'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
+  'semnome-a': [190, 118, 580], 'semnome-b': [190, 118, 580], 'nota-a': [370, 236, 230],
   'varal-a': [250, 200, 430], 'varal-b': [310, 200, 390], 'varal-c': [310, 200, 390], 'varal-d': [310, 200, 390], 'limiar-a': [250, 80, 620],
   // a conversa a giz do sofá (cap. 5, s10): capturas de 1280×720 com a resposta na parede, pela opção --de
   'sofa-a': [640, 90, 560], 'sofa-b': [450, 290, 580],
