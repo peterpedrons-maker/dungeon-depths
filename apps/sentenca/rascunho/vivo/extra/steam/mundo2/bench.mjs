@@ -78,7 +78,7 @@ const foto = async (n) => { await unpause(A.page); writeFileSync(OUT + `probe/${
 const roda = async (s, cada = 0.5, n = 'x', each) => { C.feitos.clear(); C.marks = {}; const N = Math.round(s * FPS), q = Math.max(1, Math.round(cada * FPS)); for (let f = 0; f < N; f++) { if (each) await each(f / FPS, C); await tick(1 / FPS); await A.step(1); if (f % q === 0 || f === N - 1) await foto(`${n}_${(f / FPS).toFixed(2).padStart(5, '0')}`); } return C.marks; };
 // prova(nome, n): um plano do arquivo (sempre a versão de agora), na sala dele, com n fotos
 let vv = 0;
-const NOMES = { entulho: 'Entulho', obraparada: 'A Obra Parada', pedramolhada: 'Pedra Molhada' };
+const NOMES = {};
 const prova = async (nome, cada = 0.4) => { let P; for (const f of ['planos_puzzle', 'planos_mundo']) { const m = await import(`/home/user/dungeon-depths/apps/sentenca/tools/trailer/steam/${f}.mjs?v=${++vv}`); P ??= Object.values(m)[0][nome]; } 
   C.op.hz = P.hz ?? 1.1; C.op.sway = P.sway ?? 1; C.op.walk = null; C.op.tgt = null; C.marks = {}; C.feitos.clear(); await C.ev(() => { window.__noDieHand = false; }); 
   const i = await C.ev((k) => { const ch = (n) => n.replace(/^Sala \d+ · /, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); const R = window.__mdd.rooms(); let i = R.findIndex((r) => ch(r.n) === k); if (i < 0) i = R.findIndex((r) => ch(r.n).includes(k)); return R[i]?.n.replace(/^Sala \d+ · /, ''); }, P.ir);

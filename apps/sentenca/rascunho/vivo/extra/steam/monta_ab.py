@@ -7,7 +7,7 @@ import os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, '/home/user/dungeon-depths/apps/sentenca/tools/trailer/steam/')
 from lista import BT, LISTA, TEXTO
-LISTA = [x for x in LISTA if x[4] in 'AB']
+LISTA = [x for x in LISTA if x[0] == 'parede_abre']
 
 # quanto a música baixa em cada plano (dB); fora daqui, 0
 SOBRE = {"parede_abre": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
@@ -47,10 +47,10 @@ def video(i):
         cartao, ini = SOBRE[nome]
         c = acha(cartao + ".mp4")
         roda("-ss", str(de), "-t", str(dur), "-i", v, "-i", c, "-an", "-filter_complex",
-             f"[0]scale={W}:{H}:flags=neighbor,fps={FPS},format=gbrp,eq=brightness=0[a0];"
+             f"[0]scale={W}:{H}:flags=neighbor,fps={FPS},format=gbrp[a0];"
              f"[a0]split[x][y];[y]colorchannelmixer=rr=0.3:gg=0.3:bb=0.36,format=gbrp[esc];"
              f"[x][esc]blend=all_expr='A+(B-A)*clip((T-{ini - 0.2})/0.5,0,1)'[a];"
-             f"[1]scale={W}:{H}:flags=lanczos,fps={FPS},format=gbrp,tpad=start_duration={ini}:start_mode=add:color=black:stop_mode=add:stop_duration=9[b];"
+             f"[1]scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,tpad=start_duration={ini}:start_mode=add:color=black:stop_mode=add:stop_duration=9,format=gbrp[b];"
              "[a][b]blend=all_mode=screen:shortest=1,format=yuv420p",
              "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
         return
