@@ -14,7 +14,7 @@ const anota = (C, notas) => C.ev(async (n) => {
   d.set({ ...o, notes: { ...o.notes, ...n } });
 }, notas);
 const P = {
-  porta: L('uma porta?', 'a door?', '¿una puerta?'), ponte: L('uma ponte?', 'a bridge?', '¿un puente?'), boca: L('boca?', 'mouth?', '¿boca?'),
+  porta: L('uma porta?', 'a door?', '¿puerta?'), ponte: L('uma ponte?', 'a bridge?', '¿puente?'), boca: L('boca?', 'mouth?', '¿boca?'),
   muitos: L('muitos', 'many', 'muchos'), subir: L('subir?', 'climb?', '¿subir?'), poco: L('poço?', 'a well?', '¿pozo?'), olho: L('olho?', 'eye?', '¿ojo?'), fim: L('fim?', 'end?', '¿fin?'),
 };
 // O Tribunal dos Rumores: a frase grande da parede do fundo, com o dado à direita dela
