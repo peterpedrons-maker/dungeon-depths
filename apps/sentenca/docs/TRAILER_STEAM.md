@@ -6,10 +6,10 @@ assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe s
 
 **A 4ª versão (28/12, pedido do Pedro: «colocar uma cena do dado conversando com o jogador já no início, e depois continuar com o que já temos»; o nome da editora chegou a
 ser pensado para a frente e ele preferiu sem).** O trailer abre em `dado_acorda`, a primeira conversa como ela é no jogo (fases 10 a 11.5 de `engine/opening.ts`): o dado caído no fundo
-do Poço abre os olhos, leva um susto, olha em volta, olha para quem joga e diz EU CAIR; mais de perto, VOCÊ AJUDAR EU ?; a mão o pega, e o corte vai para a parede com escrita.
+do Poço abre os olhos, leva um susto, olha em volta, olha para quem joga e diz EU CAIR; mais de perto, VOCÊ AJUDAR EU ?; e, com a pergunta ainda no balão, corte seco para a parede com escrita (no rascunho 4 a mão o pegava antes; o Pedro preferiu direto).
 Nada é traduzido: quem vê o trailer não entende o dado, e a mensagem «Você ainda não sabe ler isto.» vale para os dois. A câmera fica na linha do olhar de quem joga, mais perto
 do que a da cena, e o balão, 2,4 vezes maior (numa janela pequena os símbolos têm de se ler). Música: quase silêncio, só as duas primeiras notas do tema; o resto dele quem dá é a
-parede. São 17 batidas (10,6 s); o resto do trailer não mudou. Duração: 1:21.
+parede. São 14 batidas (8,8 s); o resto do trailer não mudou. Duração: 1:19.
 
 **A ideia (2ª versão, 28/12): o trailer mostra alguém DECIFRANDO, e errando.** O jogador para diante de uma parede toda escrita; por cima dela, «Você ainda não sabe ler isto.». Ele anota
 palpites no caderno, e os palpites aparecem na parede, embaixo de cada símbolo («boca?», «uma porta?»); depois descobre que errou e troca. Vêm as faces, os lugares, e no fim o corredor que se desfaz em escrita, até o branco de onde nasce o nome. **Nenhuma anotação do trailer é o sentido certo de um símbolo** e nenhum plano mostra a solução de uma sala. ~69 s; 1920 × 1080, 60 quadros

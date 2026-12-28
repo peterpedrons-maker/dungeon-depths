@@ -77,7 +77,7 @@ if "Z" in P:
     t0, t1 = P["Z"]
     longa("voice_oohs", 50, t0, t1, 0.035, 1.6)
     longa("contrabass", 38, t0 + 0.05, t1 + 0.4, 0.1, 1.8)
-    for x, ms in zip(P["falas"], ((69,), (69, 74), (76,))):
+    for x, ms in zip(P["falas"], ((69,), (69, 74))):
         for i, m in enumerate(ms):
             nota(x + i * b, "orchestral_harp", m, 0.42, r=1.2, verb=0.9, pan=-0.15)
             nota(x + i * b, "celesta", m + 12, 0.07, r=1.2, verb=1, pan=0.2)

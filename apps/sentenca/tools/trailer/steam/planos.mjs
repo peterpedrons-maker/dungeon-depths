@@ -45,9 +45,9 @@ const caderno = (w, nota, secs = 2.5, antes = '') => ({
 
 export const PLANOS = {
   // 0 · a primeira conversa, como ela é no jogo (engine/opening.ts, fases 10 a 11.5): o dado caído no fundo do Poço abre os olhos, leva um susto, olha em
-  // volta, olha para quem joga e fala, em símbolos, sem tradução; depois a mão o pega. A cena do Escrivão no alto do poço passa inteira ANTES, sem gravar
+  // volta, olha para quem joga e fala, em símbolos, sem tradução. A cena do Escrivão no alto do poço passa inteira ANTES, sem gravar
   dado_acorda: {
-    url: '?titulo=0&splash=0&intro=poco&aviso=0&lang=' + (process.env.TLANG ?? 'pt'), secs: 18.6, livre: true, giz: false,
+    url: '?titulo=0&splash=0&intro=poco&aviso=0&lang=' + (process.env.TLANG ?? 'pt'), secs: 14, livre: true, giz: false,
     // (o balão 2,4 vezes maior, com o bico no mesmo lugar, e a câmera mais perto do que a da cena: numa janela pequena o rosto e os símbolos têm de se ler)
     mostra: SEM_FACE + '.boato{display:flex!important;scale:2.4;transform-origin:50% 0;transform:translate(calc(-50%/2.4),calc(-100% - var(--die-up,19vh)/2.4))!important;animation:none!important}',
     async setup(C) {
@@ -68,9 +68,6 @@ export const PLANOS = {
       if (ph === 11.5) await C.uma(t, 0, 'fala', () => {});
       if (C.marks.linha2 == null && (C.max ?? 0) >= 2 && n < 2) C.mark('linha2', t); // (o balão da 1ª frase fechou: vem a segunda)
       C.max = Math.max(C.max ?? 0, n);
-      if (ph === null) await C.uma(t, 0, 'fim', () => {});
-      if (C.marks.fim != null) { await C.uma(t, C.marks.fim + 0.2, 'pega', () => C.ev(() => { window.__trailerCam = undefined; window.__mdd.interact(); })); }
-      if (C.marks.pega != null) return;
       // a câmera, na linha do olhar de quem joga: baixa, chegando devagar; na segunda frase, mais perto
       const l2 = C.marks.linha2, k = l2 == null ? 0.8 - 0.015 * t : 0.57 - 0.008 * (t - l2), alt = l2 == null ? 0.44 : 0.3;
       const pos = C.G.cam.map((v, i) => C.G.die[i] + (v - C.G.die[i]) * k);

@@ -5,8 +5,7 @@ BT = 0.625
 FOLHA = (0.16, 0.06, 0.76)
 LISTA = [
     ("dado_acorda", 0.75, 8, None, "Z"),  # acorda, leva um susto, olha em volta e diz a 1ª frase
-    ("dado_acorda", 9.55, 6, None, "Z"),  # mais perto: a 2ª frase já começada, até o fim dela
-    ("dado_acorda", 16.7, 3, None, "Z"),  # a mão o pega
+    ("dado_acorda", 9.55, 6, None, "Z"),  # mais perto: a 2ª frase já começada, até o fim dela; daí, corte seco para a parede (Pedro)
     ("parede_a", 0.2, 3, None, "A"),
     ("parede_b", 0.2, 3, None, "A"),
     ("parede_abre", 0.1, 7, None, "A"),
@@ -30,7 +29,7 @@ LISTA = [
     ("fim_luz", 0.1, 5, None, "E"),
     ("cartao_logo", 0, 13, None, "F"),
 ]
-FALAS = (4, 8, 14)  # as batidas em que o dado fala a primeira vez, fala a segunda e chega à mão
+FALAS = (4, 8)  # as batidas em que o dado fala a primeira vez e a segunda
 TEXTO = 1.7  # segundo do plano parede_abre em que a mensagem entra
 
 
