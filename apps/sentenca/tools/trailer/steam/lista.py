@@ -9,17 +9,18 @@ LISTA = [
     ("parede_a", 0.2, 4, None, "A"),
     ("parede_b", 0.2, 8, None, "A"),  # a mensagem por cima dela, e corte seco para as salas
     ("face_fogo", 0.3, 5, None, "C"),
-    ("ponte_peso", 0, 5, None, "C"),
-    ("puz_vento", 0.15, 6, None, "C"),
-    ("puz_rede", 0.15, 5, None, "C"),
+    # um puzzle de fogo só, e o resto Eco, giz, Troca e Deslizar (Pedro, 28/12)
+    ("eco_ponte", 0, 7, None, "C"),
+    ("eco_sinos", 0.05, 4, None, "C"),
+    ("puz_espelhos", 0.3, 4, None, "C"),
     ("caderno_porta", 0.1, 4, FOLHA, "B"),
     ("cartao_acha", 0, 3, None, "B"),
     ("parede_palpite1", 0.8, 5, None, "B"),  # a parede anotada aparece UMA vez (Pedro)
     ("cartao_faces", 0, 3, None, "G"),
     ("puz_lanterna", 0, 5, None, "G"),
     ("puz_relogio", 0, 6, None, "G"),
-    ("puz_movel", 0.15, 6, None, "G"),
-    ("puz_entulho", 0, 5, None, "G"),
+    ("giz_escreve", 0.05, 4, None, "G"),  # quem joga escreve, e corte seco para quem lê
+    ("giz_responde", 0.6, 8, None, "G"),  # o eco chega, lê e responde: a última cena antes do mundo
     ("mundo_agua", 0, 5, None, "D"),
     ("mundo_cidade", 0.2, 5, None, "D"),
     ("mundo_abismo", 0.2, 5, None, "D"),

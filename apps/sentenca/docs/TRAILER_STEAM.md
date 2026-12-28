@@ -37,6 +37,12 @@ a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qua
 **A ordem de agora** está em `tools/trailer/steam/lista.py`, em BATIDAS: a música (`musica.py`, escrita nota a nota com os instrumentos do jogo, 96 por minuto) e a montagem (`monta.py`) leem a mesma lista, e todo corte cai no
 tempo. Medir a piscada de cada plano antes de montar (menos de 1,5% nos planos parados).
 
+**Menos fogo, mais Eco e giz (28/12, pedido do Pedro: «menos puzzle envolvendo fogo e outros envolvendo o Eco e o Giz»).** Saíram `puz_vento`, `puz_rede`,
+`puz_movel`, `puz_entulho` (Fogo) e `ponte_peso`. Entraram `eco_ponte` (Vertigem: o dado volta para a mão, no lugar fica um de pontos de luz e a ponte continua no
+chão), `eco_sinos` (Domingo: uma nota e a de antes, que volta sozinha), `puz_espelhos` (Sozinha), `giz_escreve` e `giz_responde` (Arrepio: quem joga escreve na parede; um eco
+chega, lê e responde em pontos de luz; é a última cena antes do mundo). De oito cenas de puzzle, uma é de fogo. O total continua 130 batidas (81,2 s); a música foi reescrita com os cortes novos.
+Nenhuma entrega solução: cada plano diz por quê em `planos_puzzle.mjs`.
+
 **O rascunho 2 (28/12, 65,6 s, português, mandado ao Pedro):** três olhares por paredes escritas, a mensagem por cima da terceira, caderno, parede com os palpites, caderno corrigido, parede outra vez; «Um dado. Seis faces.» com
 `puz_lanterna` (Troca), `ponte_peso` (Peso), `puz_relogio` (Deslizar), `puz_cinza` e `puz_entulho` (Fogo); `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_escrivao`; a parede anotada, o arremesso no braseiro, o logo.
 Fora: `mundo_escala` (os dados gigantes sugerem o segredo da Casa) e o Eco (o efeito não se leu em nenhuma tentativa). Falta: a resposta do Pedro, e a gravação final (1920 × 1080, 60 quadros, pt, en, es).

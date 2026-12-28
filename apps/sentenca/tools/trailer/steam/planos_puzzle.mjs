@@ -3,7 +3,86 @@
 const SEM_DICA = '.facechip{display:none!important}.eco-tut{display:none!important}';
 const fino = (C) => C.ev(() => window.__mdd.cfg('pixel', 'fino')); // (o tamanho de pixel «fino», do menu do jogo)
 
+// risca a giz, ao longo do tempo (de t0, durante d segundos), a palavra EU na casa de escrever de Arrepio: o quadrado e o ponto de baixo
+const TRACO = [[-0.25, 0.25], [-0.25, -0.25], [0.25, -0.25], [0.25, 0.25], [-0.25, 0.25]];
+async function risca(t, C, t0, d) {
+  const u = Math.min(1, (t - t0) / d);
+  if (u <= 0 || C.riscoFim) return;
+  const na = (dx, dy) => C.W(-6 - dx, 1.45 + dy, -9.621);
+  const pos = (v) => { const k = Math.min(3, Math.floor(v * 4)), f = v * 4 - k; return TRACO[k].map((a, i) => a + (TRACO[k + 1][i] - a) * f); };
+  const ate = Math.min(1, u / 0.82), de = C.riscoU ?? 0;
+  if (ate > de) {
+    const pts = [];
+    const n = Math.max(2, Math.ceil((ate - de) * 60));
+    for (let i = 0; i <= n; i++) pts.push(await na(...pos(de + ((ate - de) * i) / n)));
+    await C.ev((ps) => window.__mdd.stroke(ps.map((p) => window.__mdd.ndc(...p))), pts);
+    C.riscoU = ate;
+  }
+  if (u >= 0.95) { // o ponto: um toque com o giz
+    const pts = []; for (const [x, y] of [[0, 0], [0.012, 0], [0, 0.012], [-0.012, 0], [0, -0.012], [0, 0]]) pts.push(await na(x, -0.15 + y));
+    await C.ev((ps) => window.__mdd.stroke(ps.map((p) => window.__mdd.ndc(...p))), pts);
+    C.riscoFim = true; C.mark('ponto', t);
+  }
+}
+
 export const PLANOS_PUZZLE = {
+  // ── O ECO E O GIZ (28/12, pedido do Pedro: «menos puzzle envolvendo fogo e outros envolvendo o Eco e o Giz») ──
+  // Vertigem (Peso + Eco): o dado pesa na placa e a ponte desce; ele volta para a mão, no lugar fica um dado de pontos de luz, e a ponte continua no chão.
+  // Não entrega: é o primeiro eco que todo mundo faz, na placa errada (quem atravessa assim fica preso do lado de lá).
+  eco_ponte: {
+    ir: 'vertigem', secs: 4.4, hz: 1.2, mostra: SEM_DICA,
+    async setup(C) { await C.ev(() => window.__mdd.cfg('pixel', 'medio')); /* (o eco lê-se melhor no tamanho de sempre) */ await C.face(2); await C.espera(1.5); await C.place(-0.2, -3.6, [0.75, 0.1, -5.5]); await C.espera(0.5); },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.6;
+      await C.uma(t, 0.15, 'posiciona', () => C.put());
+      await C.glide(t, 0.4, 1.0, [0.75, 0.1, -5.5], [2.05, 0.5, -5.7]);
+      await C.uma(t, 1.7, 'deNovo', () => C.face(1));
+      await C.uma(t, 1.95, 'recolhe', () => C.act());
+    },
+    info: (C) => C.ev(() => window.__vertigem()),
+  },
+  // Domingo (a torre dos sinos): o dado na placa puxa a corda e o sino bate; logo depois, um que já tinha soado bate de novo, sozinho.
+  // Não entrega: são duas notas soltas, fora da partitura da parede.
+  eco_sinos: {
+    ir: 'domingo', secs: 3.6, hz: 1.0, mostra: SEM_DICA,
+    async setup(C) {
+      await fino(C); await C.face(2); await C.espera(1);
+      await C.place(-0.9, -6.4, [-1.5, 0.1, -8.45]); await C.put(); await C.espera(1.6); await C.act(); await C.espera(2.6);
+      await C.place(0.9, -6.4, [1.5, 0.1, -8.45]); await C.espera(0.4);
+    },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.6;
+      await C.uma(t, 0.1, 'posiciona', () => C.put());
+      await C.uma(t, 0.4, 'olha', () => C.olha(0.0, 4.3, -9.6));
+    },
+    info: (C) => C.ev(() => window.__domingo()),
+  },
+  // Arrepio (o giz e o eco): alguém escreve na laje, um eco vem, lê, e responde ao lado em pontos de luz. Dois planos, o mesmo lugar.
+  // Não entrega: a palavra é a que já está talhada na porta, e a resposta é só o primeiro passo (os pontos sem as linhas).
+  giz_escreve: {
+    ir: 'arrepio', secs: 3.0, hz: 0.8, sway: 0.35, giz: true, mostra: SEM_DICA,
+    async setup(C) { await fino(C); await C.ev(() => window.__mdd.tool('chalk')); await C.espera(1); await C.place(-5.8, -11.0, [-6.12, 1.42, -9.6]); await C.espera(1); },
+    async each(t, C) { await risca(t, C, 0.12, 1.75); },
+    info: (C) => C.ev(() => window.__arrepio()),
+  },
+  giz_responde: {
+    ir: 'arrepio', secs: 5.9, hz: 0.7, sway: 0.5, mostra: SEM_DICA,
+    async setup(C) {
+      await C.ev(() => window.__mdd.cfg('pixel', 'medio')); /* (o tamanho de sempre: cada grão do eco é um pixel, e no «fino» ele some) */ await C.ev(() => window.__mdd.tool('chalk')); await C.espera(1); await C.place(-5.75, -11.35, [-6.1, 1.42, -9.6]); await C.espera(1);
+      for (let t = 0; t <= 1.7; t += 0.05) { await risca(t, C, 0, 1.6); await C.step(1, 50); }
+      C.riscoFim = true;
+      await C.ev(() => window.__mdd.tool('die')); await C.place(-4.6, -12.25, [-6.9, 1.24, -10.0]);
+      for (let k = 0; k < 160 && (await C.ev(() => window.__arrepio().fase)) !== 'vem'; k++) await C.step(1, 50);
+    },
+    async each(t, C) { if (!C.feitos.has('responde') && (await C.ev(() => window.__arrepio().fase)) === 'escreve') { C.feitos.add('responde'); C.mark('responde', t); } },
+    info: (C) => C.ev(() => window.__arrepio()),
+  },
+  // Sozinha (a luz do furo): quem joga passa ao lado do raio, que vira de espelho em espelho e morre na parede. É a sala como ela está ao chegar.
+  puz_espelhos: {
+    ir: 'sozinha', secs: 3.8, hz: 0.6, mostra: SEM_DICA,
+    async setup(C) { await fino(C); await C.face(1); await C.espera(1.5); await C.place(3.6, -0.9, [2.0, 1.5, -6]); await C.espera(0.4); await C.anda(1.6, -1.4, 1.0); },
+    async each(t, C) { await C.glide(t, 0, 3.0, [2.0, 1.5, -6], [0.4, 1.7, -6]); },
+  },
   // Entulho (Troca + Fogo): o dado toca o braseiro, o fogo pula para a boca do óleo do outro lado da sala, corre pelo chão inteiro, e a abóbada vem abaixo.
   // Não entrega: é o primeiro erro da sala (acender sem trocar nada): as trancas ficam na porta e a Casa recusa.
   // As Gangorras: o dado cai numa calha, o fogo desce por ela até o braseiro e pula para a calha vizinha (um começo errado, não a solução)

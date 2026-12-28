@@ -9,6 +9,8 @@ const FORA = new Set(['scene', 'leaveTitle', 'titleMusic', 'gameMusic', 'listMus
 const pastas = process.argv.slice(2).length ? process.argv.slice(2).map((p) => p.replace(/\/?$/, '/')) : [OUT];
 const jobs = pastas.flatMap((p) => readdirSync(p + 'som').filter((f) => f.endsWith('.json')).map((f) => {
   const d = JSON.parse(readFileSync(p + 'som/' + f, 'utf8'));
+  // o traço do teste (__mdd.stroke) não passa pela mão, e por isso não soa: aqui entra a chamada que o jogo faz a cada quadro com o giz na parede
+  if (d.plano === 'giz_escreve') for (let t = 0.12; t < 1.95; t += 1 / 60) d.snd.push([t, 'scratch', [t < 1.56 || t > 1.78 ? (t < 1.88 ? 1 : 0) : 0, false], 0]);
   return { saida: `${p}clips/${d.plano}.wav`, nome: d.plano, dur: d.dur, snd: d.snd.filter((s) => s[3] === 0 && !FORA.has(s[1]) && s[0] < d.dur).map((s) => [s[0] + PRE, s[1], s[2]]) };
 }));
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--mute-audio'] });

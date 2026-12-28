@@ -17,9 +17,9 @@ if [ "$F" = 1 ]; then
   g comum dado_acorda; g comum parede_a; g comum parede_b; g comum face_fogo
   for l in pt en es; do for p in caderno_porta parede_palpite1; do g $l $p $l; done; done
 else
-  for p in puz_vento puz_rede puz_movel puz_lanterna puz_relogio puz_entulho; do um comum pt grava_puzzle $p $p; done
+  for p in eco_ponte eco_sinos puz_espelhos puz_lanterna puz_relogio giz_escreve giz_responde; do um comum pt grava_puzzle $p $p; done
   for p in mundo_agua mundo_cidade mundo_abismo; do um comum pt grava_mundo $p $p; done
-  g comum ponte_peso; g comum mundo_escrivao; g comum fim_tunel; g comum fim_luz
+  g comum mundo_escrivao; g comum fim_tunel; g comum fim_luz
   for l in pt en es; do for c in naosabe acha faces logo; do um $l $l cartoes $c cartao_$c; done; done
 fi
 echo "FAIXA $F PRONTA"
