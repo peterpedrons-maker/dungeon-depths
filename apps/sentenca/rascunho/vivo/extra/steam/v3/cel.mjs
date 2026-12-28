@@ -1,0 +1,12 @@
+import { createRequire } from 'module';
+const { chromium, devices } = createRequire('/home/user/dungeon-depths/apps/sentenca/package.json')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await (await b.newContext({ ...devices['Pixel 7 landscape'] })).newPage(); p.setDefaultTimeout(100000);
+p.on('pageerror', (e) => console.log('ERRO', e.message));
+await p.goto('http://127.0.0.1:5321/?ir=otribunaldosrumores&titulo=0&intro=0&splash=0&lang=pt&aviso=0');
+await p.waitForFunction(() => window.__mdd?.state && window.__mdd.boot?.().mode === 'play' || (window.__mdd?.state?.() && document.querySelector('canvas') && performance.now() > 45000), null, { timeout: 100000 });
+await p.waitForTimeout(3000);
+await p.evaluate(() => { const m = window.__mdd, s = m.state(); m.face(3); m.placeIn(s.room ?? m.rooms().findIndex((r) => /Tribunal/.test(r.n)), -2.9, -0.5, Math.PI / 2, 0.03); });
+await p.waitForTimeout(3500); await p.screenshot({ path: '/tmp/claude-0/s/744101831698/scratchpad/steam/v3/cel.png' });
+console.log(JSON.stringify(await p.evaluate(() => { const s = window.__mdd.state(); return { x: s.x, z: s.z, sala: s.room, m: window.__mdd.boot().mode }; })));
+await b.close();

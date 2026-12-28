@@ -1,0 +1,50 @@
+# O trailer da Steam (28/12)
+
+**A 3ª versão (28/12):** até o fim dos lugares, o Pedro gostou («até o segundo 54 o trailer estava legal»). O que vinha depois caiu (a volta à mesma parede, a música que afinava, o corte). Agora, a pedido dele: o corredor que
+desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
+assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.
+
+**A ideia (2ª versão, 28/12): o trailer mostra alguém DECIFRANDO, e errando.** O jogador para diante de uma parede toda escrita; por cima dela, «Você ainda não sabe ler isto.». Ele anota
+palpites no caderno, e os palpites aparecem na parede, embaixo de cada símbolo («boca?», «uma porta?»); depois descobre que errou e troca. Vêm as faces, os lugares, e no fim o corredor que se desfaz em escrita, até o branco de onde nasce o nome. **Nenhuma anotação do trailer é o sentido certo de um símbolo** e nenhum plano mostra a solução de uma sala. ~69 s; 1920 × 1080, 60 quadros
+por segundo na versão final, uma por idioma (pt, en, es). Tem de funcionar **mudo**.
+
+**Por que a 1ª versão caiu (Pedro, 28/12):** «voce ja deu resposta de algumas coisas, mostrou alguns puzzles que acho que não são os melhores»; a mensagem tinha de vir logo depois de uma parede com inscrições; numa
+parte o dado estava fora da mão; faltava «o jogador encarando uma frase na parede com algumas "traducoes" abaixo do glifo que ele anotou»; e texturas piscando (a placa era defeito do jogo, `DESIGN.md` §323; o resto era a
+gravação em pixels grossos demais: agora o tamanho «fino», 360 linhas, a 30 ou 60 quadros).
+
+**Regras.** Só o jogo de verdade, pelos olhos do jogador (a mão com o dado, o olhar com mola, o andar do analógico; nada de câmera em trilho nem
+cena inventada: `docs/TRAILER_ROTEIRO.md`, as versões 1 a 4). **Fica de fora:** o Juiz e todo o capítulo 7 (menos o corredor da descida, pedido do Pedro, que se corta no branco), os finais, a 6ª face (Atravessar), que
+a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qualquer solução de puzzle inteira.
+
+**A ordem de agora** está em `tools/trailer/steam/lista.py`, em BATIDAS: a música (`musica.py`, escrita nota a nota com os instrumentos do jogo, 96 por minuto) e a montagem (`monta.py`) leem a mesma lista, e todo corte cai no
+tempo. Medir a piscada de cada plano antes de montar (menos de 1,5% nos planos parados).
+
+**O rascunho 2 (28/12, 65,6 s, português, mandado ao Pedro):** três olhares por paredes escritas, a mensagem por cima da terceira, caderno, parede com os palpites, caderno corrigido, parede outra vez; «Um dado. Seis faces.» com
+`puz_lanterna` (Troca), `ponte_peso` (Peso), `puz_relogio` (Deslizar), `puz_cinza` e `puz_entulho` (Fogo); `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_escrivao`; a parede anotada, o arremesso no braseiro, o logo.
+Fora: `mundo_escala` (os dados gigantes sugerem o segredo da Casa) e o Eco (o efeito não se leu em nenhuma tentativa). Falta: a resposta do Pedro, e a gravação final (1920 × 1080, 60 quadros, pt, en, es).
+
+**O rascunho 1, que caiu (28/12, 78 s, português; a ordem e os tempos estão no git, commit `d14a9eb`):** `abre_frase` (O Que a Casa Confirma),
+`abre_porta`, cartão «Você não sabe ler isto. Ainda.», `aprende_fogo`, `caderno_brasa`, `dado_voce`, `caderno_voce`, `caderno_ler`, `caderno_perg`,
+cartão «Um dado. Seis faces.», `face_fogo`, `face_peso`, `face_eco`, `face_troca`, `face_deslizar`, `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_casacheia`,
+`mundo_cinza`, `mundo_escrivao`, `fim_dado`, cartão com os três símbolos, logo. A música é provisória (a do capítulo 1).
+
+**A leitura às cegas (28/12):** um leitor que só viu os quadros, sem som, leu a frase do fim como «Você lê?» (85% de certeza) e disse que perceber que
+conseguiu ler «deu um estalo». **O que melhorar na gravação final:**
+1. falta um momento de puzzle resolvido («ah, é assim»): um plano com causa e efeito claros, sem entregar solução;
+2. os lugares: a cidade dos ecos muito escura, a sala de `mundo_casacheia` sem ação; escolher vistas com luz, gente (ecos) e movimento, e menos planos;
+3. o Peso, o Eco e o Deslizar mais de perto, com o dado maior no quadro; a Troca com a pedra e o buraco no mesmo quadro;
+4. o balão do dado maior e com mais contraste;
+5. cada página do caderno um pouco mais curta, com a palavra inteira na tela mais cedo;
+6. o Escrivão com 1 s a menos; a música própria, com os cortes no compasso.
+
+**Notas do `cenografo` para a gravação final:** a cidade pela praça, olhando para cima (fachadas, feixe de luz, ecos perto; mais clara e viva que o balcão); a
+água com o olhar subindo 0,6 s antes (o cristal aparece tarde); o abismo já escorregando no quadro 0, 1 m adiante e com 3,5 s, para passar pelo segundo arco; Casa Cheia
+0,7 s antes (o eco se lê entre 0,5 e 1,7 s); a ordem água, abismo, cidade, Casa Cheia, cinza. Em `tools/trailer/steam/receitas.mjs` (gestos testados, planos
+não gravados): a Troca da lanterna n'A Obra Parada (a luz vai junto, causa e efeito no mesmo quadro), o Deslizar que acende um braseiro, e o Escrivão
+ao longe na sala branca.
+
+**Como se monta.** `som.mjs` refaz o som do jogo de cada plano; `python3 tools/trailer/steam/monta.py <pastas dos clips> <música.wav> <saída.mp4>`.
+
+**Como se grava.** Servidor sem recarga (`npx vite --config vite.nohmr.config.ts --port 5321 --strictPort --host 127.0.0.1`), depois
+`TRAILER_OUT=<pasta>/ node tools/trailer/steam/grava.mjs <plano>… [prova=8]`. Os planos são medidos em segundos: o rascunho sai com os valores de
+sempre (`FPS=20 TW=960 TH=540`) e a gravação final com `FPS=60 TW=1920 TH=1080`; `TLANG=pt|en|es` muda o idioma do caderno.

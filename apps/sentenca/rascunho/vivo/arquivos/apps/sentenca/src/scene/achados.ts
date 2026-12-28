@@ -1,9 +1,9 @@
 // OS ACHADOS DO CAPÍTULO 2 (docs/cap2/textos.md §4 e docs/cap2/arte.md): os RELEVOS que ensinam as palavras novas antes de elas serem lidas
 // (HISTORIA.md K2), e o DADO DE PEDRA (os dados que pousaram, a folha p21).
 // OS RELEVOS são UMA SÉRIE: o mesmo vulto de condenado, o mesmo traço, a mesma tábua de pedra lavrada, para o jogador reconhecer a família
-// ("o que alguém fez", CRIME; "o que se paga", PENA; "quem pesa um no outro", JULGAR). O vulto é o MESMO dos murais do capítulo 1 (cabeça
-// quadrada, corpo de traço, o sulco escuro com a cal por cima: respiro1, respiro2, a Escadaria), só que talhado numa TÁBUA da Casa, que se
-// apoia na parede (a pedra dela aparece entre os traços), e não num painel chapado.
+// ("o que alguém fez", CRIME; "o que se paga", PENA; "quem pesa um no outro", JULGAR). A gente é a MESMA dos murais do capítulo 1
+// (`muralgente.ts`, DESIGN.md §324), só que talhada numa TÁBUA da Casa, que se apoia na parede, com o campo do desenho rebaixado na pedra
+// (a pedra dela aparece entre as figuras), e não num painel chapado.
 // Regras: a tábua NÃO tem moldura em volta da palavra (moldura talhada é a marca de CONFIRMADO, gramática de puzzle); o traço é cal fosca,
 // nunca dourado nem brilhante; fica longe de braseiro, placa e soquete, e a luz que a faz legível é a da sala (tocha a 1,6 m ou mais).
 // As PALAVRAS embaixo da figura são do narrador: a sala as passa em `words` (nada de texto fixo aqui).
@@ -34,7 +34,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   return t;
 }
 
-// ── OS DESENHOS (DESIGN.md §229): refeitos no traço do mural do Contador (`muralgiz.ts`: o boneco de ampulheta com pose, o braseiro da Casa, a
+// ── OS DESENHOS (DESIGN.md §229): refeitos com a gente de hoje (§324, `muralgente.ts`), o braseiro da Casa, a
 // tábua de escrita), talhados e caiados como antes (o sulco embaixo do traço; a pedra da tábua aparece entre os traços). Cada um mostra O MESMO
 // de antes, nas MESMAS posições: as salas talham os rótulos e o E por cima, medindo pelo desenho de 160 × 100 (os pratos a 50/160 do meio).
 // A caixa é de 64 × 40 unidades (0,4 unidade por px do desenho antigo), a 3 px por unidade: 192 × 120 px, a mesma proporção. ──
@@ -146,7 +146,7 @@ export function achadoTexture(kind: AchadoKind) {
     const [x, gy] = [29, 37.6];
     const vulto = gente(x, gy, h, { le: [80, 2], ld: [86, 6], be: [0, 0], bd: [0, 0], inc: 3, cab: 5 }, { rosto: 1, saia: 0.11, listras: 1, cabelo: 'curto', cheio: 0.5, ombros: 0.86, pegaE: [37, 25.6, -1], pegaD: [39.4, 25.2, -1] });
     const banco = [vara([[22.5, 30], [22.5, 37]], 1.7, 0.6), vara([[42, 30], [42, 37]], 1.7, 0.6), vara([[18.6, 29.2], [45.6, 29.2]], 1.9, 0.86)];
-    items = [chaoCheio(8, 56, 37.2), ...banco, kind === 'esta' ? vulto : dePontos(vulto, x, gy, h, 1.95, 0.5)];
+    items = [chaoCheio(8, 56, 37.2), ...banco, kind === 'esta' ? vulto : dePontos(vulto, x, gy, h, 1.75, 0.48)];
   } else {
     // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
     // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste

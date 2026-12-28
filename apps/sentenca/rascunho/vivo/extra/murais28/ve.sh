@@ -7,9 +7,9 @@ if (!Array.isArray(q)) return 'nao achei ' + q;
 const [x,y,z,nx,nz] = q; const L = Math.hypot(nx,nz); const d = $5, s = ${6:-0};
 const cx = x + nx/L*d + nz/L*s, cz = z + nz/L*d - nx/L*s;
 await C.ev(([cx,cz,y,ya]) => window.__mdd.place(cx, cz, ya, 0, y - 1.3), [cx,cz,y,Math.atan2(cx-x, cz-z)]);
-await C.step(14, 50);
+await C.step(16, 50);
 const g = await C.get(); const P = Math.atan2(y - g.cam[1], Math.hypot(x-g.cam[0], z-g.cam[2]));
 await C.ev(([a,b]) => window.__mdd.look(a,b), [Math.atan2(g.cam[0]-x, g.cam[2]-z), P]); await C.step(2, 50);
-await foto("$2"); return [q, g.cam];
+await C.ev(()=>{window.__mdd.three().scene.traverse(o=>{ if(/^riscoHistoria/.test(o.name)) Object.defineProperty(o,"visible",{get:()=>true,set(){}, configurable:true}); });}); await C.step(1,50); await foto("$2"); return [q, g.cam];
 J
 curl -s --max-time 100 --data-binary @$S/_b.txt http://127.0.0.1:$1/

@@ -1,5 +1,5 @@
-// OS MURAIS DAS SALAS (DESIGN.md §229): os desenhos de parede dos capítulos 1 a 3, refeitos no traço do mural do Contador (`muralgiz.ts`): gente
-// com pose (o boneco de ampulheta), o braseiro da Casa com a bacia riscada e as línguas de fogo, a faixa de dente de serra, o sombreado
+// OS MURAIS DAS SALAS (DESIGN.md §229 e §324): os desenhos de parede dos capítulos 1 a 3, pintados por `muralgiz.ts`: a gente dos filmes do
+// Contador (corpo inteiro, com roupa: `muralgente.ts`), o braseiro da Casa com a bacia riscada e as línguas de fogo, a faixa de dente de serra, o sombreado
 // riscado. Cada um mostra O MESMO de antes (as mesmas figuras, as mesmas contagens, a mesma ordem): só o desenho mudou. O que cada um ensina e
 // o que é de puzzle está na lista do §229.
 // Unidades: 40 por metro (`U`), 3 px por unidade. As salas pedem a textura por nome (`muralTex`) e o tamanho em metros (`muralSize`).
@@ -118,8 +118,9 @@ export const MURAIS = {
     items: () => [
       molduraCheia(100, 44),
       chaoCheio(20, 82, 38.4),
-      gente(57, 38.6, 30, { ...DE_PE, bd: [16, -24], cab: -10 }, { rosto: 1, saia: 0.27, listras: 2, cabelo: 'coque', cheio: 0.48 }),
-      gente(42.5, 38.6, 31, { le: [-14, -6], ld: [16, 4], be: [-10, 8], bd: [0, 0], inc: 12, cab: 2 }, { rosto: 1, saia: 0.1, listras: 1, cabelo: 'curto', cheio: 0.74, pegaD: [52.4, 14.6, -1] }),
+      gente(58.4, 38.6, 30, { ...DE_PE, bd: [16, -24], cab: -10 }, { rosto: 1, saia: 0.27, listras: 2, cabelo: 'coque', cheio: 0.48 }),
+      gente(42.5, 38.6, 31, { le: [-14, -6], ld: [16, 4], be: [-10, 8], bd: [0, 0], inc: 12, cab: 2 }, { rosto: 1, saia: 0.1, listras: 1, cabelo: 'curto', cheio: 0.74, pegaD: [51.4, 15.8, -1] }),
+      falaCheia(50.6, 11.2, 1, 0.68), // (o cochicho: a marca da fala do DIZER, pequena, da boca para o ouvido; em leque, porque dois riscos paralelos leriam IGUAL)
     ],
     opt: { ...GENTE, gasto: 0.3 },
   },

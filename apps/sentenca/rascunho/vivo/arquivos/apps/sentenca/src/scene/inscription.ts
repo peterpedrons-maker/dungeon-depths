@@ -55,7 +55,7 @@ export interface Inscription {
   autos?: boolean; // o TÍTULO DOS AUTOS de uma sala (story/autos.ts): lido, vai para o mapa do caderno, pequeno dentro da sala
   gap?: THREE.Mesh; // a lacuna (superfície de giz), se houver
   setReveal(i: number, v: number): void; // v 0..1 do painel i
-  extras: THREE.MeshLambertMaterial[]; // molduras (acompanham o brilho)
+  extras: THREE.MeshLambertMaterial[]; // o fio dos rótulos (acompanha o brilho); a laje não brilha (lajeFrase.ts)
   setGlow(v: number): void; // brilho da cal (cresce conforme o jogador aprende)
   burnable?: boolean; // frase ACENDÍVEL: quem cuida da cor e do brilho das palavras é o fogo dela (scene/burnline.ts), não o brilho da cal
   reveal(): void; // mostra tudo
