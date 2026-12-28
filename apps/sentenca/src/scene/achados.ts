@@ -1,9 +1,9 @@
 // OS ACHADOS DO CAPÍTULO 2 (docs/cap2/textos.md §4 e docs/cap2/arte.md): os RELEVOS que ensinam as palavras novas antes de elas serem lidas
 // (HISTORIA.md K2), e o DADO DE PEDRA (os dados que pousaram, a folha p21).
 // OS RELEVOS são UMA SÉRIE: o mesmo vulto de condenado, o mesmo traço, a mesma tábua de pedra lavrada, para o jogador reconhecer a família
-// ("o que alguém fez", CRIME; "o que se paga", PENA; "quem pesa um no outro", JULGAR). O vulto é o MESMO dos murais do capítulo 1 (cabeça
-// quadrada, corpo de traço, o sulco escuro com a cal por cima: respiro1, respiro2, a Escadaria), só que talhado numa TÁBUA da Casa, que se
-// apoia na parede (a pedra dela aparece entre os traços), e não num painel chapado.
+// ("o que alguém fez", CRIME; "o que se paga", PENA; "quem pesa um no outro", JULGAR). A gente é a MESMA dos murais do capítulo 1
+// (`muralgente.ts`, DESIGN.md §324), só que talhada numa TÁBUA da Casa, que se apoia na parede, com o campo do desenho rebaixado na pedra
+// (a pedra dela aparece entre as figuras), e não num painel chapado.
 // Regras: a tábua NÃO tem moldura em volta da palavra (moldura talhada é a marca de CONFIRMADO, gramática de puzzle); o traço é cal fosca,
 // nunca dourado nem brilhante; fica longe de braseiro, placa e soquete, e a luz que a faz legível é a da sala (tocha a 1,6 m ou mais).
 // As PALAVRAS embaixo da figura são do narrador: a sala as passa em `words` (nada de texto fixo aqui).
@@ -11,7 +11,9 @@ import * as THREE from 'three';
 import { drawGlyph } from '../book/font';
 import { glyphsOf } from '../story/lexicon';
 import type { Kit } from './kit';
-import { braseiro, circle, fala, ground, hatch, muralCanvas, person, tabua, type CItem } from './muralgiz';
+import { EM_PE, type Pose } from '../ui/conto/vivo';
+import { braseiroCheio, chaoCheio, chapa, dePontos, falaCheia, gente, massa, tabuaCheia, tubo, vara, type Alguem } from './muralgente';
+import { braseiro, muralCanvas, texturaDe, type CMassa, type MItem } from './muralgiz';
 import type { Batch, PesoMats } from './peso';
 import type { Box } from './types';
 
@@ -32,7 +34,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   return t;
 }
 
-// ── OS DESENHOS (DESIGN.md §229): refeitos no traço do mural do Contador (`muralgiz.ts`: o boneco de ampulheta com pose, o braseiro da Casa, a
+// ── OS DESENHOS (DESIGN.md §229): refeitos com a gente de hoje (§324, `muralgente.ts`), o braseiro da Casa, a
 // tábua de escrita), talhados e caiados como antes (o sulco embaixo do traço; a pedra da tábua aparece entre os traços). Cada um mostra O MESMO
 // de antes, nas MESMAS posições: as salas talham os rótulos e o E por cima, medindo pelo desenho de 160 × 100 (os pratos a 50/160 do meio).
 // A caixa é de 64 × 40 unidades (0,4 unidade por px do desenho antigo), a 3 px por unidade: 192 × 120 px, a mesma proporção. ──
@@ -48,22 +50,23 @@ function carveGlyph(g: CanvasRenderingContext2D, id: string, cx: number, cy: num
 }
 // a cena do CRIME (um vulto fala, a marca BOATO em cima da fala, os outros dois apontam para ele), de pé em `foot`, com o do meio em `cx` e
 // `h` de altura; devolve também onde vai a marca BOATO (talhada por cima, depois do giz)
-function crimeScene(cx: number, foot: number, h: number, spread: number): { items: CItem[]; boato: [number, number, number] } {
+function crimeScene(cx: number, foot: number, h: number, spread: number, mini?: Partial<Alguem>): { items: MItem[]; boato: [number, number, number] } {
   const mouthY = foot - h * 0.9;
+  // os que apontam, um de cada lado, o braço esticado para ele
+  const aponta = (x: number, d: 1 | -1, r: Alguem) => {
+    const mao = [x + d * h * 0.42, foot - h * 0.71, -d];
+    return gente(x, foot, h * 0.87, { ...EM_PE, be: [-13, 6], bd: [13, -6], inc: 2 * d, cab: 2 * d }, { rosto: d, ...r, ...(d > 0 ? { pegaD: mao, dedoD: true } : { pegaE: mao, dedoE: true }), ...mini });
+  };
   return {
     items: [
-      ...person(cx, foot, h, { la: [16, 6], ra: [46, 70] }),
-      ...fala(cx + h * 0.13, mouthY, 1, h / 24),
-      // os que apontam, um de cada lado, o braço esticado para ele
-      ...person(cx - spread, foot, h * 0.87, { la: [14, 6], ra: [82, 84], skirt: true }),
-      ...person(cx + spread * 1.12, foot, h * 0.87, { la: [84, 80], ra: [14, 6] }),
+      aponta(cx - spread, 1, { saia: 0.27, listras: 2, cabelo: 'coque', cheio: 0.48 }),
+      aponta(cx + spread * 1.12, -1, { saia: 0.12, listras: 1, cabelo: 'curto', barba: true, cheio: 0.48 }),
+      gente(cx, foot, h, { le: [-9, -4], ld: [10, 2], be: [-15, 8], bd: [16, 52], inc: 2 }, { rosto: 1, saia: 0.12, listras: 2, cabelo: 'curto', cheio: 0.74, pasmo: 0.7, ...mini }),
+      falaCheia(cx + h * 0.15, mouthY + (mini ? 0 : 0.6), 1, h / 24),
     ],
     boato: [cx + h * 0.38, mouthY - h * 0.25, h * 0.56],
   };
 }
-
-// uma figura miúda: tudo no traço fino (no traço comum, um vulto de 12 unidades vira borrão)
-const fino = (items: CItem[]): CItem[] => items.map((it) => ('p' in it ? { ...it, w: 1 as const } : it));
 
 export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e' | 'fazer' | 'esta' | 'esteve';
 const AW = 160;
@@ -73,12 +76,12 @@ const cache = new Map<string, THREE.CanvasTexture>();
 export function achadoTexture(kind: AchadoKind) {
   const hit = cache.get(kind);
   if (hit) return hit;
-  let items: CItem[] = [];
+  let items: MItem[] = [];
   let after: (g: CanvasRenderingContext2D) => void = () => {};
   if (kind === 'crime') {
     // A TÁBUA MAIS VELHA (s10): a cena grande, e a rachadura que a atravessa (só o sulco, sem cal: é a pedra que partiu)
     const sc = crimeScene(29.5, 36.6, 25, 17.5);
-    items = [...ground(5, 59, 36.6), ...sc.items];
+    items = [chaoCheio(5, 59, 36.4), ...sc.items];
     after = (g) => {
       carveGlyph(g, 'boato', ...sc.boato);
       g.fillStyle = SULCO;
@@ -91,23 +94,19 @@ export function achadoTexture(kind: AchadoKind) {
   } else if (kind === 'pena') {
     // A BALANÇA GRANDE (s11): os pratos nivelados em cima do travessão. No da esquerda, o vulto curvado com a PEDRA nas costas (PENA); no da
     // direita, a tábua do CRIME, pequena, de pé no prato. (Os pratos a 12 e a 52: a sala talha `pena` e `crime` embaixo deles, e `igual` no meio)
-    const pedra: number[][] = [[5.6, 9.4], [13.6, 6.6], [16.2, 13.4], [8.2, 16.2]];
-    const mini = crimeScene(51.4, 20.8, 8.4, 4.1);
+    const mini = crimeScene(51.4, 20.8, 8.4, 4.1, { det: 13, fio: 0.34, cabeca: 1.12 });
+    const paga: Pose = { le: [-26, -44], ld: [30, -22], be: [0, 0], bd: [0, 0], inc: -40, cab: 12 };
     items = [
-      { p: [[26.4, 38.6], [29.8, 37.4], [34.2, 37.4], [37.6, 38.6]], w: 3 }, // a base
-      { p: [[32, 37.4], [32, 26.4]], w: 3 }, // o poste
-      { p: [[29.6, 26.6], [32, 23], [34.4, 26.6], [29.6, 26.6]] }, // o fiel
-      { p: [[5.6, 24], [58.4, 24]], w: 3 }, // o travessão, nivelado
-      { dot: [5.6, 24, 0.7] },
-      { dot: [58.4, 24, 0.7] },
-      ...[12, 52].flatMap((px): CItem[] => [{ p: [[px, 24], [px, 22.4]] }, { p: [[px - 8, 19.4], [px - 6.2, 22.2], [px + 6.2, 22.2], [px + 8, 19.4]], c: true, w: 3 }]),
-      // o que paga: curvado para a esquerda, os joelhos dobrados, a pedra nas costas (um bloco riscado: a massa é o que se lê de longe)
-      ...fino(person(13.2, 21.6, 13, { lean: -34, la: [70, 150], ra: [20, 30], ll: [34, -20], rl: [30, -24] })),
-      { p: [...pedra, pedra[0]], w: 3 },
-      ...hatch(pedra, 2.3, 58, 0.6),
-      // a tábua do crime, de pé no prato
-      { p: [[44.6, 21.8], [44.6, 6.6], [46, 5.2], [57.6, 5.2], [59, 6.6], [59, 21.8]], w: 3 },
-      ...fino(mini.items),
+      { v: [...massa([chapa([[25.6, 38.9], [29.6, 37], [34.4, 37], [38.4, 38.9]], 0), tubo([[32, 37.6, 0.8], [32, 25, 0.8]])], 0.7)] }, // a base, o poste
+      vara([[5.6, 24], [58.4, 24]], 1.5, 0.9), // o travessão, nivelado
+      { v: massa([chapa([[29.4, 27], [32, 22.4], [34.6, 27]], 0)], 0.97) }, // o fiel
+      ...[12, 52].flatMap((px): CMassa[] => [vara([[px, 24], [px, 22]], 1.1, 0.8), { v: massa([chapa([[px - 8.2, 19.2], [px - 6.2, 22.5], [px + 6.2, 22.5], [px + 8.2, 19.2], [px + 6.6, 20.6], [px - 6.6, 20.6]], 0)], 0.86) }]),
+      // o que paga: curvado para a esquerda, os joelhos dobrados, as mãos atrás a segurar a pedra nas costas (a massa é o que se lê de longe)
+      gente(13, 21.2, 16, paga, { rosto: -1, saia: 0.1, cabelo: 'curto', cheio: 0.5, det: 23.5, fio: 0.4, pegaE: [12, 12.2, 1], pegaD: [15.4, 12.6, 1] }),
+      { v: [...massa([chapa([[11, 8], [12.2, 3.6], [17.4, 1.8], [21, 4.6], [20.8, 9.4], [17.4, 12.2], [13.2, 11.6]], 0)], 0.72), { p: [[12.4, 4], [15.6, 5.8], [20.6, 4.9]], apaga: true, e: 0.4 }, { p: [[15.6, 5.8], [16.6, 11.8]], apaga: true, e: 0.4 }] },
+      // a tábua do crime, de pé no prato: o campo escuro, e a cena nele
+      { v: [...massa([chapa([[44.4, 21], [44.4, 5.6], [46.2, 4], [57.6, 4], [59.4, 5.6], [59.4, 21]], 0)], 0.8), { f: [[45.4, 20.6], [45.4, 6], [46.6, 5], [57.2, 5], [58.4, 6], [58.4, 20.6]], k: 0 }, { f: [[45.7, 20.6], [45.7, 6.2], [46.8, 5.3], [57, 5.3], [58.1, 6.2], [58.1, 20.6]], k: 0.2 }] },
+      ...mini.items,
     ];
     after = (g) => carveGlyph(g, 'boato', mini.boato[0] + 0.6, mini.boato[1] + 0.4, mini.boato[2]);
   } else if (kind === 'e') {
@@ -132,60 +131,40 @@ export function achadoTexture(kind: AchadoKind) {
     // esquerda FALA (os três riscos da boca, o desenho da estela dos Banhos Secos e da tábua do CRIME; os braços caídos); o da direita FAZ (a
     // boca fechada, o braço estendido para o fogo, como os do relevo do pátio dos Nichos). Um fogo só para os dois. (Os vultos a 12 e a 52: a
     // sala talha `dizer` e `fazer` embaixo deles, e `igual` no meio)
+    const h = 28;
     items = [
-      ...ground(3, 61, 37.6),
-      ...braseiro(32, 37.6, 12, 11.5),
-      ...person(12, 37.6, 25, { la: [14, 6], ra: [16, 6] }),
-      ...fala(15.6, 15, 1, 1.25),
-      ...person(52, 37.6, 25, { lean: -6, la: [70, 86], ra: [14, 6] }),
+      chaoCheio(3, 61, 37.4),
+      braseiroCheio(32, 37.6, 12.5, 11.5),
+      gente(12, 37.6, h, { ...EM_PE, be: [-13, 4], bd: [12, 10] }, { rosto: 1, saia: 0.12, listras: 2, cabelo: 'curto', barba: true, cheio: 0.48, pasmo: 0.7 }),
+      falaCheia(17, 13, 1, 1.15),
+      gente(52, 37.6, h, { le: [-11, -2], ld: [9, 4], be: [0, 0], bd: [13, -6], inc: -6 }, { rosto: -1, saia: 0.27, listras: 2, cabelo: 'tranca', cheio: 0.66, pegaE: [40.4, 19.6, 1] }),
     ];
   } else if (kind === 'esta' || kind === 'esteve') {
     // MEMÓRIA (cap. 5, s9; docs/cap5/textos.md §12.2): o mesmo banco duas vezes. Num, o vulto sentado, inteiro; no outro, o banco vazio, e o vulto só em
     // pontos fundos, sem traço, no mesmo lugar. (A sala talha a frase embaixo de cada um: muda uma coisa no desenho e uma na frase)
-    const banco: CItem[] = [{ p: [[19, 27], [45, 27]], w: 3 }, { p: [[22, 27], [22, 37]], w: 3 }, { p: [[42, 27], [42, 37]], w: 3 }];
-    const vulto: number[][][] = [circle(30, 8.4, 2.6, 2.9, 9), [[30, 11.4], [30, 13.4]], [[25.8, 13.4], [34.2, 13.4], [30, 20], [25.8, 13.4]], [[30, 20], [26.8, 25.4], [33.2, 25.4], [30, 20]], [[34.2, 13.4], [36.4, 18.6], [39, 23.4]], [[25.8, 13.4], [25, 19], [29, 23.4]], [[32.6, 25.4], [39.4, 25.6], [39.8, 37], [42, 37]], [[30.4, 25.4], [36, 25.8], [36.2, 37], [38.2, 37]]];
-    const pontos = vulto.flatMap((l): CItem[] => {
-      const o: CItem[] = [];
-      let falta = 0;
-      for (let i = 0; i + 1 < l.length; i++) {
-        const d = Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]);
-        for (; falta <= d; falta += 2.3) o.push({ dot: [l[i][0] + ((l[i + 1][0] - l[i][0]) * falta) / d, l[i][1] + ((l[i + 1][1] - l[i][1]) * falta) / d, 0.45] });
-        falta -= d;
-      }
-      return o;
-    });
-    items = [...ground(8, 56, 37.2), ...banco, ...(kind === 'esta' ? vulto.map((p): CItem => ({ p, w: 2 })) : pontos)];
+    const h = 34;
+    const [x, gy] = [29, 37.6];
+    const vulto = gente(x, gy, h, { le: [80, 2], ld: [86, 6], be: [0, 0], bd: [0, 0], inc: 3, cab: 5 }, { rosto: 1, saia: 0.11, listras: 1, cabelo: 'curto', cheio: 0.5, ombros: 0.86, pegaE: [37, 25.6, -1], pegaD: [39.4, 25.2, -1] });
+    const banco = [vara([[22.5, 30], [22.5, 37]], 1.7, 0.6), vara([[42, 30], [42, 37]], 1.7, 0.6), vara([[18.6, 29.2], [45.6, 29.2]], 1.9, 0.86)];
+    items = [chaoCheio(8, 56, 37.2), ...banco, kind === 'esta' ? vulto : dePontos(vulto, x, gy, h, 1.75, 0.48)];
   } else {
     // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
     // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste
-    const C: Pt[] = [];
-    for (const [x, y] of [[100, 58], [104, 58], [100, 62], [104, 62]] as Pt[]) C.push([x, y]);
-    for (let y = 67; y <= 79; y += 4) C.push([102, y]);
-    for (const [x, y] of [[99, 83], [96, 87], [93, 91], [105, 83], [108, 87], [111, 91]] as Pt[]) C.push([x, y]);
-    for (const [x, y] of [[98, 69], [94, 70], [90, 71], [86, 72]] as Pt[]) C.push([x, y]);
+    // o Contável, atrás do poste (à direita, mais baixo, meio encoberto pelo travessão), feito de pontos, com o braço até o poste
+    const contavel = gente(39.8, 37.2, 15.6, { le: [-10, -4], ld: [10, 4], be: [0, 0], bd: [12, 6], inc: -3 }, { saia: 0.12, det: 23.5, pegaE: [32.6, 28.6, 1] });
     items = [
-      { p: [[32, 4.8], [32, 36]], w: 3 }, // o poste
-      { p: [[11.2, 20], [52.8, 20]], w: 3 }, // o travessão
-      { p: [[27.2, 37.6], [36.8, 37.6]], w: 3 }, // a base
+      { v: massa([tubo([[32, 4.8, 0.75], [32, 36.4, 0.75]]), tubo([[11.2, 20, 0.75], [52.8, 20, 0.75]]), tubo([[27, 37.7, 0.7], [37, 37.7, 0.7]])], 0.6) }, // o poste, o travessão, a base
+      ...[16, 48].flatMap((px): CMassa[] => [vara([[px, 19.6], [px, 18]], 1.1, 0.8), { v: massa([chapa([[px - 6.6, 15.4], [px - 4.8, 18.7], [px + 4.8, 18.7], [px + 6.6, 15.4], [px + 5.2, 16.8], [px - 5.2, 16.8]], 0)], 0.86) }]),
+      gente(16, 17.6, 15.4, EM_PE, { rosto: 0, saia: 0.12, listras: 1, cabelo: 'curto', cheio: 0.5, det: 14, fio: 0.34 }),
+      tabuaCheia(43.6, 52.4, 17.4, 14.4, [1, 1, 0.8]),
+      dePontos(contavel, 39.8, 37.2, 15.6, 1.05, 0.36, 23.5),
       // os quatro pontos das pontas da cruz
-      { dot: [32, 4, 1.05] },
-      { dot: [10.4, 20, 1.05] },
-      { dot: [53.6, 20, 1.05] },
-      { dot: [32, 36.8, 1.05] },
-      ...[16, 48].flatMap((px): CItem[] => [{ p: [[px, 20], [px, 18.4]] }, { p: [[px - 6.2, 15.8], [px - 4.8, 18.4], [px + 4.8, 18.4], [px + 6.2, 15.8]], c: true, w: 3 }]),
-      ...fino(person(16, 17.8, 12.6, { la: [24, 10], ra: [24, 10] })),
-      ...tabua(43.8, 52.2, 17.8, 12.6, 3),
-      // o Contável, atrás do poste (à direita, mais baixo, meio encoberto pelo travessão): cabeça, tronco, pernas e o braço até o poste
-      ...C.map(([x, y]): CItem => ({ dot: [x * 0.4, y * 0.4, 0.42] })),
+      ...([[32, 4], [10.4, 20], [53.6, 20], [32, 36.8]] as const).map(([x, y]): CMassa => ({ v: [{ dot: [x, y, 1.65], t: -2 }, { dot: [x, y, 1.15] }] })),
     ];
   }
-  const cv = muralCanvas(items, { w: BW, h: BH, ppu: PPU, seed: 31 + kind.length * 7 + kind.charCodeAt(0), fundo: 'nada', sulco: true, tone: 1, traco: 3 });
+  const cv = muralCanvas(items, { w: BW, h: BH, ppu: PPU, seed: 31 + kind.length * 7 + kind.charCodeAt(0), fundo: 'nada', sulco: true, tone: 1, traco: 3, campo: kind === 'e' ? 0 : 0.6 });
   after(cv.getContext('2d')!);
-  const t = new THREE.CanvasTexture(cv);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
-  t.colorSpace = THREE.SRGBColorSpace;
+  const t = texturaDe(cv, true);
   cache.set(kind, t);
   return t;
 }

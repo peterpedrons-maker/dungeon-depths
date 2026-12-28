@@ -10,6 +10,7 @@ from lista import BT, LISTA, TEXTO
 
 # quanto a música baixa em cada plano (dB); fora daqui, 0
 SOBRE = {"parede_abre": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
+BRANCO = {"fim_luz": 0.7}  # plano: quantos segundos, no fim dele, a imagem leva para chegar ao branco puro (de onde nasce o cartão do nome)
 BAIXA = {}
 SOM_DB = {}
 
@@ -54,8 +55,9 @@ def video(i):
              "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
         return
     f = f"crop=iw*{corte[2]}:ih*{corte[2]}:iw*{corte[0]}:ih*{corte[1]}," if corte else ""
+    fim = f",fade=t=out:st={dur - BRANCO[nome] - 0.05:.3f}:d={BRANCO[nome]}:color=white" if nome in BRANCO else ""
     roda("-ss", str(de), "-t", str(dur), "-i", v, "-an", "-vf",
-         f"{f}scale={W}:{H}:flags={'neighbor' if not nome.startswith('cartao') else 'lanczos'},fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration=1",
+         f"{f}scale={W}:{H}:flags={'neighbor' if not nome.startswith('cartao') else 'lanczos'},fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration=1{fim}",
          "-t", str(dur), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", f"{tmp}/{i:02d}.mp4")
 
 
@@ -70,7 +72,7 @@ for nome, _, _, _, dur, _, ini in planos:
     if nome in BAIXA:
         expr += f"+({BAIXA[nome]})*clip((t-{ini - 0.2:.3f})/0.4,0,1)*(1-clip((t-{ini + dur - 0.2:.3f})/0.4,0,1))"
 ent = ["-i", musica]
-g = [f"[0:a]aresample=48000,atrim=0:{total:.3f},volume='pow(10,({expr})/20)':eval=frame,afade=t=out:st={total - 2.5:.3f}:d=2.5[m]"]
+g = [f"[0:a]aresample=48000,atrim=0:{total:.3f},volume='pow(10,({expr})/20)':eval=frame,afade=t=out:st={total - 0.4:.3f}:d=0.4[m]"]
 nomes = "[m]"
 for nome, _, a, de, dur, _, ini in planos:
     if not a:

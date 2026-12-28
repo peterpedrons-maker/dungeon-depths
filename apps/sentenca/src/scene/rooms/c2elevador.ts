@@ -291,7 +291,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
   {
     const FZ = { z: GZ, y: TO.y + 1.55, w: 1.2 };
     const SZ = 0.2;
-    const r = achadoRelief(kit, B, M, 'fazer', { x: X1, y: FZ.y, z: FZ.z, nx: -1, nz: 0, w: FZ.w, words: ['igual'], wordSize: SZ, tone: 0.46, age: 0.3, seed: 931 });
+    const r = achadoRelief(kit, B, M, 'fazer', { x: X1, y: FZ.y, z: FZ.z, nx: -1, nz: 0, w: FZ.w, words: ['igual'], wordSize: SZ, tone: 0.48, age: 0.3, seed: 931 });
     boxes.push(r.box);
     rects.push([...r.rect, r.box.max.y, TO.y]); // (só neste andar: embaixo dele, a parede do patamar fica livre)
     const h = (FZ.w * 100) / 160;

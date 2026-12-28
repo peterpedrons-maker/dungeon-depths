@@ -1102,7 +1102,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     const BANCO: [number, number] = [-2.75, 1.12]; // (por baixo da fila dos baldes, longe da luz da janela; o meio do banco: ao longo do muro, a partir dele, e a altura; c4historia.ts sabe onde é)
     const riscos = (CAP6 ? ([1, 2, 3, 4, 5] as const) : ([1, 2, 3] as const)).map((n) => {
       const [w, h, larg] = n === 4 ? [MURAL4_W, MURAL4_H, L4] : n === 5 ? [MURAL5_W, MURAL5_H, L5] : [MURAL_W, MURAL_H, LM];
-      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : n === 3 ? muralBaldes() : n === 4 ? muralPergunta() : muralBanco(), { w, h, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: n >= 4 ? 1 : 0.95, traco: 2 });
+      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : n === 3 ? muralBaldes() : n === 4 ? muralPergunta() : muralBanco(), { w, h, ppu: n === 3 ? 3 : 1.7, seed: 1700 + n, fundo: 'nada', tone: n >= 4 ? 1 : 0.95, traco: n === 3 ? 4 : 2 });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, (larg * h) / w), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
       if (n === 4) m.position.set(X1 - 0.045, DEDO[1] + (MURAL4_PONTO[1] / MURAL4_H - 0.5) * ((L4 * h) / w), cz + DEDO[0] + (0.5 - MURAL4_PONTO[0] / MURAL4_W) * L4);
       else if (n === 5) m.position.set(X1 - 0.045, BANCO[1], cz + BANCO[0]);

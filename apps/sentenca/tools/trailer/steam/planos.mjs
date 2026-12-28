@@ -44,6 +44,40 @@ const caderno = (w, nota, secs = 2.5, antes = '') => ({
 });
 
 export const PLANOS = {
+  // 0 · a primeira conversa, como ela é no jogo (engine/opening.ts, fases 10 a 11.5): o dado caído no fundo do Poço abre os olhos, leva um susto, olha em
+  // volta, olha para quem joga e fala, em símbolos, sem tradução; depois a mão o pega. A cena do Escrivão no alto do poço passa inteira ANTES, sem gravar
+  dado_acorda: {
+    url: '?titulo=0&splash=0&intro=poco&aviso=0&lang=' + (process.env.TLANG ?? 'pt'), secs: 17, livre: true, giz: false,
+    // (o balão 2,4 vezes maior, com o bico no mesmo lugar, e a câmera mais perto do que a da cena: numa janela pequena o rosto e os símbolos têm de se ler)
+    mostra: SEM_FACE + '.boato{display:flex!important;scale:2.4;transform-origin:50% 0;transform:translate(calc(-50%/2.4),calc(-100% - var(--die-up,19vh)/2.4))!important;animation:none!important}',
+    async setup(C) {
+      let porta = false, n = 0;
+      for (let k = 0; k < 2600; k++) {
+        await C.step(1, 50);
+        const o = await C.ev(() => ({ ph: window.__mdd.opening().ph, cc: window.__mdd.opening().cine, walk: window.__mdd.opening().walk, next: !!document.querySelector('.dlg-next'), dlg: !!document.querySelector('.dlg'), pr: document.querySelector('.prompt span')?.textContent ?? '' }));
+        if (o.ph !== null && o.ph >= 11) { await C.step(20, 50); break; }
+        if (o.next && ++n > 6) { n = 0; await C.page.keyboard.press('Enter'); }
+        if (!porta && k > 20 && o.ph === null && !o.dlg && !o.walk) { porta = true; await C.ev(() => window.__mdd.placeIn(0, 0, -7.6, 0, 0)); await C.step(4, 50); }
+        if (porta && o.ph === null && o.pr && k % 12 === 0) await C.ev(() => window.__mdd.interact());
+        if (k % 200 === 0) console.log(k, JSON.stringify(o));
+      }
+    },
+    async each(t, C) {
+      const { ph, n, g } = await C.ev(() => ({ ph: window.__mdd.opening().ph, n: document.querySelectorAll('.boato svg,.boato canvas').length, g: { cam: window.__mdd.three().camera.position.toArray(), die: window.__mdd.pocoMundo().die } }));
+      C.G ??= g;
+      if (ph === 11.5) await C.uma(t, 0, 'fala', () => {});
+      if (C.marks.linha2 == null && (C.max ?? 0) >= 2 && n < 2) C.mark('linha2', t); // (o balão da 1ª frase fechou: vem a segunda)
+      C.max = Math.max(C.max ?? 0, n);
+      if (ph === null) await C.uma(t, 0, 'fim', () => {});
+      if (C.marks.fim != null) { await C.uma(t, C.marks.fim + 0.2, 'pega', () => C.ev(() => { window.__trailerCam = undefined; window.__mdd.interact(); })); }
+      if (C.marks.pega != null) return;
+      // a câmera, na linha do olhar de quem joga: baixa, chegando devagar; na segunda frase, mais perto
+      const l2 = C.marks.linha2, k = l2 == null ? 0.8 - 0.015 * t : 0.57 - 0.008 * (t - l2), alt = l2 == null ? 0.44 : 0.3;
+      const pos = C.G.cam.map((v, i) => C.G.die[i] + (v - C.G.die[i]) * k);
+      pos[1] = 0.22 + alt;
+      await C.ev((c) => (window.__trailerCam = c), { p: pos, t: [C.G.die[0], 0.22 + (l2 == null ? 0.2 : 0.17), C.G.die[2]], fov: 40 });
+    },
+  },
   // 1 · o Tribunal: escrita em todas as paredes, em três olhares lentos com corte seco (um giro rápido pela sala fazia as pedras cintilarem), e a mensagem
   // vem por cima do terceiro, que para diante da frase do fundo
   parede_a: { ...FRASE, secs: 2.6, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(-2.9, -0.5, [-6.17, 1.75, -0.9]); await C.anda(-3.4, -0.7, 0.3); } },
@@ -53,16 +87,17 @@ export const PLANOS = {
   parede_palpite1: { ...FRASE, secs: 4, hz: 0.6, async setup(C) { await anota(C, { todos: P.muitos, brasa: P.boca, ordem: P.porta }); await naFrase(C); await C.anda(-3.0, -13.5, 0.12); } },
   // 6 · os palpites mudaram
   parede_palpite2: { ...FRASE, secs: 4, hz: 0.6, async setup(C) { await anota(C, { acender: P.subir, todos: P.muitos, brasa: P.poco, ordem: P.ponte }); await naFrase(C); await C.anda(-3.0, -13.5, 0.12); } },
-  // o fim, em dois cortes: a frase toda anotada, com dúvida em tudo; e ele TENTA: o dado voa para o braseiro que fica na frente dela, o fogo pega, e o preto
-  parede_fim: { ...FRASE, secs: 3.6, hz: 0.5, async setup(C) { await anota(C, { acender: P.subir, todos: P.muitos, brasa: P.poco, ordem: P.ponte, conf: P.fim }); await naFrase(C, -2.6, -13.0); await C.anda(-2.6, -13.4, 0.12); } },
-  fim_fogo: {
-    ...FRASE, secs: 3.4, hz: 0.7,
-    async setup(C) { await C.face(3); await C.espera(2); await C.place(-2.9, -8.0, [-3.0, 1.05, -10.7]); },
-    async each(t, C) {
-      C.op.sway = t < 0.5 ? 0 : 0.6;
-      await C.uma(t, 0.4, 'arremesso', () => C.act());
-      await C.glide(t, 1.1, 2.2, [-3.0, 1.05, -10.7], [-3.2, 1.4, -13]);
-    },
+  // o fim: o corredor que desce para a luz. As pedras se soltam e por baixo delas não há parede, há escrita; e a luz do fundo cresce até o branco, de onde
+  // nasce o nome do jogo (cartoes.html). Só o corredor: nada do que vem depois dele
+  fim_tunel: {
+    ir: 'adescida', secs: 4.2, mostra: SEM_FACE, hz: 0.8, sway: 0.5, giz: false,
+    async setup(C) { await C.face(3); await C.espera(1); await C.place(-5.05, -63.5, [-5.05, -43, -24]); await C.espera(0.5); await C.anda(-5.05, -46, 3.1); await C.espera(0.3); },
+    info: (C) => C.ev(() => window.__mdd.state().z),
+  },
+  fim_luz: {
+    ir: 'adescida', secs: 4.4, mostra: SEM_FACE, hz: 0.9, sway: 0.4, giz: false,
+    async setup(C) { await C.face(3); await C.espera(1); await C.place(-5.05, -31, [-5.05, -45.2, 5]); await C.espera(0.5); await C.anda(-5.05, -12, 4.2); await C.espera(0.3); },
+    info: (C) => C.ev(() => window.__mdd.state().z),
   },
   // 6 · o Fogo: O Fogo que Corre: o dado no braseiro da frente e o fogo correndo pelas canaletas da parede (não é a solução, que pede outra ordem)
   face_fogo: {

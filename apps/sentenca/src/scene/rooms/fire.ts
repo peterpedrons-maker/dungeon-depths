@@ -17,6 +17,7 @@ import { mistBank } from '../fx';
 import { openSky } from '../sky';
 import { makeBurnLine, type BurnLine } from '../burnline';
 import { HangCloth, PANO_FISICA } from '../hangcloth';
+import { lajeFrase } from '../lajeFrase';
 import type { Inscription } from '../inscription';
 import type { Ambience, Box, Ctx, Interactable, Rect, Room, Socket } from '../types';
 import { T as Tr } from '../../i18n';
@@ -601,7 +602,6 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       const zc = Z0 + (t.dz ?? 9);
       const wx = left ? X0 + 0.025 : X1 - 0.025;
       const dir = left ? -1 : 1; // para onde fica a "direita" de quem lê (esquerda: rumo à porta; direita: rumo à entrada)
-      const first: ReturnType<typeof kit.inscribe>[] = [];
       t.lines.forEach((ln, k) => {
         const w = lineW(ln.words, sz);
         const u = -Wb / 2 + w / 2; // o começo de todas as linhas fica no mesmo ponto
@@ -616,7 +616,6 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
           age: ln.worn ? 0.55 : 0.18,
           seed: 40 + i * 13 + k * 7,
         });
-        first.push(li);
         if (t.lit) {
           const fy = yc + ((n - 1) / 2 - k) * lh;
           // DICA VISUAL (DESIGN.md §25): no começo da frase, um SOQUETE que é uma prateleirinha de pedra, com uma brasa fraca pulsando, diz
@@ -641,56 +640,13 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
           rubs.push({ ins: li, wall: left ? wallL : wallR, v: li.panels.map(() => 0) });
         }
       });
-      // moldura única em volta do parágrafo (sulco largo com um fio de cal, e um segundo fio por dentro)
+      // a laje do parágrafo inteiro (lajeFrase.ts, §325): lascada se tudo nela é gasto (os boatos), lavrada no resto
       const FW = Wb + sz * 0.9;
       const FH = n * lh + sz * 0.3;
-      const cw = 768;
-      const ch = Math.max(96, Math.round((cw * FH) / FW));
-      const cv = document.createElement('canvas');
-      cv.width = cw;
-      cv.height = ch;
-      const g = cv.getContext('2d')!;
-      const rect = (x: number, y: number, ww: number, hh: number, th: number, color: string) => {
-        g.fillStyle = color;
-        g.fillRect(x - th / 2, y - th / 2, ww + th, th);
-        g.fillRect(x - th / 2, y + hh - th / 2, ww + th, th);
-        g.fillRect(x - th / 2, y - th / 2, th, hh + th);
-        g.fillRect(x + ww - th / 2, y - th / 2, th, hh + th);
-      };
-      if (t.lit) {
-        // tablete ACENDÍVEL: a moldura é do mesmo marfim fosco das frases que ainda não foram acesas (burnline.ts), sem brilho
-        rect(10, 10, cw - 20, ch - 20, 12, '#15110f');
-        rect(10, 10, cw - 20, ch - 20, 5, '#c9bfa4');
-        rect(26, 26, cw - 52, ch - 52, 4, '#c9bfa4');
-      } else {
-        rect(10, 10, cw - 20, ch - 20, 12, '#15110f');
-        rect(10, 10, cw - 20, ch - 20, 5, '#f1ebd9');
-        rect(26, 26, cw - 52, ch - 52, 4, '#f1ebd9');
-      }
-      const ft = new THREE.CanvasTexture(cv);
-      ft.magFilter = THREE.NearestFilter;
-      ft.minFilter = THREE.LinearMipmapLinearFilter;
-      ft.generateMipmaps = true;
-      ft.anisotropy = 4;
-      ft.colorSpace = THREE.SRGBColorSpace;
-      const fm = new THREE.MeshLambertMaterial({
-        map: ft,
-        transparent: true,
-        alphaTest: 0.02,
-        depthWrite: false,
-        emissive: 0xffffff,
-        emissiveMap: ft,
-        emissiveIntensity: 0,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -2,
-      });
-      const fmesh = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), fm);
-      fmesh.position.set(left ? X0 + 0.021 : X1 - 0.021, yc, zc);
-      fmesh.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
-      fmesh.renderOrder = 0;
-      kit.group.add(fmesh);
-      if (!t.lit) first[0].extras.push(fm); // acompanha o brilho da escrita (a do tablete acendível não brilha: é pedra)
+      const laje = lajeFrase(FW, FH, t.lines.every((l) => l.worn) ? 'gasta' : 'lavrada', 40 + i * 13);
+      laje.position.set(left ? X0 + 0.021 : X1 - 0.021, yc, zc);
+      laje.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
+      kit.group.add(laje);
       const shelfM = t.lit ? sz * 0.9 + 0.3 - sz * 0.45 : 0; // (a prateleira sai um pouco além da moldura, no começo da leitura)
       blocks[left ? 'left' : 'right'].push(dir < 0 ? [zc - FW / 2, zc + FW / 2 + shelfM] : [zc - FW / 2 - shelfM, zc + FW / 2]);
       blockY[left ? 'left' : 'right'].push(yc);

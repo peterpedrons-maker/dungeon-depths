@@ -23,7 +23,7 @@ export const PE = 3.98;
 export const TOPO = 6.3;
 const MEIA = 8;
 export const altoDaAbobada = (x: number) => PE + (TOPO - PE) * Math.sqrt(Math.max(0, 1 - Math.abs(x / MEIA) ** 2.6));
-const COSTELAS = [-2.9, -7.3, -12.2, -16.75];
+const COSTELAS = [-2.9, -7.3, -11.25, -16.85]; // (a 3ª fica fora da frase da porta: §325)
 
 // ══ A PEDRA ══ a mesma da sala seguinte, mas seca; o frio só desce da fresta da fumaça. `FULIGEM`: x, z, o raio, a força
 const NS = 9;

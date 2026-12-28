@@ -23,9 +23,9 @@ LISTA = [
     ("mundo_cidade", 0.2, 5, None, "D"),
     ("mundo_abismo", 0.2, 5, None, "D"),
     ("mundo_escrivao", 0.4, 6, None, "D"),
-    ("parede_fim", 0.9, 4, None, "E"),
-    ("fim_fogo", 0.1, 4, None, "E"),
-    ("cartao_logo", 0, 9, None, "F"),
+    ("fim_tunel", 0.1, 6, None, "E"),
+    ("fim_luz", 0.1, 5, None, "E"),
+    ("cartao_logo", 0, 13, None, "F"),
 ]
 TEXTO = 1.7  # segundo do plano parede_abre em que a mensagem entra
 

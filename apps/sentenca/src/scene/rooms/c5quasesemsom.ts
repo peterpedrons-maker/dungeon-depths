@@ -244,7 +244,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 1.4, altoS: 0.8 }), ROCHA));
   B.flush(kit);
   const { pingo } = arteQuaseSemSom(kit, U, FOGOS, {
-    caixa: SALA.caixa, H, pat: PAT, esc: ESC, porta: SALA.mundo.saida.x, entrada: SALA.mundo.entrada.z, verga: { y: 3.6, meia: 1.95 }, nicho: [C11.nicho[0], C11.nicho[1]],
+    caixa: SALA.caixa, H, pat: PAT, esc: ESC, porta: SALA.mundo.saida.x, entrada: SALA.mundo.entrada.z, verga: { y: 3.6, meia: 3.2 }, nicho: [C11.nicho[0], C11.nicho[1]],
     linha: { z0: SALA.nichos.x - 0.6, z1: SALA.nichos.y + 0.6, y: L.y }, alturas: [2.65, 3.55, 4.45, 5.35],
   }, boxes, rects);
   for (const m of INV.flush(kit)) {

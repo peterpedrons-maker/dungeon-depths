@@ -2,7 +2,8 @@
 // atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM; na 3ª (cap. 5), à esquerda das duas, a
 // Casa partida e a fila que volta com os baldes cheios; na 4ª (cap. 6), embaixo, ao alcance da mão dele, a parede com o
 // ponto no risco e a mesa com o dado parado; na 5ª (cap. 6), do outro lado dele, um banco de três pés, vazio, com o pano dobrado em cima. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
-import { circle, sun, type CItem } from './muralgiz';
+import { chapa, gente, massa } from './muralgente';
+import { circle, sun, type CItem, type MItem } from './muralgiz';
 
 export const MURAL_W = 60;
 export const MURAL_H = 36;
@@ -61,11 +62,11 @@ export function muralBoca(): CItem[] {
   ];
 }
 // a Casa partida, à direita, e a fila que se afasta dela com os baldes cheios (o último quadro do filme, ui/conto/baldes2.ts)
-export function muralBaldes(): CItem[] {
+export function muralBaldes(): MItem[] {
   const gy = 30;
   // a Casa de quina, com a mordida no alto da quina da frente (o que a estrela levou)
   const [ax, bx, cx, h] = [34, 44, 56, 19];
-  const itens: CItem[] = [
+  const itens: MItem[] = [
     { p: [[bx - 4.5, gy - h - 0.6], [ax, gy - h - 1.8], [ax, gy - 2.6], [bx, gy], [cx, gy - 3], [cx, gy - h - 2.4], [bx + 5.5, gy - h - 0.4]] },
     { p: [[bx - 4.5, gy - h - 0.6], [bx - 3, gy - h + 3.6], [bx - 1.2, gy - h + 4.2], [bx, gy - h + 8], [bx + 1.8, gy - h + 5.2], [bx + 3.4, gy - h + 4.6], [bx + 5.5, gy - h - 0.4]] },
     { p: [[ax, gy - h - 1.8], [bx + 1.5, gy - h - 5], [cx, gy - h - 2.4]] },
@@ -77,19 +78,17 @@ export function muralBaldes(): CItem[] {
     { dot: [bx + 3.2, gy - 5.4, 0.95] },
     { p: [[2, gy + 2.6], [58, gy + 2.6]] },
   ];
-  // a fila: cada um com o balde na mão, virado para longe da Casa
-  for (let i = 0; i < 3; i++) {
-    const x = 7.5 + i * 10.5;
+  // a fila: cada um com o balde na mão, virado para longe da Casa (§324: a gente dos filmes)
+  const R = [{ saia: 0.27, cabelo: 'coque', cheio: 0.7 }, { saia: 0.12, cabelo: 'curto', cheio: 0.5 }, { saia: 0.27, cabelo: 'tranca', cheio: 0.62 }] as const;
+  R.forEach((r, i) => {
+    const x = 8 + i * 10.6;
     const y = gy + 2.4;
-    itens.push(
-      { p: circle(x, y - 16, 2, 2.2, 9), c: true },
-      { p: [[x, y - 13.6], [x - 2.4, y - 5], [x + 2.4, y - 5], [x, y - 13.6]] }, // (o corpo, de um risco só)
-      { p: [[x - 1, y - 5], [x - 2.2, y]] },
-      { p: [[x + 1, y - 5], [x + 2.4, y]] },
-      { p: [[x, y - 12], [x - 4.6, y - 7.4]] }, // (o braço, até a alça)
-      { p: [[x - 6.6, y - 6.4], [x - 6, y - 1.8], [x - 3.8, y - 1.8], [x - 3.2, y - 6.4], [x - 6.6, y - 6.4]] },
-    );
-  }
+    const h = [18.4, 19.6, 18][i];
+    const m = [x - 0.2 * h, y - 0.42 * h];
+    itens.push(gente(x, y, h, { le: [-15, -6], ld: [12, 22], be: [0, 0], bd: [16, 4], inc: 3 }, { rosto: -1, det: 23.5, fio: 0.5, ...r, pegaE: [m[0], m[1], 1] }), {
+      v: [{ p: [[m[0] - 2, m[1] + 3], [m[0], m[1] + 0.4], [m[0] + 2, m[1] + 3]], c: true, e: 0.6 }, ...massa([chapa([[m[0] - 2.3, m[1] + 3], [m[0] + 2.3, m[1] + 3], [m[0] + 1.7, m[1] + 7], [m[0] - 1.7, m[1] + 7]], 0)], 0.9, { fio: 0.6 })],
+    });
+  });
   return itens;
 }
 // a parede, com o risco e o ponto já nele, e a mesa com o dado em cima (o que ficou do filme, ui/conto/perguntar*.ts). Menor que os outros (o vão ao

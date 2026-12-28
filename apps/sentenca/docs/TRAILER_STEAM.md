@@ -1,8 +1,11 @@
 # O trailer da Steam (28/12)
 
+**A 3ª versão (28/12):** até o fim dos lugares, o Pedro gostou («até o segundo 54 o trailer estava legal»). O que vinha depois caiu (a volta à mesma parede, a música que afinava, o corte). Agora, a pedido dele: o corredor que
+desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
+assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.
+
 **A ideia (2ª versão, 28/12): o trailer mostra alguém DECIFRANDO, e errando.** O jogador para diante de uma parede toda escrita; por cima dela, «Você ainda não sabe ler isto.». Ele anota
-palpites no caderno, e os palpites aparecem na parede, embaixo de cada símbolo («boca?», «uma porta?»); depois descobre que errou e troca. Vêm as faces, os lugares, e no fim ele volta à mesma parede, agora
-anotada, e TENTA: o dado voa para o braseiro, e o corte vai para o preto. **Nenhuma anotação do trailer é o sentido certo de um símbolo** e nenhum plano mostra a solução de uma sala. ~69 s; 1920 × 1080, 60 quadros
+palpites no caderno, e os palpites aparecem na parede, embaixo de cada símbolo («boca?», «uma porta?»); depois descobre que errou e troca. Vêm as faces, os lugares, e no fim o corredor que se desfaz em escrita, até o branco de onde nasce o nome. **Nenhuma anotação do trailer é o sentido certo de um símbolo** e nenhum plano mostra a solução de uma sala. ~69 s; 1920 × 1080, 60 quadros
 por segundo na versão final, uma por idioma (pt, en, es). Tem de funcionar **mudo**.
 
 **Por que a 1ª versão caiu (Pedro, 28/12):** «voce ja deu resposta de algumas coisas, mostrou alguns puzzles que acho que não são os melhores»; a mensagem tinha de vir logo depois de uma parede com inscrições; numa
@@ -10,7 +13,7 @@ parte o dado estava fora da mão; faltava «o jogador encarando uma frase na par
 gravação em pixels grossos demais: agora o tamanho «fino», 360 linhas, a 30 ou 60 quadros).
 
 **Regras.** Só o jogo de verdade, pelos olhos do jogador (a mão com o dado, o olhar com mola, o andar do analógico; nada de câmera em trilho nem
-cena inventada: `docs/TRAILER_ROTEIRO.md`, as versões 1 a 4). **Fica de fora:** o Juiz e todo o capítulo 7, os finais, a 6ª face (Atravessar), que
+cena inventada: `docs/TRAILER_ROTEIRO.md`, as versões 1 a 4). **Fica de fora:** o Juiz e todo o capítulo 7 (menos o corredor da descida, pedido do Pedro, que se corta no branco), os finais, a 6ª face (Atravessar), que
 a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qualquer solução de puzzle inteira.
 
 **A ordem de agora** está em `tools/trailer/steam/lista.py`, em BATIDAS: a música (`musica.py`, escrita nota a nota com os instrumentos do jogo, 96 por minuto) e a montagem (`monta.py`) leem a mesma lista, e todo corte cai no

@@ -8,6 +8,7 @@
 // do traço: o desenho TALHADO e caiado dos relevos, que continua talhado, só que com a mesma mão).
 // Unidades: as salas usam 40 unidades por metro e 3 px por unidade (120 px por metro: de 2 a 3 m, o traço grosso tem ~2 px na tela do jogo).
 import * as THREE from 'three';
+import type { VItem } from '../ui/conto/vivo';
 import { chaikin, chalkDot, CHALK_RGB, DUST_RGB, hash, rnd, type Plot } from './chalkdraw';
 
 export interface CStroke {
@@ -21,6 +22,11 @@ export interface CDot {
   dot: [number, number, number]; // x, y, raio
 }
 export type CItem = CStroke | CDot;
+// (DESIGN.md §324) a MASSA: gente e coisas cheias de giz, com as formas dos filmes do Contador (`ui/conto/gente.ts`; quem as faz é `muralgente.ts`)
+export interface CMassa {
+  v: VItem[];
+}
+export type MItem = CItem | CMassa;
 
 // ── as formas ──
 const rad = (a: number) => (a * Math.PI) / 180;
@@ -577,6 +583,8 @@ export interface MuralOpt {
   tone?: number; // quanto o giz devolve da luz (0,7 nas paredes das salas, como os desenhos de `chalkTexture`)
   pedra?: [number, number, number]; // a cor da laje
   traco?: number; // a largura do traço comum, em px (padrão 2; o fino tem um a menos, o grosso um a mais)
+  campo?: number; // (§324; sem laje) o campo do desenho REBAIXADO na pedra da tábua: quanto ele a escurece (0..1). Sem linha nenhuma em volta (moldura talhada = confirmado)
+  longe?: boolean; // (§324) visto de longe, cada ponto da tela pega a média do que cobre: não chuvisca quando se anda (de perto, o pixel nítido de sempre)
   gasto?: number; // 0..1: quanto do giz o tempo levou (esfregões tortos, como os desenhos apagados de `chalkdraw.ts`)
 }
 // os pedaços de um tracejado: `on` px riscados, `off` px de vão
@@ -603,8 +611,68 @@ function dashes(pts: number[][], on: number, off: number): number[][][] {
   if (cur.length > 1) out.push(cur);
   return out;
 }
+// ── a MASSA (§324) ── o cheio dos filmes, para uma parede vista de longe: em vez de um grão que é giz ou nada (na parede, o pixel da tela não é o do desenho, e
+// o grão vira chuvisco), cada forma tem o SEU tom liso, entre o fundo do sulco (0) e o giz (1). Os códigos na folha: ESCURO + 0..NIV
+const FUNDO_RGB = [21, 17, 15]; // (o fundo do sulco)
+const ESCURO = 10;
+const NIV = 24;
+const TOM_V: Record<number, number> = { [-2]: 0, [-1]: 0.7, 0: 0.86, 1: 0.93, 2: 1, 3: 1, 4: 0.5, 5: 0.7 }; // (os tons de vivo.ts, para o nível; −2 = o fundo do sulco)
+function pintaMassa(tone: Int8Array, W: number, H: number, sc: number, v: VItem[]) {
+  const poe = (x: number, y: number, c: number) => {
+    if (x >= 0 && y >= 0 && x < W && y < H) tone[y * W + x] = c;
+  };
+  const nivel = (k: number, t?: number) => ESCURO + Math.round(Math.min(1, k * (t === undefined ? 1 : (TOM_V[t] ?? 1))) * NIV);
+  for (const it of v) {
+    if ('f' in it) {
+      const P = it.f;
+      const c = nivel(it.k, it.t);
+      // (cada lado da forma dá um cruzamento a cada linha que atravessa; depois, enche-se entre eles, dois a dois)
+      let y0 = H;
+      let y1 = -1;
+      for (const q of P) {
+        const y = q[1] * sc;
+        if (y < y0) y0 = Math.max(0, Math.floor(y));
+        if (y > y1) y1 = Math.min(H - 1, Math.ceil(y));
+      }
+      if (y1 < y0) continue;
+      const xs: number[][] = Array.from({ length: y1 - y0 + 1 }, () => []);
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        const [a, b] = P[i][1] < P[j][1] ? [P[i], P[j]] : [P[j], P[i]];
+        const [ya, yb] = [a[1] * sc, b[1] * sc];
+        if (ya === yb) continue;
+        const m = ((b[0] - a[0]) * sc) / (yb - ya);
+        for (let y = Math.max(y0, Math.ceil(ya - 0.5)); y + 0.5 < yb && y <= y1; y++) xs[y - y0].push(a[0] * sc + (y + 0.5 - ya) * m);
+      }
+      for (let y = y0; y <= y1; y++) {
+        const l = xs[y - y0];
+        if (l.length > 2) l.sort((m, n) => m - n);
+        for (let i = 0; i + 1 < l.length; i += 2) {
+          const [m, n] = l[i] < l[i + 1] ? [l[i], l[i + 1]] : [l[i + 1], l[i]];
+          tone.fill(c, y * W + Math.max(0, Math.min(W, Math.round(m))), y * W + Math.max(0, Math.min(W, Math.round(n))));
+        }
+      }
+    } else if ('dot' in it) {
+      const R = Math.max(0.6, it.dot[2] * sc);
+      const [cx, cy] = [it.dot[0] * sc, it.dot[1] * sc];
+      for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= R * R + 0.3) poe(x, y, nivel(1, it.t));
+    } else if ('p' in it) {
+      const p = it.c ? chaikin(it.p) : it.p;
+      const s = Math.max(1, Math.round((it.fino ? 0 : (it.e ?? 0.6)) * sc));
+      const c = it.apaga ? ESCURO + 1 : nivel(0.94, it.t);
+      for (let k = 1; k < p.length; k++) {
+        const [x0, y0, x1, y1] = [p[k - 1][0] * sc, p[k - 1][1] * sc, p[k][0] * sc, p[k][1] * sc];
+        const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+        for (let i = 0; i <= n; i++) {
+          const x = Math.round(x0 + ((x1 - x0) * i) / n - s / 2);
+          const y = Math.round(y0 + ((y1 - y0) * i) / n - s / 2);
+          for (let yy = y; yy < y + s; yy++) for (let xx = x; xx < x + s; xx++) poe(xx, yy, c);
+        }
+      }
+    }
+  }
+}
 // o desenho inteiro num canvas (RGBA)
-export function muralCanvas(items: CItem[], o: MuralOpt): HTMLCanvasElement {
+export function muralCanvas(items: MItem[], o: MuralOpt): HTMLCanvasElement {
   const sc = o.ppu ?? 3;
   const W = Math.max(8, Math.round(o.w * sc));
   const H = Math.max(8, Math.round(o.h * sc));
@@ -613,14 +681,15 @@ export function muralCanvas(items: CItem[], o: MuralOpt): HTMLCanvasElement {
   const gasto = o.gasto ?? 0;
   const traco = o.traco ?? 2;
   const tone = new Int8Array(W * H).fill(-2);
+  const levou = (px: number, py: number) => {
+    const streak = 0.55 + 0.45 * Math.sin(px * 0.13 + py * 0.5 + seed) * Math.sin(py * 0.21 - px * 0.05);
+    return hash(px + seed * 31, py * 3 + 7) < gasto * (0.55 + 0.6 * streak);
+  };
   const plot: Plot = (px, py, k) => {
     if (px < 0 || py < 0 || px >= W || py >= H) return;
-    if (gasto > 0) {
-      const streak = 0.55 + 0.45 * Math.sin(px * 0.13 + py * 0.5 + seed) * Math.sin(py * 0.21 - px * 0.05);
-      if (hash(px + seed * 31, py * 3 + 7) < gasto * (0.55 + 0.6 * streak)) return;
-    }
+    if (gasto > 0 && levou(px, py)) return;
     const i = py * W + px;
-    if (tone[i] >= k && tone[i] > -2) return;
+    if (tone[i] >= k && tone[i] > -2 && tone[i] < ESCURO) return; // (por cima de uma massa, o traço risca sempre)
     tone[i] = k;
   };
   const J = 0.95 / sc; // o tremor de mão (~1 px)
@@ -649,6 +718,10 @@ export function muralCanvas(items: CItem[], o: MuralOpt): HTMLCanvasElement {
     }
   };
   for (const it of items) {
+    if ('v' in it) {
+      pintaMassa(tone, W, H, sc, it.v);
+      continue;
+    }
     if ('dot' in it) {
       const cx = (it.dot[0] + (rr() - 0.5) * J * 0.5) * sc;
       const cy = (it.dot[1] + (rr() - 0.5) * J * 0.5) * sc;
@@ -678,11 +751,37 @@ export function muralCanvas(items: CItem[], o: MuralOpt): HTMLCanvasElement {
   const base = o.pedra ?? [82, 78, 80];
   // as manchas largas da laje (a pedra não é chapada)
   const blobs = Array.from({ length: 6 }, () => [rr() * W, rr() * H, 14 + rr() * 30, rr() < 0.5 ? -1 : 1]);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      const q = i * 4;
+  // (a cor de cada nível da massa, feita uma vez; e uma linha de cada vez, que é o que o navegador acelera depressa: isto corre ao abrir o jogo)
+  const niveis = Float32Array.from({ length: (NIV + 1) * 3 }, (_, n) => FUNDO_RGB[n % 3] + ((CHALK_RGB[2][n % 3] * 255 * k0 - FUNDO_RGB[n % 3]) * Math.floor(n / 3)) / NIV);
+  const [b0, b1, b2] = base;
+  const sulco = !!o.sulco;
+  const campo = o.campo ?? 0;
+  const linha = (y: number) => {
+    const na = laje ? blobs.filter((b) => ((y - b[1]) * 1.3) ** 2 < b[2] * b[2]) : [];
+    let i = y * W;
+    let q = i * 4;
+    for (let x = 0; x < W; x++, i++, q += 4) {
       const k = tone[i];
+      if (k >= ESCURO) {
+        // (a massa: o giz esfregado na pedra, com o grão dela; no giz solto, sem sulco, o escuro é a própria parede)
+        if (!laje && !sulco && k < ESCURO + 4) continue;
+        const g = k === ESCURO ? 1 : 1 + (hash(x * 3 + seed, y * 5 + 2) - 0.5) * 0.16 + (hash((x >> 1) + 9, (y >> 1) + seed) - 0.5) * 0.12;
+        const n = (k - ESCURO) * 3;
+        d[q] = niveis[n] * g;
+        d[q + 1] = niveis[n + 1] * g;
+        d[q + 2] = niveis[n + 2] * g;
+        d[q + 3] = 255;
+        if (gasto > 0) {
+          // (gasta: a pedra volta, em esfregões tortos, e o sulco se enche de pó; nada de furos)
+          const w = Math.min(0.85, gasto * (0.9 + 1.5 * Math.sin(x * 0.045 + y * 0.11 + seed) * Math.sin(y * 0.07 - x * 0.02) + (hash((x + y) >> 2, seed + ((x - y) >> 4)) < 0.16 ? 1.1 : 0)));
+          if (w > 0) {
+            d[q] += (b0 - d[q]) * w;
+            d[q + 1] += (b1 - d[q + 1]) * w;
+            d[q + 2] += (b2 - d[q + 2]) * w;
+          }
+        }
+        continue;
+      }
       if (k > -2) {
         const col = k < 0 ? DUST_RGB : CHALK_RGB[k];
         d[q] = col[0] * 255 * k0;
@@ -692,37 +791,52 @@ export function muralCanvas(items: CItem[], o: MuralOpt): HTMLCanvasElement {
         continue;
       }
       // o sulco: a sombra do corte (o pixel de cima à esquerda é traço)
-      if (o.sulco && x > 0 && y > 0 && tone[i - W - 1] >= 0) {
+      if (sulco && x > 0 && y > 0 && tone[i - W - 1] >= 0 && tone[i - W - 1] < ESCURO) {
         d[q] = 21;
         d[q + 1] = 17;
         d[q + 2] = 15;
         d[q + 3] = 255;
         continue;
       }
-      if (!laje) continue;
+      if (!laje) {
+        // (o campo: os cantos cortados; junto da beira de cima e da esquerda, a sombra do degrau)
+        if (campo > 0 && Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y) > 7) {
+          d[q] = 16;
+          d[q + 1] = 13;
+          d[q + 2] = 12;
+          d[q + 3] = 255 * Math.min(0.95, campo * (y < 3 || x < 2 ? 1.6 : 1));
+        }
+        continue;
+      }
       let m = 0.97 + (hash((x >> 1) * 3 + seed, (y >> 1) * 7 + 5) - 0.5) * 0.07;
-      for (const [bx, by, br, sg] of blobs) {
-        const dd = Math.hypot(x - bx, (y - by) * 1.3) / br;
-        if (dd < 1) m += sg * 0.05 * (1 - dd);
+      for (let n = 0; n < na.length; n++) {
+        const z = na[n];
+        const a = x - z[0];
+        const b = (y - z[1]) * 1.3;
+        const q2 = a * a + b * b;
+        if (q2 < z[2] * z[2]) m += z[3] * 0.05 * (1 - Math.sqrt(q2) / z[2]);
       }
       // a quina de cima e da esquerda pega a luz; a de baixo e a da direita, na sombra (a laje sai um dedo da parede)
       if (y === 0 || x === 0) m *= 1.32;
       else if (y === H - 1 || x === W - 1) m *= 0.5;
       else if (y === H - 2 || x === W - 2) m *= 0.78;
-      d[q] = Math.min(255, base[0] * m);
-      d[q + 1] = Math.min(255, base[1] * m);
-      d[q + 2] = Math.min(255, base[2] * m);
+      d[q] = b0 * m; // (o canal corta em 255 sozinho)
+      d[q + 1] = b1 * m;
+      d[q + 2] = b2 * m;
       d[q + 3] = 255;
     }
+  };
+  for (let y = 0; y < H; y++) linha(y);
   g.putImageData(img, 0, 0);
   return c;
 }
-// a textura de um mural (pixel nítido, sem mipmap)
-export function muralTexture(items: CItem[], o: MuralOpt) {
-  const t = new THREE.CanvasTexture(muralCanvas(items, o));
+// a textura de um desenho já pintado: o pixel nítido; `longe` = com as reduções dele, para a distância
+export function texturaDe(cv: HTMLCanvasElement, longe = false) {
+  const t = new THREE.CanvasTexture(cv);
   t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
+  t.minFilter = longe ? THREE.NearestMipmapLinearFilter : THREE.NearestFilter;
+  t.generateMipmaps = longe;
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+export const muralTexture = (items: MItem[], o: MuralOpt) => texturaDe(muralCanvas(items, o), o.longe);

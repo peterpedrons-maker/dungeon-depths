@@ -391,7 +391,7 @@ export function buildC2Mirante(ctx: Ctx): Room {
   // o oeste tem a esquerda no sul (+z)
   {
     const SZ = 0.24;
-    const r = achadoRelief(kit, B, M, 'pena', { x: X0, y: MURAL.y, z: MURAL.z, nx: 1, nz: 0, w: MURAL.w, words: ['igual'], wordSize: SZ, tone: 0.42, age: 0.3, seed: 311 });
+    const r = achadoRelief(kit, B, M, 'pena', { x: X0, y: MURAL.y, z: MURAL.z, nx: 1, nz: 0, w: MURAL.w, words: ['igual'], wordSize: SZ, tone: 0.56, age: 0.3, seed: 311 });
     boxes.push(r.box);
     rects.push(r.rect);
     const h = (MURAL.w * 100) / 160;

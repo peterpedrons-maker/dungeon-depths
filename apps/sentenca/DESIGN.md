@@ -14384,3 +14384,31 @@ O jogo continua sem traduzir nada: é a letra do jogador, certa ou errada. A op�
 
 **A placa.** A placa do Peso, afundada, parava com a face de cima exatamente no plano do piso, e as duas pedras disputavam os mesmos pontos (piscava quando o jogador andava). Ela agora desce 1,2 cm a menos à vista (`LAJE`, `pesoFisica.ts`); a
 física (o que pisa, o que cai) não mudou.
+
+## 324. Os murais com a gente de hoje (cenógrafo, v447, 28/12)
+O Pedro perguntou pelo mural da primeira gema. O do §229 usava o boneco de linha, e a gente dos filmes do Contador (§263) passou-lhe muito à frente. Agora os murais das salas têm **a mesma gente**: corpo inteiro num bloco só, com roupa, cabelo e rosto.
+
+**Como.** `src/scene/muralgente.ts` chama a `figura` de `ui/conto/gente.ts` (que não mudou: filmes, prólogo e finais ficam iguais) e fecha o corpo com o contorno e o sulco de uma parede. O pintor (`muralgiz.ts`) ganhou a **massa**: em vez do grão do
+filme, que na parede chuvisca, cada forma tem um tom liso (a pele clara, a roupa média, o cabelo escuro). O campo da laje ficou mais escuro, para a figura saltar dele. De longe a textura usa as suas reduções (`longe`): não cintila ao andar. O giz
+continua em 0,74. Nos relevos do capítulo 2 o fundo do desenho foi **rebaixado na pedra** (`campo`), sem linha nenhuma em volta (linha = confirmado), e a cal foi acertada pela luz de cada sala: FAZER 0,48, PENA 0,56 e o JULGAR da Lousa de Giz 0,62 subiram; o JULGAR da Balança Grande, sob a tocha, desceu a 0,38 (com a forma cheia, lia como escrita acesa).
+
+**Refeitos** (o que cada um mostra é o da tabela do §229): CONTÁVEIS da Cisterna, ANTES · AGORA · DEPOIS, DIZER, MENTIR, ESCREVER, LER, ESCRIVÃO (as mesmas formas, nada a mais), SENTENÇA, SALA, CASA; CRIME, PENA, JULGAR, FAZER, os dois do banco (cap. 5);
+a estrela de Entulho (a Casa também ficou cheia); a fila dos baldes que o Contador deixa na praça.
+**Ficaram:** os que não têm gente e são de puzzle (a Aula, o encaixe, a balança da Lei Pequena, o E), os outros quatro riscos do Contador, e os desenhos a giz dos condenados (§80), que são de outra mão.
+
+**O tempo:** todos juntos nascem mais depressa do que antes (três medições alternadas no mesmo computador: 189 a 234 ms antes, 151 a 173 ms agora), porque o pintor ficou mais rápido. A gente dos filmes passou a vir no pacote de entrada do jogo,
+uns 35 KB a mais (sem comprimir), que antes só chegavam com o primeiro filme.
+
+## 325. A laje das frases no lugar da moldura de fio (v447, 28/12, pedido do Pedro)
+O Pedro, sobre a primeira cena do trailer (a parede do Tribunal dos Rumores): «achei meio confusa até mesmo quando joguei» e «a frase dos glifos na parede possui uma "borda" estranha». Tinha razão: a frase confirmada, o parágrafo e o rótulo
+levavam uma moldura de fio de cal, do mesmo traço dos glifos, solta por cima dos tijolos, e nesta língua a linha em volta de um símbolo muda o sentido dele.
+
+Agora é **pedra**: uma laje cortada encostada na parede, com a escrita dentro (`src/scene/lajeFrase.ts`, usada por `inscription.ts` e `rooms/fire.ts`). A cal ficou só para a escrita, a frase descansa numa superfície calma e lê-se de longe. A
+gramática do mundo continua: a **confirmada** está numa laje inteira, de quinas vivas, com um sulco cego em volta (da cor da pedra, nunca da cal, e que não acende com a frase); o **boato** está numa laje lascada e rachada, sem sulco; o **rótulo** de um
+pedestal é um ladrilho. O parágrafo do Tribunal, que era boato e tinha moldura de confirmado, passou a dizer a coisa certa. Posições, tamanhos, tochas e soluções não mudaram. Vale no jogo inteiro (55 lugares na 1ª metade, 16 na 2ª, conferidos por foto).
+
+**Achado no caminho.** Em duas portas do capítulo 5 o relevo da parede cobria o primeiro e o último símbolo da frase: **Cinza Fria** (a pedra lisa reservada era mais estreita que a frase, e uma costela da abóbada ficava na frente: ela andou 0,95 m e a
+frase ficou um pouco menor) e **Quase Sem Som** (a reserva alargada). O texto não mudou.
+
+**O realce de mira das frases que se acendem** (`src/scene/burnline.ts`) também era um fio: um retângulo dourado que pulsava em volta da frase sob a mira do Fogo e sobrava para fora da laje. Saiu. Agora a própria escrita
+esquenta (o marfim vira brasa, sem pulsar), e a mira continua a virar chama: sabe-se qual frase é, sem caixa nenhuma. Continua a valer a regra do §58: o brilho fica só no desenho.

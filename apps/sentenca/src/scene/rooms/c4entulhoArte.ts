@@ -19,7 +19,8 @@ import { blocoGeo, type C4Mats } from './c4kit';
 import { mergeInto, rockSheet } from '../rocha';
 import { crackTexture } from '../textures';
 import type { LuzFria } from '../luzfria';
-import { estrelaCadente, ground, house3d, moldura, muralTexture, person, type CItem } from '../muralgiz';
+import { circle, estrelaCadente, house3d, muralTexture, type CItem, type MItem } from '../muralgiz';
+import { chaoCheio, gente, molduraCheia } from '../muralgente';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -90,7 +91,7 @@ function topoMadeira() {
 const MW = 80;
 const MH = 80;
 const ESTRELA: [number, number] = [30, 25];
-function muralEstrela(): CItem[] {
+export function muralEstrela(): MItem[] {
   const GY = 66;
   const CASA = { x: 43, s: 22, dx: 9, dy: 6 };
   const pt = (x: number, y: number, r = 0.5): CItem => ({ dot: [x, y, r] });
@@ -98,15 +99,23 @@ function muralEstrela(): CItem[] {
   // direção dele segue para o canto de cima da Casa, onde ela vai bater (ainda não bateu: nenhum clarão)
   const rabo = estrelaCadente(3, 5, ESTRELA[0] - 1.6, ESTRELA[1] - 1.0, 0.8).slice(5);
   return [
-    ...moldura(MW, MH, 1.2, 2.2, 1.4),
-    ...ground(3, 77, GY),
+    molduraCheia(MW, MH),
+    chaoCheio(3, 77, GY - 0.2),
     // a Casa (o dado grande: UM em cima, DOIS na frente, TRÊS no lado), em pé, apagada
+    // (§324: as três faces cheias, cada uma com o seu tom, e os furos escuros)
+    { v: [
+      { f: [[43, GY], [43, 44], [65, 44], [65, GY]], k: 0.4 },
+      { f: [[43, 44], [52, 38], [74, 38], [65, 44]], k: 0.6 },
+      { f: [[65, 44], [74, 38], [74, 60], [65, GY]], k: 0.2 },
+      ...[[48.5, 49.5, 1.7, 1.7], [59.5, 60.5, 1.7, 1.7], [58.5, 41, 2.7, 1.2]].map(([x, y, rx, ry]) => ({ f: circle(x, y, rx, ry, 14), k: 0 })),
+    ] },
     ...house3d(CASA.x, GY, CASA.s, CASA.dx, CASA.dy, { front: 2, top: 1, side: 3 }),
     // os Contáveis: de braços para cima, um apontando, uma criança; todos virados para ela
-    ...person(9.5, GY, 15, { la: [150, 166], ra: [146, 162] }),
-    ...person(19.5, GY, 15.6, { la: [18, 8], ra: [138, 150] }),
-    ...person(29, GY, 15.2, { la: [154, 170], ra: [150, 164] }),
-    ...person(36, GY, 8.6, { la: [148, 164], ra: [152, 168] }), // (a criança)
+    // (§324: a gente dos filmes, com roupa e corpo inteiro)
+    gente(9.5, GY, 17, { le: [-9, -4], ld: [9, 3], be: [-142, -164], bd: [138, 158], inc: -4, cab: -14 }, { det: 23.5, fio: 0.44, rosto: 1, saia: 0.27, listras: 2, cabelo: 'coque', cheio: 0.7 }),
+    gente(19.5, GY, 17.6, { le: [-10, -4], ld: [10, 2], be: [-14, 6], bd: [146, 156], inc: -3, cab: -14 }, { det: 23.5, fio: 0.44, rosto: 1, saia: 0.12, listras: 1, cabelo: 'curto', cheio: 0.46 }),
+    gente(29.4, GY, 17.2, { le: [-10, -4], ld: [10, 3], be: [-150, -168], bd: [146, 166], inc: -2, cab: -12 }, { det: 23.5, fio: 0.44, rosto: 1, saia: 0.12, listras: 2, cabelo: 'curto', barba: true, cheio: 0.66 }),
+    gente(37, GY, 10.6, { le: [-8, -3], ld: [8, 3], be: [-142, -160], bd: [140, 158], inc: 3, cab: 10 }, { det: 23.5, fio: 0.38, rosto: -1, crianca: true, saia: 0.16, listras: 1, cabelo: 'curto', cheio: 0.5 }), // (a criança)
     // as estrelas que ficaram no céu (só pontos)
     pt(10, 14, 0.55),
     pt(21, 7.5, 0.5),
@@ -334,7 +343,7 @@ export function arteEntulho(o: ArteEntulho) {
     const geo = mural.geometry as THREE.PlaneGeometry;
     const w = geo.parameters.width;
     const h = geo.parameters.height;
-    const tex = muralTexture(muralEstrela(), { w: MW, h: MH, seed: 4401, fundo: 'laje', sulco: true, tone: 0.8, traco: 3, pedra: [76, 70, 62], gasto: 0.1 });
+    const tex = muralTexture(muralEstrela(), { w: MW, h: MH, seed: 4401, fundo: 'laje', sulco: true, tone: 0.8, traco: 3, pedra: [62, 57, 51], gasto: 0.1, longe: true });
     mural.material = new THREE.MeshLambertMaterial({ map: tex });
     // (o plano olha para −x; o u da textura corre para +z, da esquerda para a direita de quem olha)
     const zc = mural.position.z - w / 2 + (ESTRELA[0] / MW) * w;

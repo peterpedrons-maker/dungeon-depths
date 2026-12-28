@@ -121,7 +121,7 @@ As chamas **se apagam sozinhas** e o tamanho do braseiro diz quanto duram. A por
 - **Dificuldade: 4 de 10.**
 
 ## Sala 8 — O Que a Casa Confirma  (ACENDER · CONFIRMADO)  — NÍVEL 5, refeita em duas partes (`tools/verify_confirma.mjs`)
-**Parte 1 — as marcas (numa lousa).** Na 1ª câmara, uma lousa de fogo e, acima dela, duas frases: «ACENDER QUATRO **CONFIRMADO**» (talhada, com moldura) e «ACENDER TRÊS **BOATO**» (gasta). Quem escreve **TRÊS** vê a Casa **apagar a lousa** e o glifo BOATO **piscar**. **Solução: escreva QUATRO (os quatro cantos)**: o glifo CONFIRMADO acende e a **grade** se abre. Junto da grade, no chão, uma **folha arrancada** dela ("Acho que o risquinho com o ponto em cima quer dizer 'é verdade'. O outro, 'dizem que'.").
+**Parte 1 — as marcas (numa lousa).** Na 1ª câmara, uma lousa de fogo e, acima dela, duas frases: «ACENDER QUATRO **CONFIRMADO**» (numa laje inteira, com o sulco em volta) e «ACENDER TRÊS **BOATO**» (gasta). Quem escreve **TRÊS** vê a Casa **apagar a lousa** e o glifo BOATO **piscar**. **Solução: escreva QUATRO (os quatro cantos)**: o glifo CONFIRMADO acende e a **grade** se abre. Junto da grade, no chão, uma **folha arrancada** dela ("Acho que o risquinho com o ponto em cima quer dizer 'é verdade'. O outro, 'dizem que'.").
 **Parte 2 — ANTES/DEPOIS.** Cinco frases curtas, cada uma com o soquete de brasa (uma prateleirinha) no começo, todas entre 1,3 m e 2,0 m de altura. Na parede direita são dois tabletes: «QUATRO DEPOIS DOIS» e «UM ANTES QUATRO» juntos, e «UM DEPOIS QUATRO» sozinho, mais perto da grade.
 **Como acender uma frase** (vale para todas as salas com frases acendíveis): com a face de **Fogo**, ponha a mira sobre a frase (ela ganha um contorno dourado e a mira vira o ícone de acender) e arremesse; ou **posicione** o dado na prateleira do começo dela. Apagada, a frase é de um branco meio amarelado (marfim), fosco, sem brilho; acesa, a luz corre pelos sulcos e os glifos brilham em dourado; apagada pela Casa, fica com fuligem por uns 2 s.
 | Parede | Frase | Marca |
@@ -553,7 +553,7 @@ vira para ela. O altar é o bloco de pedra encostado no fundo, à direita da por
 ### Sala 24 com ?duro=1 — O Tribunal duro: o veredito e o eco da lei  (`tools/verify_duro_tribunal.mjs`; `tribunalDuro` em `tribunal.ts`; `rooms/duro_cap1.json`; DESIGN.md §163)
 **Só com a chave `?duro=1`** (ou `?cap2=1`). Os cinco braseiros, o altar, a placa e a lei em cima do altar ficam (a lei agora com a marca: «DOIS BOATO
 IGUAL VERDADE CONFIRMADO»). As frases mudam:
-- **Confirmadas:** «PEQUENO ANTES GRANDE», talhada com moldura (parede direita, no meio); e **«UM ANTES GRANDE» só no escuro**: na parede esquerda, no
+- **Confirmadas:** «PEQUENO ANTES GRANDE», na laje lavrada (parede direita, no meio); e **«UM ANTES GRANDE» só no escuro**: na parede esquerda, no
   meio, um **quadro de frase vazio** (o da Antecâmara e da Memória) que mostra a frase em cal quando a Casa apaga a luz. Aqui não há soquete: o único
   escuro é o da recusa (como em O Escuro).
 - **Sete boatos que se acendem** (um soquete no começo de cada frase, como em O Que a Casa Confirma), em quatro tabletes:

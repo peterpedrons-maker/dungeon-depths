@@ -136,7 +136,8 @@ Regra: **cada decalque tem um porquê.** Se não dá para dizer por que está al
 ### 4.4b Os murais e os relevos com figura (o traço do Contador)
 Todo desenho de parede com figura (o que ensina uma palavra, o que conta uma história) usa **o traço do mural do Contador** (`DESIGN.md` §229;
 `src/scene/muralgiz.ts`, `src/scene/murais.ts`, `src/scene/achados.ts`), o mesmo da tela de carregamento:
-- **gente com pose**: o boneco de ampulheta (dois triângulos, cabeça redonda, braços e pernas de dois riscos), nunca o palito de cabeça quadrada;
+- **gente de verdade** (`DESIGN.md` §324, `src/scene/muralgente.ts`): a mesma dos filmes do Contador, corpo inteiro num bloco só, com roupa, cabelo
+  e rosto, em tons lisos (nunca o grão pontilhado, que na parede chuvisca) e com contorno; nunca mais o boneco de linha;
 - **as coisas da Casa com o desenho delas**: o braseiro (o pé, a haste com o nó, a bacia com a faixa riscada, as três línguas de fogo; apagado,
   só os carvões), o livro, a chave, o sino, a porta, a tábua de escrita;
 - **a faixa de dente de serra** em cima e embaixo do painel (nunca uma moldura em volta de uma palavra: essa é a marca de CONFIRMADO);

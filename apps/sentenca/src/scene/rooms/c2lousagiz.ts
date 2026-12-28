@@ -638,7 +638,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   // ══ O RELEVO DE JULGAR (o achado da palavra, textos.md §4; na parede do fundo, à esquerda da porta, longe do quadro) ══
   {
     const MU = SALA.mural;
-    const r = achadoRelief(kit, B, M, 'julgar', { x: MU.x, y: MU.y, z: Z0, nx: 0, nz: 1, w: MU.w, words: ['julgar'], wordSize: 0.26, tone: 0.5, age: 0.3, seed: 1341 });
+    const r = achadoRelief(kit, B, M, 'julgar', { x: MU.x, y: MU.y, z: Z0, nx: 0, nz: 1, w: MU.w, words: ['julgar'], wordSize: 0.26, tone: 0.62, age: 0.3, seed: 1341 });
     boxes.push(r.box);
     rects.push(r.rect);
   }

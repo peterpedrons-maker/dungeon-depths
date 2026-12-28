@@ -2,7 +2,7 @@
 """A MÚSICA DO TRAILER DA STEAM (docs/TRAILER_STEAM.md), escrita nota a nota com os instrumentos do jogo (public/audio/inst) e presa aos cortes:
 96 batidas por minuto, todo plano dura um número inteiro de batidas (lista.py), e cada parte do trailer é uma parte da música.
   python3 tools/trailer/steam/musica.py <saida.wav>
-Ré menor e o TEMA do jogo (lá, ré, mi, FÁ... mi, RÉ). Na abertura ele fica sem o fim; no fogo do fim, corta no meio; no logo, enfim, resolve."""
+Ré menor e o TEMA do jogo (lá, ré, mi, FÁ... mi, RÉ). Na abertura ele fica sem o fim; no nome do jogo, enfim, ele acaba."""
 import subprocess, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
@@ -72,6 +72,15 @@ def tambor(t, v, m=38):
 
 P = partes()  # {parte: (início, fim)} em segundos; e os inícios dos planos
 b = BT
+# ── Z · o dado acorda e fala: quase silêncio; só as duas primeiras notas do tema, uma vez para cada frase dele (o resto quem dá é a parede)
+if "Z" in P:
+    t0, t1 = P["Z"]
+    longa("voice_oohs", 50, t0, t1, 0.09, 1.2)
+    longa("contrabass", 38, t0 + 0.05, t1 + 0.4, 0.26, 1.6)
+    for x, ms in zip(P["falas"], ((69,), (69, 74), (76,))):
+        for i, m in enumerate(ms):
+            nota(x + i * b, "orchestral_harp", m, 0.42, r=1.2, verb=0.9, pan=-0.15)
+            nota(x + i * b, "celesta", m + 12, 0.07, r=1.2, verb=1, pan=0.2)
 # ── A · a parede: o vazio, o grave, e o tema que não termina
 t0, t1 = P["A"]
 longa("contrabass", 38, t0 + 0.05, t1, 0.48, 1.4)
@@ -146,35 +155,47 @@ for k, m, d in TEMA:
         nota(t0 + k * b, "string_ensemble_1", min(m, 74), 0.34, d * b - 0.15, 0.05, 0.4, -0.2, 0.8)
         nota(t0 + k * b, "french_horn", m - 12, 0.46, d * b - 0.15, 0.04, 0.4, 0.2, 0.8)
         nota(t0 + k * b, "glockenspiel", m + 12, 0.07, r=1, verb=0.9)
-# ── E · de volta à parede: a harpa sozinha; o arremesso; e o corte
+# ── E · o corredor que se desfaz em escrita: a mesma música do mundo, subindo sem parar até o branco
 t0, t1 = P["E"]
 nb = round((t1 - t0) / b)
-longa("contrabass", 38, t0, t1 - 0.3, 0.55, 0.3)
-for k, m in ((0, 69), (2, 74), (3, 76), (4, 77)):
-    nota(t0 + k * b, "orchestral_harp", m, 0.5, r=1.2, verb=0.9, pan=-0.15)
-for k in range(10):
-    nota(t1 - (10 - k) * b / 4, "timpani", 33, 0.04 + 0.028 * k, r=0.3)
-longa("string_ensemble_1", 69, t1 - 4 * b, t1 - 0.25, 0.22, 2.0)
-longa("string_ensemble_1", 70, t1 - 2 * b, t1 - 0.25, 0.2, 1.0)
-corte_seco = t1
-# ── F · o logo: o tema acaba
+AE = [(0, 34, [58, 62, 65, 70]), (3, 36, [60, 64, 67, 72]), (6, 33, [61, 64, 69, 73])]
+for i, (k, g, ac) in enumerate(AE):
+    ate = t0 + (AE[i + 1][0] if i + 1 < len(AE) else nb) * b
+    v = (0.85, 1.05, 1.3)[i]
+    tambor(t0 + k * b, 0.5 * v)
+    longa("contrabass", g, t0 + k * b, ate, 0.8 * v, 0.05)
+    coro("choir_aahs", ac, t0 + k * b, ate, 0.3 * v, 0.3)
+    coro("string_ensemble_1", ac[1:], t0 + k * b, ate, 0.21 * v, 0.3)
+    for h in range(int((ate - t0 - k * b) / b * 4 + 0.01)):  # a harpa corre, uma oitava mais alta a cada acorde
+        nota(t0 + k * b + h * b / 4, "orchestral_harp", (ac + [m + 12 for m in ac])[h % 8] + (12 if i == 2 else 0), 0.2 * v, r=0.7, pan=-0.4 + (h % 8) * 0.11, verb=0.7)
+for k, m, d in ((0, 70, 2), (2, 72, 1), (3, 72, 2), (5, 74, 1), (6, 76, nb - 6)):  # a trompa e as cordas sobem de grau em grau até a sensível
+    if k < nb:
+        nota(t0 + k * b, "string_ensemble_1", min(m, 74), 0.36, d * b - 0.1, 0.05, 0.4, -0.2, 0.8)
+        nota(t0 + k * b, "french_horn", m - 12, 0.5, d * b - 0.1, 0.04, 0.4, 0.2, 0.8)
+for k in range(24):  # o rufo
+    nota(t1 - (24 - k) * b / 8, "timpani", 33, 0.05 + 0.017 * k, r=0.3)
+# ── F · o branco e o nome: o golpe, e do som que sobra nasce o tema inteiro, uma nota para cada par de letras; ele acaba quando o fogo da cedilha acende
 t0, t1 = P["F"]
-x = t0 + b
-tambor(x, 0.85)
-nota(x, "tubular_bells", 62, 0.32, r=2.6, verb=1)
-coro("choir_aahs", [50, 57, 62], x, x + 6 * b, 0.26, 0.15)
-longa("contrabass", 38, x, x + 6 * b, 0.7, 0.05)
-for k, m in ((1, 76), (2, 74)):
-    nota(x + k * b, "orchestral_harp", m, 0.5, r=1.6, verb=0.9)
-nota(x + 2 * b, "celesta", 86, 0.16, r=1.6, verb=1)
-
-# o silêncio do corte: nada soa do fim de E até o logo (nem a sala)
-def cala(x):
-    i, j, k = int((corte_seco - 0.02) * SR), int((t0 + b) * SR), int(0.02 * SR)
-    x[:, i:i + k] *= np.linspace(1, 0, k)
-    x[:, i + k:j] = 0
-    return x
-
+tambor(t0, 0.95)
+nota(t0, "tubular_bells", 62, 0.3, r=2.6, verb=1)
+coro("choir_aahs", [50, 57, 62, 69], t0, t0 + 3.4 * b, 0.3, 0.05)
+longa("contrabass", 34, t0, t0 + 4 * b, 0.6, 0.05)
+coro("string_ensemble_1", [58, 62, 65], t0 + b, t0 + 4 * b, 0.15, 1.2)
+longa("contrabass", 33, t0 + 4 * b, t0 + 6 * b, 0.6, 0.2)
+coro("string_ensemble_1", [57, 61, 64], t0 + 4 * b, t0 + 6 * b, 0.17, 0.5)
+for k, m, d in ((1, 69, 1), (2, 74, 1), (3, 76, 1), (4, 77, 1.5), (5.5, 76, 0.5)):
+    nota(t0 + k * b, "orchestral_harp", m, 0.55, r=1.4, verb=0.9, pan=-0.15)
+    nota(t0 + k * b, "celesta", m + 12, 0.11, r=1.2, verb=1, pan=0.2)
+    nota(t0 + k * b, "french_horn", m - 12, 0.3, d * b - 0.1, 0.06, 0.4, 0.2, 0.8)
+x = t0 + 6 * b  # RÉ
+tambor(x, 0.8)
+nota(x, "tubular_bells", 62, 0.3, r=2.8, verb=1)
+nota(x, "orchestral_harp", 74, 0.55, r=1.8, verb=0.9)
+nota(x, "celesta", 86, 0.15, r=1.8, verb=1)
+coro("choir_aahs", [50, 57, 62, 65], x, x + 4.5 * b, 0.3, 0.12)
+coro("string_ensemble_1", [57, 62, 65], x, x + 5 * b, 0.17, 0.12)
+nota(x, "french_horn", 62, 0.38, 3.4 * b, 0.05, 1.4, 0.2, 0.8)
+longa("contrabass", 38, x, x + 5 * b, 0.75, 0.05)
 
 ir_n = int(2.6 * SR)
 tt = np.arange(ir_n) / SR
@@ -182,19 +203,11 @@ ir = rng.standard_normal((2, ir_n)) * np.exp(-tt * 2.6) * (1 - np.exp(-tt * 90))
 F_ = np.fft.rfftfreq(ir_n, 1 / SR)
 ir = np.fft.irfft(np.fft.rfft(ir) / (1 + (180 / np.maximum(F_, 1)) ** 4) / (1 + (F_ / 5200) ** 4), ir_n)
 ir /= np.sqrt((ir ** 2).sum(1, keepdims=True))
-antes, depois = sala.copy(), sala.copy()
-i = int((t0 + b) * SR) - 10
-antes[:, i:] = 0
-depois[:, :i] = 0
 NF = 1 << int(np.ceil(np.log2(N + ir_n)))
-rev = lambda s: np.fft.irfft(np.fft.rfft(s, NF) * np.fft.rfft(ir, NF), NF)[:, :N]
-mix = cala(seco.copy())
-r1 = rev(antes)
-r1[:, int(corte_seco * SR):] *= np.exp(-np.arange(N - int(corte_seco * SR)) / SR * 14)
-mix += 0.55 * (r1 + rev(depois))
+mix = seco + 0.55 * np.fft.irfft(np.fft.rfft(sala, NF) * np.fft.rfft(ir, NF), NF)[:, :N]
 mix = np.tanh(mix / np.percentile(np.abs(mix), 99.95) * 0.95) * 0.89
 n = int(TOTAL * SR)
 out = mix[:, :n]
-out[:, -int(1.5 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(1.5 * SR))) ** 2
+out[:, -int(2.8 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(2.8 * SR))) ** 2
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", sys.argv[1]], input=out.T.astype(np.float32).tobytes(), check=True)
 print(f"{TOTAL:.1f} s", {k: (tuple(round(q, 1) for q in v) if isinstance(v, tuple) else v) for k, v in P.items() if k != "cortesC"})

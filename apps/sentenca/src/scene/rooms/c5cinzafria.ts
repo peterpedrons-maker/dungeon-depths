@@ -88,7 +88,7 @@ const TEMPOS_ANTES: Record<string, number> = (() => {
   }));
 })();
 const MED: Medidas14 = {
-  caixa: SALA.caixa, pat: PAT, esc: ESC, entrada: SALA.mundo.entrada.z, porta: SALA.mundo.saida.z, verga: { y: 3.6, meia: 1.45 },
+  caixa: SALA.caixa, pat: PAT, esc: ESC, entrada: SALA.mundo.entrada.z, porta: SALA.mundo.saida.z, verga: { y: 3.6, meia: 2.7 },
   frase: { x0: -1.6, x1: 4.2, y0: 0.7, y1: 2.6 }, vao: { x0: VAO.x - VAO.w / 2, x1: VAO.x + VAO.w / 2, y0: VAO.y, y1: VAO.y + VAO.h }, alto: ALTO,
   fogueiras: SALA.fogueiras.map((f) => ({ nome: f.nome, achas: f.achas, x: f.p[0], z: f.p[1], m: lado(f.achas), ardeu: TEMPOS_ANTES[f.nome] })),
   caminhos: [[[-6.6, -5.4], [-5.2, -4.2], [-1.1, -3.4], [-1.1, -1.2], [4.4, -1.4]], [[-1.1, -3.4], [-1.1, -10.6], [1.1, -10.6]], [[-1.1, -9.6], [-4.9, -11.2], [-4.9, -16.2], [-0.8, -16.6]], [[1.0, -10.6], [3.0, -13.9], [7.6, -14]], [[3.0, -8.6], [6.9, -9.6], [6.9, -4.6], [3.2, -3.6]]],
@@ -167,7 +167,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const comS15 = !!planPlace('Quase Sem Som'); // i18n-ok (chave da planta: sem a s15, o corredor da porta acaba numa luz)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS15, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
-  kit.inscribe({ words: SALA.verga, x: X1 - 0.02, y: 3.6, z: SALA.mundo.saida.z, nx: -1, nz: 0, size: 0.46, plaque: true, age: 0.15, seed: 6402 });
+  kit.inscribe({ words: SALA.verga, x: X1 - 0.02, y: 3.6, z: SALA.mundo.saida.z - 0.06, nx: -1, nz: 0, size: 0.43, plaque: true, age: 0.15, seed: 6402 });
 
   // ══ O PATAMAR, o parapeito e a escada (para o sul) ══
   solido(INV, OCULTA, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);

@@ -7,7 +7,8 @@
 //    SÓ no desenho (sem faixa de luz atrás, DESIGN.md §58) e
 //    luz de verdade. (Antes havia chamas por cima das letras: deformavam o glifo e confundiam.)
 //  · AO APAGAR (erro, punição): a luz esmaece em âmbar, e fica FULIGEM por ~2 s depois que a luz da sala volta.
-//  · REALCE DE MIRA: um contorno dourado em volta da frase, enquanto a mira (com a face de Fogo) está sobre ela.
+//  · REALCE DE MIRA: a própria escrita ESQUENTA (o marfim vira brasa), enquanto a mira, com a face de Fogo, está sobre ela. Era um fio dourado em volta,
+//    que pulsava e sobrava para fora da pedra (o Pedro: «a frase dos glifos na parede possuem uma "borda" estranha», §325).
 // De longe dá para contar quantas frases estão acesas: a luz ignora a névoa.
 import * as THREE from 'three';
 import { drawGlyphPart, glyphSamples } from '../book/font';
@@ -21,6 +22,8 @@ import { canvasTexture, settle, drawGlowGlyph, glowColor, glowStrokeMaterial, ma
 const SOOT = new THREE.Color(0.25, 0.22, 0.21); // a escrita apagada pela Casa, enegrecida
 const IVORY = '#ddd3b8'; // o branco meio amarelado (osso, pálido) da escrita que ainda não foi acesa
 const MATTE = new THREE.Color(0.78, 0.77, 0.75); // fosco: sob luz quente ela não pode parecer acesa
+const BRASA = '#ff7a1e'; // o marfim sob a mira do Fogo
+const QUENTE = 1.15;
 const WORD_GAP = 0.35; // (em símbolos) a luz leva esse tempo para pular de uma palavra para a outra
 const SOOT_S = 2.0; // quanto dura a fuligem
 
@@ -90,7 +93,8 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
     const ftex = crispGlyphMips(canvasTexture(settle(fc))); // (de longe o marfim continua claro e o sulco, um fio escuro: glyphtex.ts, §236)
     ftex.anisotropy = 4;
     p.mat.map = ftex;
-    p.mat.emissiveMap = null;
+    p.mat.emissiveMap = ftex; // (o realce de mira: só os símbolos esquentam)
+    p.mat.emissive.set(BRASA);
     p.mat.emissiveIntensity = 0;
     p.mat.color.copy(MATTE);
     p.mat.needsUpdate = true;
@@ -128,7 +132,7 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
   const mid = start.clone().add(end).multiplyScalar(0.5);
   const hPanel = (first.mesh.geometry as THREE.PlaneGeometry).parameters.height;
 
-  // a fuligem (escurece), a fuligem VELHA (fixa, acima da frase) e o contorno de mira
+  // a fuligem (escurece), a fuligem VELHA (fixa, acima da frase)
   const plane = (w: number, h: number, mat: THREE.Material, off: number, order: number, up = 0) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     m.position.copy(mid).addScaledVector(n, off);
@@ -143,30 +147,6 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
   // a pedra lembra que ali já houve fogo: uma mancha velha e fraca de fuligem, mais alta que a frase (a fumaça sobe). Não brilha.
   const oldSoot = new THREE.MeshBasicMaterial({ map: softCapsule(), color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   plane(len * 0.95, hPanel * 1.3, oldSoot, -0.008, 0, hPanel * 0.55);
-  // contorno: um retângulo de fio dourado, com as quinas reforçadas
-  const OW = len + o.size * 1.1;
-  const OH = hPanel * 1.05;
-  const oc = document.createElement('canvas');
-  oc.width = 512;
-  oc.height = Math.max(48, Math.round((512 * OH) / OW));
-  {
-    const g = oc.getContext('2d')!;
-    const th = 4;
-    g.fillStyle = '#fff2c0';
-    g.fillRect(0, 0, oc.width, th);
-    g.fillRect(0, oc.height - th, oc.width, th);
-    g.fillRect(0, 0, th, oc.height);
-    g.fillRect(oc.width - th, 0, th, oc.height);
-    const q = 22;
-    for (const [x, y] of [[0, 0], [oc.width - q, 0], [0, oc.height - th * 2], [oc.width - q, oc.height - th * 2]]) g.fillRect(x, y, q, th * 2);
-    for (const [x, y] of [[0, 0], [oc.width - th * 2, 0], [0, oc.height - q], [oc.width - th * 2, oc.height - q]]) g.fillRect(x, y, th * 2, q);
-  }
-  const ot = new THREE.CanvasTexture(oc);
-  ot.magFilter = THREE.NearestFilter;
-  ot.colorSpace = THREE.SRGBColorSpace;
-  const outMat = new THREE.MeshBasicMaterial({ map: ot, color: 0xffd36b, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-  const outline = plane(OW, OH, outMat, 0.012, 4);
-  outline.position.addScaledVector(along, -o.size * 0.15);
   // uma luz de verdade, fraca (o motor empresta uma PointLight às mais fortes): esquenta um pouco a parede em volta
   const em = kit.light(mid.x + n.x * 0.7, mid.y, mid.z + n.z * 0.7, 0xffb050, 0);
 
@@ -244,6 +224,9 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
         }
       }
       if (sootT > 0 && !o.hold?.()) sootT = Math.max(0, sootT - dt);
+      // realce de mira
+      hl += ((hlWant ? 1 : 0) - hl) * Math.min(1, dt * 14);
+      hlWant = false;
       const soot = Math.min(1, sootT / 0.7); // segura escura e clareia no fim
       const breathe = 0.92 + 0.08 * Math.sin(t * 1.9 + phase);
       uRunV.value = runV;
@@ -252,7 +235,7 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
         glowColor(P.mat.color, lit ? 1 : show * show);
         P.flash.update(lit);
         P.base.color.copy(MATTE).lerp(SOOT, soot);
-        P.base.emissiveIntensity = 0;
+        P.base.emissiveIntensity = QUENTE * hl * (1 - soot);
       }
       const grow = Math.min(1, 0.2 + run / total);
       sootMat.opacity = 0.72 * soot;
@@ -264,10 +247,6 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
       emPos.copy(wave > 0.02 || (lit && run < total) ? head : mid);
       em.pos.lerp(emPos.addScaledVector(n, 0.7), Math.min(1, dt * (wave > 0.02 ? 14 : 2)));
       em.intensity = (4 + 7 * wave) * show * breathe * grow; // (o clarão da parede é contido: a frase apagada vizinha não pode parecer acesa)
-      // realce de mira
-      hl += ((hlWant ? 1 : 0) - hl) * Math.min(1, dt * 14);
-      hlWant = false;
-      outMat.opacity = hl * (0.7 + 0.3 * Math.sin(t * 7));
       for (const p of panels) p.fire = show;
     },
     level: () => show,

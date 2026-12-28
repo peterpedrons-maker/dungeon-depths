@@ -10,6 +10,7 @@ import { glyphsOf } from '../story/lexicon';
 import { CELL, GLYPH_SIZE, PAD } from './glyphcell';
 import { makeWordGlow, type WordGlow } from './firefx';
 import { crispGlyphMips } from './glyphtex';
+import { lajeFrase } from './lajeFrase';
 export { CELL, GLYPH_SIZE, PAD };
 const CAL = '#f1ebd9';
 const SULCO = '#15110f';
@@ -25,8 +26,8 @@ export interface InscribeOpts {
   age?: number; // 0 = nítida, 1 = muito gasta
   seed?: number;
   hidden?: boolean; // começa invisível (será escrita por uma cena)
-  frame?: boolean; // moldura talhada em volta de cada símbolo (rótulo de pedestal)
-  plaque?: boolean; // moldura talhada em volta da FRASE inteira (tablete confirmado)
+  frame?: boolean; // um ladrilho de pedra atrás de cada palavra (rótulo de pedestal; lajeFrase.ts)
+  plaque?: boolean; // a laje lavrada atrás da FRASE inteira (tablete confirmado; lajeFrase.ts)
   chalk?: boolean; // escrita A GIZ, à mão (os títulos dos autos, a acusação do altar): sem sulco, sem cal e sem brilho; branco frio e falhado
   longe?: number; // a grossura do traço (2 a 4; o comum é 2,5): (com `chalk`, cap. 5) giz para se ler a 30 m: o traço firme (as passadas quase no mesmo lugar, para os pontos e os anéis não se fecharem) e quase sem falhas
   lead?: boolean; // ornamento de ABERTURA: um losango talhado antes da 1ª palavra (marca onde a frase começa; não é palavra)
@@ -54,7 +55,7 @@ export interface Inscription {
   autos?: boolean; // o TÍTULO DOS AUTOS de uma sala (story/autos.ts): lido, vai para o mapa do caderno, pequeno dentro da sala
   gap?: THREE.Mesh; // a lacuna (superfície de giz), se houver
   setReveal(i: number, v: number): void; // v 0..1 do painel i
-  extras: THREE.MeshLambertMaterial[]; // molduras (acompanham o brilho)
+  extras: THREE.MeshLambertMaterial[]; // o fio dos rótulos (acompanha o brilho); a laje não brilha (lajeFrase.ts)
   setGlow(v: number): void; // brilho da cal (cresce conforme o jogador aprende)
   burnable?: boolean; // frase ACENDÍVEL: quem cuida da cor e do brilho das palavras é o fogo dela (scene/burnline.ts), não o brilho da cal
   reveal(): void; // mostra tudo
@@ -170,7 +171,7 @@ const rgba = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; // (a ordem dos bytes na memória: r, g, b, a)
 };
-function wordCanvas(id: string, age: number, seed: number, frame = false): { c: HTMLCanvasElement; parts: number } {
+function wordCanvas(id: string, age: number, seed: number): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
   const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
@@ -206,26 +207,9 @@ function wordCanvas(id: string, age: number, seed: number, frame = false): { c: 
   // cal por dentro
   anel(2.5, cal);
   for (const i of traco) px[i] = cal;
-  if (frame) ctx.putImageData(base, 0, 0);
-  if (frame) {
-    // moldura quadrada (rótulo): sulco largo com um fio de cal no meio
-    const x0 = PAD + 2;
-    const y0 = PAD + 2;
-    const s = CELL * parts - 4;
-    const h = CELL - 4;
-    const edge = (color: string, t: number) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(x0 - t / 2, y0 - t / 2, s + t, t);
-      ctx.fillRect(x0 - t / 2, y0 + h - t / 2, s + t, t);
-      ctx.fillRect(x0 - t / 2, y0 - t / 2, t, h + t);
-      ctx.fillRect(x0 + s - t / 2, y0 - t / 2, t, h + t);
-    };
-    edge(SULCO, 9);
-    edge(CAL, 3);
-  }
   // desgaste: a cal descascou em pontos, e ficou manchada
   const r = rng(seed);
-  const img = frame ? ctx.getImageData(0, 0, W, H) : base;
+  const img = base;
   const d = img.data;
   for (let y = 0; y < c.height; y++) {
     for (let x = 0; x < c.width; x++) {
@@ -335,7 +319,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     c: HTMLCanvasElement;
   }
   const leadW = o.lead ? size * 0.85 : 0;
-  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31, o.longe).c : o.raso ? rasoCanvas(w, age, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
+  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31, o.longe).c : o.raso ? rasoCanvas(w, age, seed + i * 31).c : wordCanvas(w, age, seed + i * 31).c } : { id: null, c: gapCanvas() }));
   const widths = items.map((it) => it.c.width * pxm);
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (items.length - 1) + (o.lead ? leadW + GAP : 0);
   const h = (CELL + PAD * 2) * pxm;
@@ -381,6 +365,12 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     mesh.renderOrder = 1;
     mesh.visible = !o.hidden;
     group.add(mesh);
+    if (o.frame && it.id) {
+      // (o rótulo: o ladrilho anda com a palavra, e some com ela)
+      const laje = lajeFrase((it.c.width - PAD * 2 + 14) * pxm, (CELL + 14) * pxm, 'rotulo', seed + i);
+      laje.position.z = -0.001;
+      mesh.add(laje);
+    }
     if (!it.id) {
       gap = mesh;
       surfaces.push(mesh); // dá pra riscar com o giz
@@ -391,35 +381,13 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     cursor += w + GAP;
   });
 
-  // moldura da frase inteira: sulco largo com um fio de cal, e um segundo fio por dentro
-  let plaqueMat: THREE.MeshLambertMaterial | null = null;
+  // a frase confirmada: a laje lavrada atrás da frase inteira (lajeFrase.ts, §325)
   if (o.plaque) {
-    const W = total + size * 0.5;
-    const Hh = h + size * 0.25;
-    const cw = 512;
-    const ch = Math.max(64, Math.round((cw * Hh) / W));
-    const c = document.createElement('canvas');
-    c.width = cw;
-    c.height = ch;
-    const g = c.getContext('2d')!;
-    const rect = (x: number, y: number, w: number, hh: number, t: number, color: string) => {
-      g.fillStyle = color;
-      g.fillRect(x - t / 2, y - t / 2, w + t, t);
-      g.fillRect(x - t / 2, y + hh - t / 2, w + t, t);
-      g.fillRect(x - t / 2, y - t / 2, t, hh + t);
-      g.fillRect(x + w - t / 2, y - t / 2, t, hh + t);
-    };
-    rect(10, 10, cw - 20, ch - 20, 12, SULCO);
-    rect(10, 10, cw - 20, ch - 20, 5, CAL);
-    rect(24, 24, cw - 48, ch - 48, 4, CAL);
-    const t = tex(c, true);
-    plaqueMat = new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.02, depthWrite: false, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), plaqueMat);
-    pm.position.set(o.x + Math.sin(ry) * 0.004, o.y, o.z + Math.cos(ry) * 0.004);
-    pm.rotation.y = ry;
-    pm.renderOrder = 0;
-    pm.visible = !o.hidden;
-    group.add(pm);
+    const laje = lajeFrase(total + size * 0.5, h + size * 0.25, 'lavrada', seed);
+    laje.position.set(o.x + Math.sin(ry) * 0.004, o.y, o.z + Math.cos(ry) * 0.004);
+    laje.rotation.y = ry;
+    laje.visible = !o.hidden;
+    group.add(laje);
   }
 
   let lastT = performance.now() / 1000;
@@ -440,7 +408,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
       p.mat.opacity = Math.min(1, v);
       p.mat.transparent = true;
     },
-    extras: [...(plaqueMat ? [plaqueMat] : []), ...(leadMat ? [leadMat] : [])],
+    extras: leadMat ? [leadMat] : [],
     setGlow(v) {
       // (chamado a cada quadro pelo motor, nas salas ativas) a palavra ACESA brilha numa luz dourada: ela corre pelos sulcos, traço por traço,
       // e depois fica, respirando (a mesma luz das frases acendíveis; DESIGN.md §55–§56)

@@ -448,7 +448,7 @@ export function buildSalao(kit: Kit, M: PesoMats, o: { boxes: Box[]; rects: Rect
   // escrita acesa, e longe da tocha o relevo precisa de um pouco mais para os vultos aparecerem
   // (o altar está em SALA.altar: x da parede -10, z -7,8; a lei em SALA.lei, y 2,75, 0,48 de altura)
   {
-    const r = achadoRelief(kit, H, M, 'julgar', { x: X0, y: 1.816, z: -7.8, nx: 1, nz: 0, w: 1.1, words: ['julgar'], wordSize: 0.18, tone: 0.62, age: 0.3, seed: 1851 });
+    const r = achadoRelief(kit, H, M, 'julgar', { x: X0, y: 1.816, z: -7.8, nx: 1, nz: 0, w: 1.1, words: ['julgar'], wordSize: 0.18, tone: 0.38, age: 0.3, seed: 1851 });
     boxes.push(r.box);
     rects.push(r.rect);
   }

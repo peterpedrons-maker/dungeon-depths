@@ -155,6 +155,7 @@ export async function grava(nome, S, { prova = 0 } = {}) {
 export async function bancada(S, porta) {
   const A = await abre(S);
   const { C, tick } = await monta(S, A);
+  if (S.setup) await S.setup(C);
   const foto = async (n) => writeFileSync(OUT + `probe/${n}.jpg`, await A.page.screenshot({ type: 'jpeg', quality: 88 }));
   const roda = async (s, cada = 0, n = 'x', antes) => { for (let f = 0; f < s * FPS; f++) { if (antes) await antes(f / FPS); await tick(1 / FPS); await A.step(1); if (cada && f % Math.round(cada * FPS) === 0) await foto(`${n}_${(f / FPS).toFixed(2).padStart(5, '0')}`); } };
   const { createServer } = await import('http');
