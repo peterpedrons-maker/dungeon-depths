@@ -8,19 +8,21 @@ por idioma (pt, en, es). Tem de funcionar **mudo** (os textos são curtos e a im
 cena inventada: `docs/TRAILER_ROTEIRO.md`, as versões 1 a 4). **Fica de fora:** o Juiz e todo o capítulo 7, os finais, a 6ª face (Atravessar), que
 a Casa é um dado, os Escrivães de antes, a marca que falta, as 21 gemas, e qualquer solução de puzzle inteira.
 
-| # | tempo | plano (`tools/trailer/steam/`) | o que se vê |
-|---|---|---|---|
-| 1 | 0,0–5,6 | `abre_frase` | A Ponte de Frases: o dado voa, o fogo corre pela escrita, a laje sobe do fosso |
-| — | 5,6–9,0 | cartão | «Você não sabe ler isto.» … «Ainda.» |
-| 2 | 9,0–12,4 | `aprende_fogo` | O Vestíbulo: a frase na parede, o braseiro frio, o dado, a chama |
-| 3 | 12,4–14,9 | `caderno_brasa` | o caderno: o símbolo do braseiro, a anotação escrita à mão |
-| 4 | 14,9–17,4 | `dado_voce` | o dado no centro olha para quem assiste e diz VOCÊ |
-| 5 | 17,4–23,8 | `caderno_voce`, `caderno_ler`, `caderno_perg` | as três palavras do fim, anotadas |
-| — | 23,8–25,5 | cartão | «Um dado. Seis faces.» |
-| 6 | 25,5–45,5 | `face_fogo`, `face_peso`, `face_eco`, `face_troca`, `face_deslizar` | ~4 s cada, cortes no compasso; a 6ª não aparece |
-| 7 | 45,5–62,0 | `mundo_*` | os lugares mais bonitos de cada cor (verde-cristal, roxo, cinza), a cidade dos ecos, o eco que responde ao giz, o Escrivão de longe |
-| 8 | 62,0–69,0 | `fim_dado` | o dado pergunta «VOCÊ LER ?», sem tradução |
-| — | 69,0–75,0 | logo | SENTENÇA e o convite para a lista de desejos |
+**O rascunho 1 (28/12, 78 s, português; a ordem e os tempos estão em `LISTA`, em `tools/trailer/steam/monta.py`):** `abre_frase` (O Que a Casa Confirma),
+`abre_porta`, cartão «Você não sabe ler isto. Ainda.», `aprende_fogo`, `caderno_brasa`, `dado_voce`, `caderno_voce`, `caderno_ler`, `caderno_perg`,
+cartão «Um dado. Seis faces.», `face_fogo`, `face_peso`, `face_eco`, `face_troca`, `face_deslizar`, `mundo_agua`, `mundo_cidade`, `mundo_abismo`, `mundo_casacheia`,
+`mundo_cinza`, `mundo_escrivao`, `fim_dado`, cartão com os três símbolos, logo. A música é provisória (a do capítulo 1).
+
+**A leitura às cegas (28/12):** um leitor que só viu os quadros, sem som, leu a frase do fim como «Você lê?» (85% de certeza) e disse que perceber que
+conseguiu ler «deu um estalo». **O que melhorar na gravação final:**
+1. falta um momento de puzzle resolvido («ah, é assim»): um plano com causa e efeito claros, sem entregar solução;
+2. os lugares: a cidade dos ecos muito escura, a sala de `mundo_casacheia` sem ação; escolher vistas com luz, gente (ecos) e movimento, e menos planos;
+3. o Peso, o Eco e o Deslizar mais de perto, com o dado maior no quadro; a Troca com a pedra e o buraco no mesmo quadro;
+4. o balão do dado maior e com mais contraste;
+5. cada página do caderno um pouco mais curta, com a palavra inteira na tela mais cedo;
+6. o Escrivão com 1 s a menos; a música própria, com os cortes no compasso.
+
+**Como se monta.** `som.mjs` refaz o som do jogo de cada plano; `python3 tools/trailer/steam/monta.py <pastas dos clips> <música.wav> <saída.mp4>`.
 
 **Como se grava.** Servidor sem recarga (`npx vite --config vite.nohmr.config.ts --port 5321 --strictPort --host 127.0.0.1`), depois
 `TRAILER_OUT=<pasta>/ node tools/trailer/steam/grava.mjs <plano>… [prova=8]`. Os planos são medidos em segundos: o rascunho sai com os valores de

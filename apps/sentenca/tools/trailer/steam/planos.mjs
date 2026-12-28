@@ -114,8 +114,9 @@ export const PLANOS = {
   },
   // o Escrivão de longe: a janela de grade de Os Nichos e a Cisterna (a 1ª vez: a cena do jogo conduz o olhar)
   mundo_escrivao: {
-    ir: 'osnichoseacisterna', secs: 4, livre: true, mostra: SEM_FACE,
-    async setup(C) { await C.face(3); await C.espera(1); await C.place(-6.0, -7, [-13, 1.6, -7]); await C.espera(1.9); },
+    ir: 'osnichoseacisterna', secs: 4.2, giz: false, livre: true, mostra: SEM_FACE,
+    // (sem o dado na mão, que tapa a janela; ele entra no arco iluminado uns 6 s depois, e vira o capuz no meio dele)
+    async setup(C) { await C.face(3); await C.ev(() => { window.__noDieHand = true; }); await C.espera(1); await C.place(-6.0, -7, [-13, 1.6, -7]); await C.espera(6.4); },
   },
   // 4 · o dado no centro diz VOCÊ
   dado_voce: {

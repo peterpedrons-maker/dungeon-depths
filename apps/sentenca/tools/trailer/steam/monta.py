@@ -8,31 +8,32 @@ from concurrent.futures import ThreadPoolExecutor
 
 # o caderno chega mais perto da folha, para a anotação se ler numa janela pequena: (x, y, tamanho), em fração do quadro
 FOLHA = (0.16, 0.06, 0.76)
+JANELA = (0.2, 0.2, 0.62)  # a janela de grade, com o Escrivão pequeno no fundo
 LISTA = [
     ("abre_frase", 0.3, 3.7, None),
     ("abre_porta", 0.4, 3.2, None),
     ("cartao_naosabe", 0, 3.4, None),
     ("aprende_fogo", 0.1, 3.5, None),
-    ("caderno_brasa", 0.1, 2.4, FOLHA),
+    ("caderno_brasa", 0.1, 2.7, FOLHA),
     ("dado_voce", 0, 2.8, None),
-    ("caderno_voce", 0.1, 1.9, FOLHA),
-    ("caderno_ler", 0.1, 1.9, FOLHA),
-    ("caderno_perg", 0.1, 1.9, FOLHA),
+    ("caderno_voce", 0.2, 2.4, FOLHA),
+    ("caderno_ler", 0.2, 2.4, FOLHA),
+    ("caderno_perg", 0.2, 2.4, FOLHA),
     ("cartao_faces", 0, 1.9, None),
     ("face_fogo", 0.2, 4.0, None),
     ("face_peso", 0.1, 3.5, None),
     ("face_eco", 0.2, 4.6, None),
-    ("face_troca", 0, 4.0, None),
-    ("face_deslizar", 0, 4.0, None),
+    ("face_troca", 0.1, 4.0, None),
+    ("face_deslizar", 0.2, 3.4, None),
     ("mundo_agua", 0, 2.8, None),
     ("mundo_cidade", 0, 2.8, None),
     ("mundo_abismo", 0, 2.8, None),
     ("mundo_casacheia", 0, 2.4, None),
     ("mundo_cinza", 0, 2.4, None),
-    ("mundo_escrivao", 0, 3.4, None),
+    ("mundo_escrivao", 0.4, 3.6, JANELA),
     ("fim_dado", 0.4, 4.6, None),
     ("cartao_frase", 0, 3.2, None),
-    ("cartao_logo", 0, 6.0, None),
+    ("cartao_logo", 0, 5.4, None),
 ]
 # quanto a música baixa em cada plano (dB); fora daqui, 0
 BAIXA = {"fim_dado": -9, "cartao_frase": -9}
