@@ -261,7 +261,9 @@ export function Logo({ px, big }: { px?: number; big?: boolean }) {
     return () => window.removeEventListener('resize', f);
   }, [big]);
   // grande, na tela inicial: ~62% da largura (pixel inteiro, para ficar nítido), sem passar de um quarto da altura
-  const bigPx = Math.max(3, Math.floor(Math.min((vw[0] * 0.62) / (LOGO[0].length + 2), (vw[1] * 0.26) / (LOGO.length + 2))));
+  // (no celular deitado ele divide a largura com a estela, §322)
+  const deitado = vw[1] <= 520 && vw[0] / vw[1] >= 4 / 3;
+  const bigPx = Math.max(3, Math.floor(Math.min((vw[0] * (deitado ? 0.52 : 0.62)) / (LOGO[0].length + 2), (vw[1] * 0.26) / (LOGO.length + 2))));
   const p = px ?? (big ? bigPx : Math.max(3, Math.round(4 * k)));
   const W = LOGO[0].length;
   const Hh = LOGO.length;
@@ -1217,7 +1219,7 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
       </div>
       <div className="title-col" style={sub !== 'main' ? { visibility: 'hidden' } : undefined} onMouseLeave={() => api.mood(null)}>
         <div ref={useMerged(ref, stele)} className="title-stele">
-          <div className="title-list" data-grid>
+          <div className="title-list">
             {cont !== null && (
               <Rune tone="gold" onClick={() => go(cont)} snd={snd} onFocus={focusLook(null)}>
                 {tx(M.cont)}
@@ -1273,7 +1275,7 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
           <br />
           Elige el idioma
         </p>
-        <div className="title-list" data-grid>
+        <div className="title-list">
           {list.map((o) => (
             <Rune key={o.v} tone={o.v === first ? 'gold' : undefined} onClick={() => onPick(o.v)} snd={snd}>
               {o.label}
@@ -1333,7 +1335,7 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
         <Heading name="pausa" icon="pausa">
           {tx(M.pause)}
         </Heading>
-        <div className="title-list" data-grid>
+        <div className="title-list">
           <Rune tone="gold" onClick={onResume} snd={snd}>
             {tx(M.cont)}
           </Rune>

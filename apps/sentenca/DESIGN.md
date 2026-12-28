@@ -14360,12 +14360,13 @@ caderno; as dicas de tecla mostram a tecla que o jogador escolheu; a S01 «No Fu
 anterior (21, 13, 9). Antes do conserto, eram uns 27 MB a mais por volta, sem parar. **Conferido no navegador:** a colisão de todas as salas, a gema, a troca de metade, as conquistas, os capítulos 5, 6 e 7 jogados sala por sala, os
 quatro finais, o carregamento (novo, salvo, celular). As duas gravuras de «Sem Nome» e a de «Água Parada» entraram na seção Conversas do caderno.
 
-## 322. O menu do celular, o dado que vai cair e a grade da sala 4 (v444, 28/12, prints do Pedro)
+## 322. O menu do celular, o dado que vai cair e a grade da sala 4 (v444 e v445, 28/12, prints do Pedro)
 O Pedro mandou três prints do celular: «O menu no celular ta cortando, e o que é isso ai no chão da sala 6? Alem disso, o print que estou te enviando da sala 4 (...) nao acha que fica parecendo um puzzle a parte? E o jogador resolve
 e nada acontece?»
 
-**O menu.** Com «Conquistas» (§321) a lista da tela inicial ficou de seis e saía por baixo do celular deitado. Em telas de até 520 px de altura (e pelo menos 560 de largura) a tela inicial e a pausa põem as opções em **duas colunas**
-(`menus.css`); as setas do teclado e do controle andam na grade (`data-grid`). Conferido em 932×430, 844×390 e 667×320, com «Continuar», nos três idiomas; no computador nada muda.
+**O menu.** Com «Conquistas» (§321) a lista da tela inicial ficou de seis e saía por baixo do celular deitado. A primeira tentativa (v444), as opções em duas colunas, o Pedro não gostou: a estela virava uma tábua larga. Na v445, no
+celular deitado, a **estela fica em pé à esquerda com a altura da tela só para ela**, uma opção embaixo da outra como no computador, e o **logo vai para a direita, por cima do dado** (`menus.css`; o tamanho dele, `Logo` em `Menus.tsx`). A pausa também
+em pé; com menos de 375 px de altura (a barra do navegador) ela perde o cabeçalho. Conferido em 932×430, 844×350 e 667×320, com «Continuar», nos três idiomas; no computador nada muda.
 
 **O que era aquilo no chão.** Duas coisas, uma em cima da outra. A mancha laranja era o fantasma do dado (onde ele cai com «Posicionar»): um cubo cheio, de uma cor só, que não se lia. Agora é o **contorno** do dado, as doze arestas e os cantos na cor
 da face, com o miolo quase transparente (`contornoDado`, `diehud.ts`). O anel com riscos é a marca de um segredo opcional (o braseiro que sobe do chão): deixou de ser um anel pontilhado e virou uma **tampa redonda de pedra** encaixada no piso, com

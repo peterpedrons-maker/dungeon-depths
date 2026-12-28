@@ -154,12 +154,19 @@
   background: linear-gradient(180deg, rgba(5, 4, 10, 0.55), rgba(5, 4, 10, 0)); }
 @media (max-height: 520px) { .title-logo { padding-top: 2vh; } .title-col { padding-bottom: 1vh; } .title-stele { padding-top: calc(var(--kp) * 11); padding-bottom: calc(var(--kp) * 12); } }
 @media (max-width: 700px) { .title-col { margin-left: 4vw; } }
-/* NO CELULAR DEITADO as opções vão em DUAS COLUNAS (§322, print do Pedro: com «Conquistas» a lista ficou de seis e a estela saía por baixo da tela). A
-   tela inicial e a pausa; a escolha do idioma, de três, continua em pé. As setas andam na grade (`data-grid`, Menus.tsx) */
-@media (max-height: 520px) and (min-width: 560px) {
-  .title-stele > .title-list, .pause > .board-s > .title-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--kp) * 6); }
-  .pause > .board-s { width: max-content; max-width: 92vw; }
+/* NO CELULAR DEITADO (§322, prints do Pedro): com «Conquistas» a lista ficou de seis e a estela saía por baixo da tela. O logo sai de cima dela: a ESTELA
+   fica em pé à esquerda, com a altura da tela só para ela, uma opção embaixo da outra, e o logo vai para a direita, por cima do dado. (Duas colunas,
+   a primeira tentativa, o Pedro não gostou: a estela virava uma tábua larga.) */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .title-scr { flex-direction: row; align-items: stretch; }
+  .title-col { order: 0; flex: none; margin-left: max(4vw, env(safe-area-inset-left)); padding-bottom: 0; }
+  .title-logo { order: 1; flex: 1; align-items: flex-start; padding-top: 7vh; background: none; }
+  .title-stele { padding-top: calc(var(--kp) * 8); padding-bottom: calc(var(--kp) * 9); }
+  .title-list { gap: 0; }
 }
+/* a pausa: a tábua estreita e em pé, como no computador; sem altura para o cabeçalho, ele sai (o jogo parado atrás já diz) */
+@media (max-height: 520px) { .pause > .board-s { width: max-content; min-width: calc(300px * var(--ui)); } }
+@media (max-height: 375px) { .pause > .board-s > :not(.title-list) { display: none; } }
 .logo { display: flex; line-height: 0; }
 .logo svg { display: block; overflow: visible; }
 
