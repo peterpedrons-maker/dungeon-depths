@@ -455,6 +455,7 @@ capítulo 4**, uma por uma, da 11 até a 17 (o fim do capítulo), «da melhor fo
   de «pôr fogo na Casa», uma âncora pequena: um pensamento no Tribunal) e «qual sala foi difícil demais?».
 - **O SOM DAS HISTÓRIAS DO CONTADOR:** o giz riscando, a música, o sino; o sonoplasta entra antes de elas irem para o jogo (cap. 4).
 
+- **O PLANO CONCRETO DA STEAM (28/12): `docs/STEAM.md`** (o que a página pede, o que já existe, as datas da Valve, quem faz o quê).
 - **ANTES DO LANÇAMENTO NA STEAM (Pedro, 17/12; fazer com o jogo completo, nesta ordem):**
   1. **O save em arquivo** (no computador, fora do navegador) e o **Steam Cloud**; o instalável com o **Electron** (Windows e Linux/Steam Deck).
   2. **A bateria de testes interna, massiva** (a exceção pedida pelo Pedro à regra de «nada de passadas inteiras»): jogar o jogo inteiro várias
