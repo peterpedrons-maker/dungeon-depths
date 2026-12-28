@@ -14336,3 +14336,4 @@ face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco�
 - **Um modelo só para o que se repete (pedido do Pedro, 27/12):** o dado saía diferente em cada ícone. Agora há uma função para o dado (copiado do da mão: laca preta, filete âmbar recuado, capas de latão, frente
   grande com topo e lado estreitos e lisos, as expressões de `dierosto.ts`), usada em S17, S23, S26, S32 e S34; S12 a S16 têm o mesmo acabamento. O caderno da S03 e da S21 é o do jogo (`bookart.ts`). Também são um só: a
   gema, o giz, o fogo e o braseiro, o papel, os balões e o vermelho da caneta. Ícone novo usa essas funções (`tools/conquistas_icones.mjs`), nunca redesenha.
+- **S26, a cara (Pedro, 28/12):** o balão com PERGUNTA fica; o olho semicerrado com meio sorriso lia-se como «saquei». Ficou a versão sem jeito: sobrancelhas preocupadas, olhos abertos virados para o balão, boca ondulada.
