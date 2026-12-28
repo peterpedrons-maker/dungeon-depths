@@ -6,6 +6,39 @@ const fino = (C) => C.ev(() => window.__mdd.cfg('pixel', 'fino')); // (o tamanho
 export const PLANOS_PUZZLE = {
   // Entulho (Troca + Fogo): o dado toca o braseiro, o fogo pula para a boca do óleo do outro lado da sala, corre pelo chão inteiro, e a abóbada vem abaixo.
   // Não entrega: é o primeiro erro da sala (acender sem trocar nada): as trancas ficam na porta e a Casa recusa.
+  // As Gangorras: o dado cai numa calha, o fogo desce por ela até o braseiro e pula para a calha vizinha (um começo errado, não a solução)
+  puz_rede: {
+    ir: 'asgangorras', secs: 4.2, hz: 0.8, mostra: SEM_DICA,
+    async setup(C) { await fino(C); await C.face(3); await C.espera(1); await C.place(-1.5, -7.9, [0, 1.5, -12.6]); await C.espera(0.4); },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.5;
+      await C.uma(t, 0.25, 'arremesso', () => C.act());
+      await C.uma(t, 1.25, 'olha', () => C.olha(1.5, 1.0, -12.0)); // (o fogo fica à esquerda do dado que volta)
+    },
+    info: (C) => C.ev(() => window.__gangorras.state().lit),
+  },
+  // O Móbile: a corda de cima do prato do meio queima e a pedra cai no prato (uma das cordas erradas)
+  puz_movel: {
+    ir: 'omobile', secs: 4.4, hz: 0.7, mostra: SEM_DICA,
+    async setup(C) { await fino(C); await C.face(3); await C.espera(1); await C.place(-1.6, -6.6, await C.ev(() => window.__movel.corda('Q:cima'))); await C.espera(0.4); },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.5;
+      await C.uma(t, 0.25, 'arremesso', () => C.act());
+      await C.uma(t, 1.35, 'olha', () => C.olha(0.1, 2.1, -9.6));
+    },
+    info: (C) => C.ev(() => window.__movel.state().cordas),
+  },
+  // O Claustro do Vento: o cesto alto pega e o vento leva o fogo para as cortinas escritas (a armadilha óbvia da sala, não a solução)
+  puz_vento: {
+    ir: 'oclaustrodovento', secs: 6, hz: 0.7, mostra: SEM_DICA,
+    async setup(C) { await fino(C); await C.face(3); await C.espera(1); await C.place(-0.84, -9.74, [0, 2.8, -12]); await C.ev(() => window.__vento.setWind(0.4)); await C.espera(0.4); },
+    async each(t, C) {
+      C.op.sway = t < 0.3 ? 0 : 0.5;
+      await C.uma(t, 0.25, 'arremesso', () => C.act());
+      await C.uma(t, 1.9, 'olha', () => C.olha(-0.6, 2.9, -16));
+    },
+    info: (C) => C.ev(() => { const s = window.__vento.state(); return [s.fires, s.banners]; }),
+  },
   puz_entulho: {
     ir: 'entulho', secs: 3.3, hz: 0.9, mostra: SEM_DICA,
     async setup(C) {

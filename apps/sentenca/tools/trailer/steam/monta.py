@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lista import BT, LISTA, TEXTO
 
 # quanto a música baixa em cada plano (dB); fora daqui, 0
-SOBRE = {"parede_abre": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
+SOBRE = {"parede_b": ("cartao_naosabe", TEXTO)}  # plano: (cartão, segundo do plano em que o texto entra)
 BRANCO = {"fim_luz": 0.7}  # plano: quantos segundos, no fim dele, a imagem leva para chegar ao branco puro (de onde nasce o cartão do nome)
 BAIXA = {}
 SOM_DB = {"dado_acorda": 6}
@@ -48,7 +48,7 @@ def video(i):
         c = acha(cartao + ".mp4")
         roda("-ss", str(de), "-t", str(dur), "-i", v, "-i", c, "-an", "-filter_complex",
              f"[0]scale={W}:{H}:flags=neighbor,fps={FPS},format=gbrp[a0];"
-             f"[a0]split[x][y];[y]colorchannelmixer=rr=0.4:gg=0.4:bb=0.46,format=gbrp[esc];"
+             f"[a0]split[x][y];[y]colorchannelmixer=rr=0.26:gg=0.26:bb=0.31,format=gbrp[esc];"
              f"[x][esc]blend=all_expr='A+(B-A)*clip((T-{ini - 0.2})/0.5,0,1)'[a];"
              f"[1]scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p,tpad=start_duration={ini}:start_mode=add:color=black:stop_mode=add:stop_duration=9,format=gbrp[b];"
              "[a][b]blend=all_mode=screen:shortest=1,format=yuv420p",

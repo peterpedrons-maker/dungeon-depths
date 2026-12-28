@@ -4,6 +4,13 @@
 desce para a luz (`fim_tunel`: as pedras se soltam e por baixo delas há escrita; `fim_luz`: a corrida até o branco), e **do branco nasce o nome**: a luz recua aos quadradinhos, os símbolos em volta se apagam um a um, cada par de letras
 assenta numa nota do tema, e o triângulo pega fogo na última. A música sobe sem parar do mundo até o branco, e ali o tema acaba pela primeira vez. As paredes do Tribunal foram gravadas de novo, com as lajes (`DESIGN.md` §325). 70 s.
 
+**A 6ª versão (28/12, quatro pedidos do Pedro sobre o rascunho 5).** 1. *«de repente dá um zoom desnecessário»*: a abertura tem UMA câmera só, parada; o corte de tempo entre as duas falas do
+dado acontece no mesmo quadro e não se vê. 2. *A frase como era na 1ª versão*: «Você não sabe ler isto.» por cima da parede, que escurece; embaixo, maior e em brasa, «Ainda.», e corte seco para as salas.
+3. *«mostrar mais puzzles […] de ficar repetindo o mural»*: a parede anotada aparece uma vez só (saíram o cartão do erro, o 2º caderno e a 2ª parede), e as salas são oito, em dois grupos, com o caderno no
+meio: O Fogo que Corre, a ponte do Peso, O Claustro do Vento (as cortinas escritas queimam), As Gangorras; depois a lanterna trocada, o relógio, O Móbile e o Entulho. Nenhum gesto é a solução da sala.
+4. *«Por que aparece branco e depois vira madeira?»*: era a Terra Firme (Cinza Fria), onde o tempo volta e a cinza torna a ser lenha; certo no jogo, incompreensível em 3 s: **o plano saiu do trailer**.
+O Eco (`face_eco`) foi gravado de novo e ficou fora: escuro e quase todo chão. Música: as salas tocam em duas partes (`salas()` em `musica.py`), a segunda mais forte; «Ainda.» tem a nota dela. Duração: 1:21.
+
 **A 4ª versão (28/12, pedido do Pedro: «colocar uma cena do dado conversando com o jogador já no início, e depois continuar com o que já temos»; o nome da editora chegou a
 ser pensado para a frente e ele preferiu sem).** O trailer abre em `dado_acorda`, a primeira conversa como ela é no jogo (fases 10 a 11.5 de `engine/opening.ts`): o dado caído no fundo
 do Poço abre os olhos, leva um susto, olha em volta, olha para quem joga e diz EU CAIR; mais de perto, VOCÊ AJUDAR EU ?; e, com a pergunta ainda no balão, corte seco para a parede com escrita (no rascunho 4 a mão o pegava antes; o Pedro preferiu direto).

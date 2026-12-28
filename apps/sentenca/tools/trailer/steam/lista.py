@@ -4,23 +4,22 @@ BT = 0.625
 # o caderno chega mais perto da folha, para a anotação se ler numa janela pequena: (x, y, tamanho), em fração do quadro
 FOLHA = (0.16, 0.06, 0.76)
 LISTA = [
-    ("dado_acorda", 0.75, 8, None, "Z"),  # acorda, leva um susto, olha em volta e diz a 1ª frase
-    ("dado_acorda", 9.55, 6, None, "Z"),  # mais perto: a 2ª frase já começada, até o fim dela; daí, corte seco para a parede (Pedro)
-    ("parede_a", 0.2, 3, None, "A"),
-    ("parede_b", 0.2, 3, None, "A"),
-    ("parede_abre", 0.1, 7, None, "A"),
+    ("dado_acorda", 0.75, 9, None, "Z"),  # acorda, leva um susto, olha em volta e diz a 1ª frase
+    ("dado_acorda", 9.35, 6, None, "Z"),  # a 2ª frase, no mesmo quadro (a câmera não muda de lugar: Pedro); daí, corte seco para a parede
+    ("parede_a", 0.2, 4, None, "A"),
+    ("parede_b", 0.2, 8, None, "A"),  # a mensagem por cima dela, e corte seco para as salas
+    ("face_fogo", 0.3, 5, None, "C"),
+    ("ponte_peso", 0, 5, None, "C"),
+    ("puz_vento", 0.15, 6, None, "C"),
+    ("puz_rede", 0.15, 5, None, "C"),
     ("caderno_porta", 0.1, 4, FOLHA, "B"),
     ("cartao_acha", 0, 3, None, "B"),
-    ("parede_palpite1", 0.8, 5, None, "B"),
-    ("cartao_errou", 0, 3, None, "B"),
-    ("caderno_ponte", 0.1, 4, FOLHA, "B"),
-    ("parede_palpite2", 0.8, 5, None, "B"),
-    ("cartao_faces", 0, 3, None, "C"),
-    ("puz_lanterna", 0, 5, None, "C"),
-    ("ponte_peso", 0, 5, None, "C"),
-    ("puz_relogio", 0, 6, None, "C"),
-    ("puz_cinza", 0, 6, None, "C"),
-    ("puz_entulho", 0, 5, None, "C"),
+    ("parede_palpite1", 0.8, 5, None, "B"),  # a parede anotada aparece UMA vez (Pedro)
+    ("cartao_faces", 0, 3, None, "G"),
+    ("puz_lanterna", 0, 5, None, "G"),
+    ("puz_relogio", 0, 6, None, "G"),
+    ("puz_movel", 0.15, 6, None, "G"),
+    ("puz_entulho", 0, 5, None, "G"),
     ("mundo_agua", 0, 5, None, "D"),
     ("mundo_cidade", 0.2, 5, None, "D"),
     ("mundo_abismo", 0.2, 5, None, "D"),
@@ -29,8 +28,9 @@ LISTA = [
     ("fim_luz", 0.1, 5, None, "E"),
     ("cartao_logo", 0, 13, None, "F"),
 ]
-FALAS = (4, 8)  # as batidas em que o dado fala a primeira vez e a segunda
-TEXTO = 1.7  # segundo do plano parede_abre em que a mensagem entra
+FALAS = (4, 9)  # as batidas em que o dado fala a primeira vez e a segunda
+TEXTO = 1.725  # segundo do plano parede_b em que o cartão da mensagem entra (a letra aparece 0,15 s depois, na 3ª batida)
+AINDA = 1.875  # quantos segundos depois da mensagem vem o «Ainda.»
 
 
 def partes():
@@ -39,7 +39,8 @@ def partes():
         ini[nome] = t
         P[p] = (P.get(p, (t,))[0], t + n * BT)
         t += n * BT
-    P["texto"] = round((ini["parede_abre"] + TEXTO) / BT) * BT
+    P["texto"] = round((ini["parede_b"] + TEXTO) / BT) * BT
+    P["ainda"] = P["texto"] + AINDA
     P["falas"] = [x * BT for x in FALAS]
-    P["cortesC"] = [ini[x[0]] for x in LISTA if x[4] == "C"]
+    P["cortes"] = {q: [ini[x[0]] for x in LISTA if x[4] == q] for q in "CG"}
     return P

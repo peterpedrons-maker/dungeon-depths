@@ -3,7 +3,7 @@ const T = { pt: 0, en: 1, es: 2 }[process.env.TLANG ?? 'pt'];
 const L = (...x) => x[T];
 
 const SEM_FACE = '.facechip{display:none!important}';
-const SEM_DICA = '.eco-tut{display:none!important}';
+const SEM_DICA = '.facechip{display:none!important}.eco-tut{display:none!important}';
 // (o balão do dado 1,5 vez maior, com o bico no mesmo lugar)
 const BALAO = '.boato{display:flex!important;scale:1.5;transform-origin:50% 0;transform:translate(-50%,calc(-100% - var(--die-up,19vh)/1.5))!important;animation:none!important}';
 // os palpites do jogador, embaixo dos símbolos da parede (a opção do jogo, §323). Nunca a resposta: o que ele ACHA, quase sempre errado
@@ -68,17 +68,17 @@ export const PLANOS = {
       if (ph === 11.5) await C.uma(t, 0, 'fala', () => {});
       if (C.marks.linha2 == null && (C.max ?? 0) >= 2 && n < 2) C.mark('linha2', t); // (o balão da 1ª frase fechou: vem a segunda)
       C.max = Math.max(C.max ?? 0, n);
-      // a câmera, na linha do olhar de quem joga: baixa, chegando devagar; na segunda frase, mais perto
-      const l2 = C.marks.linha2, k = l2 == null ? 0.8 - 0.015 * t : 0.57 - 0.008 * (t - l2), alt = l2 == null ? 0.44 : 0.3;
+      // a câmera, na linha do olhar de quem joga: UMA distância só, parada, do começo ao fim (Pedro, 28/12: nada de aproximar de repente)
+      const k = 0.62, alt = 0.34;
       const pos = C.G.cam.map((v, i) => C.G.die[i] + (v - C.G.die[i]) * k);
       pos[1] = 0.22 + alt;
-      await C.ev((c) => (window.__trailerCam = c), { p: pos, t: [C.G.die[0], 0.22 + (l2 == null ? 0.2 : 0.17), C.G.die[2]], fov: 40 });
+      await C.ev((c) => (window.__trailerCam = c), { p: pos, t: [C.G.die[0], 0.22 + 0.18, C.G.die[2]], fov: 40 });
     },
   },
   // 1 · o Tribunal: escrita em todas as paredes, em três olhares lentos com corte seco (um giro rápido pela sala fazia as pedras cintilarem), e a mensagem
   // vem por cima do terceiro, que para diante da frase do fundo
-  parede_a: { ...FRASE, secs: 2.6, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(-2.9, -0.5, [-6.17, 1.75, -0.9]); await C.anda(-3.4, -0.7, 0.3); } },
-  parede_b: { ...FRASE, secs: 2.6, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(1.6, -3.6, [6.17, 1.7, -5.0]); await C.anda(2.1, -3.8, 0.3); } },
+  parede_a: { ...FRASE, secs: 3.2, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(-2.9, -0.5, [-6.17, 1.75, -0.9]); await C.anda(-3.4, -0.7, 0.3); } },
+  parede_b: { ...FRASE, secs: 6.2, hz: 0.5, async setup(C) { await C.face(3); await C.espera(1); await C.place(1.6, -3.6, [6.17, 1.7, -5.0]); await C.anda(2.1, -3.8, 0.3); } },
   parede_abre: { ...FRASE, secs: 5, hz: 0.5, async setup(C) { await naFrase(C, -3.05, -11.9); await C.anda(-3.0, -13.1, 0.3); } },
   // 3 · a frase com os primeiros palpites
   parede_palpite1: { ...FRASE, secs: 4, hz: 0.6, async setup(C) { await anota(C, { todos: P.muitos, brasa: P.boca, ordem: P.porta }); await naFrase(C); await C.anda(-3.0, -13.5, 0.12); } },

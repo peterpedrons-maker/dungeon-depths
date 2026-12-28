@@ -85,12 +85,17 @@ if "Z" in P:
 t0, t1 = P["A"]
 longa("contrabass", 38, t0 + 0.05, t1, 0.48, 1.4)
 longa("voice_oohs", 50, t0 + 2 * b, t1, 0.16, 1.6)
-for k, m in ((2, 69), (4, 74), (5, 76), (6, 77)):
+for k, m in ((2, 69), (4, 74), (5, 76), (7, 77)):
     nota(t0 + k * b, "orchestral_harp", m, 0.5, r=1.2, verb=0.9, pan=-0.15)
-nota(t0 + 6 * b, "celesta", 89, 0.13, r=1.2, verb=1)
 x = P["texto"]  # a mensagem: um golpe baixo e o sino
 tambor(x, 0.5)
 nota(x, "tubular_bells", 62, 0.24, r=2, verb=1)
+x = P["ainda"]  # «Ainda.»: a nota que sobe, e o rufo que empurra para as salas
+nota(x, "orchestral_harp", 81, 0.5, r=1.2, verb=0.9)
+nota(x, "celesta", 93, 0.16, r=1.2, verb=1)
+nota(x, "tubular_bells", 69, 0.16, r=1.6, verb=1)
+for k in range(8):
+    nota(t1 - (8 - k) * b / 4, "timpani", 33, 0.05 + 0.04 * k, r=0.3)
 # ── B · decifrar: relógio curioso no pizzicato e na marimba; cada anotação ganha uma nota da celesta
 t0, t1 = P["B"]
 nb = round((t1 - t0) / b)
@@ -105,30 +110,38 @@ for k in range(nb):
     if k >= nb // 2:
         nota(t0 + (k + 0.5) * b, "pizzicato_strings", DESENHO[(k * 2 + 1) % 16] - 12, 0.34 * c, pan=0.2, verb=0.4)
 coro("string_ensemble_1", [57, 62, 65], t0 + nb / 2 * b, t1, 0.13, 2.5)
-# ── C · as mecânicas: o ostinato das cordas, o tambor nos cortes, a harmonia sobe a cada quatro batidas
-t0, t1 = P["C"]
-nb = round((t1 - t0) / b)
+# ── C e G · as salas, antes e depois do caderno: o ostinato das cordas, o tambor nos cortes, a harmonia sobe a cada quatro batidas
 AC = [(38, [62, 65, 69]), (34, [62, 65, 70]), (41, [60, 65, 69]), (36, [60, 64, 67]), (31, [62, 67, 70]), (38, [62, 65, 69]), (34, [62, 65, 70]), (33, [61, 64, 69])]
-for k in range(nb):
-    g, ac = AC[(k // 4) % 8]
-    f = 0.95 + 0.5 * k / nb
-    for h in range(4):  # semicolcheias no violoncelo
-        m = [g + 12, g + 24, ac[0], g + 24][h] if k % 2 == 0 else [g + 12, ac[1] - 12, g + 24, ac[0]][h]
-        m = m if m <= 66 else m - 12
-        nota(t0 + (k + h / 4) * b, "cello", m, (0.42 if h == 0 else 0.27) * f, 0.09, 0.006, 0.12, pan=-0.3 + 0.12 * h, verb=0.3)
-    if k % 4 == 0:
-        longa("contrabass", g if g <= 40 else g - 12, t0 + k * b, t0 + (k + 4) * b, 0.6 * f, 0.05)
-        coro("string_ensemble_1", ac, t0 + k * b, t0 + (k + 4) * b, 0.17 * f, 0.25)
-    if k % 4 in (0, 3):
-        nota(t0 + (k + (0.5 if k % 4 == 3 else 0)) * b, "timpani", 38 if k % 4 == 0 else 45, (0.42 if k % 4 == 0 else 0.22) * f, verb=0.4)
-for x in P["cortesC"]:
-    tambor(x, 0.42)
-    nota(x, "tubular_bells", 74, 0.07, r=1.6, verb=0.9)
-# a trompa canta o tema por cima, na segunda metade
-m0 = t0 + (nb // 8) * 4 * b
-for k, m, d in ((0, 57, 2), (2, 62, 1), (3, 64, 1), (4, 65, 3), (7, 64, 1), (8, 62, 3)):
-    if m0 + (k + d) * b <= t1 + 0.01:
-        nota(m0 + k * b, "french_horn", m, 0.4, d * b - 0.2, 0.05, 0.4, 0.2, 0.7)
+
+
+def salas(q, forca, volta):
+    t0, t1 = P[q]
+    nb = round((t1 - t0) / b)
+    for k in range(nb):
+        g, ac = AC[(k // 4 + volta) % 8]
+        f = forca + 0.35 * k / nb
+        for h in range(4):  # semicolcheias no violoncelo
+            m = [g + 12, g + 24, ac[0], g + 24][h] if k % 2 == 0 else [g + 12, ac[1] - 12, g + 24, ac[0]][h]
+            m = m if m <= 66 else m - 12
+            nota(t0 + (k + h / 4) * b, "cello", m, (0.42 if h == 0 else 0.27) * f, 0.09, 0.006, 0.12, pan=-0.3 + 0.12 * h, verb=0.3)
+        if k % 4 == 0:
+            longa("contrabass", g if g <= 40 else g - 12, t0 + k * b, min(t1, t0 + (k + 4) * b), 0.6 * f, 0.05)
+            coro("string_ensemble_1", ac, t0 + k * b, min(t1, t0 + (k + 4) * b), 0.17 * f, 0.25)
+        if k % 4 in (0, 3):
+            nota(t0 + (k + (0.5 if k % 4 == 3 else 0)) * b, "timpani", 38 if k % 4 == 0 else 45, (0.42 if k % 4 == 0 else 0.22) * f, verb=0.4)
+    for x in P["cortes"][q]:
+        tambor(x, 0.42)
+        nota(x, "tubular_bells", 74, 0.07, r=1.6, verb=0.9)
+    # a trompa canta o tema por cima, na segunda metade
+    m0 = t0 + (nb // 8) * 4 * b
+    for k, m, d in ((0, 57, 2), (2, 62, 1), (3, 64, 1), (4, 65, 3), (7, 64, 1), (8, 62, 3)):
+        if m0 + (k + d) * b <= t1 + 0.01:
+            nota(m0 + k * b, "french_horn", m, 0.4, d * b - 0.2, 0.05, 0.4, 0.2, 0.7)
+
+
+salas("C", 0.9, 0)
+salas("G", 1.15, 4)
+t0, t1 = P["G"]
 for k in range(8):  # o rufo que abre o mundo
     nota(t1 - (8 - k) * b / 4, "timpani", 33, 0.08 + 0.05 * k, r=0.3)
 # ── D · o mundo: o coro aberto, o tema inteiro nas cordas e na trompa
