@@ -1,0 +1,2 @@
+cd /home/user/dungeon-depths/apps/sentenca; D=/tmp/claude-0/s/744101831698/scratchpad/steam/final/comum; export FPS=60 TW=1920 TH=1080 TLANG=pt
+for p in "$@"; do t=$D/../tmp/eg_$p; rm -rf $t; mkdir -p $t; TRAILER_OUT=$t/ node tools/trailer/steam/grava_puzzle.mjs $p > $t/log 2>&1; [ -s $t/clips/$p.mp4 ] && { cp $t/som/$p.json $D/som/; mv $t/clips/$p.mp4 $D/clips/; echo "ok $p $(date -u +%T)"; } || echo "FALHOU $p $(tail -n1 $t/log)"; done; echo FIM
