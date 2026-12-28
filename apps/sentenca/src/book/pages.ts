@@ -219,7 +219,7 @@ export function layout(d: DiaryState): Layout {
   const dictN = Math.max(1, Math.ceil(d.order.length / PER_PAGE));
   const facesAt = dictAt + dictN;
   const textsAt = facesAt + 1;
-  const textsN = Math.max(1, d.texts.length);
+  const textsN = d.texts.length; // (28/12: sem texto nenhum não há seção; o jogo pôs tudo nas folhas dela, nos Autos e nas Conversas)
   // as CONVERSAS (§232) entram depois dos textos, e só quando há alguma ouvida (o caderno de antes da 1ª fala não tem a seção)
   const nParts = heardParts(d.convs).length;
   const convListN = nParts ? Math.max(1, Math.ceil(convRows(d).length / (CONV_LIST_L + CONV_LIST_R))) : 0;
@@ -1201,7 +1201,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
         [tx(herKnown(d) ? P.hers : HER_ROW_BEFORE), `${(d.pages ?? []).length}/${HER_PAGES.length - ((d.pages ?? []).includes('nota') ? 0 : 1)}`, lay.herAt, 3],
         [tx(P.symbols), `${d.order.length}`, lay.dictAt, 0],
         [tx(P.faces), `${FACES.filter((f) => f.unlocked).length}/6`, lay.facesAt, 1],
-        [tx(P.texts), `${d.texts.length}`, lay.textsAt, 2],
+        ...(lay.textsN ? ([[tx(P.texts), `${d.texts.length}`, lay.textsAt, 2]] as [string, string, number, number][]) : []),
         ...(lay.convAt > 0 ? ([[tx(P.talks), `${convRows(d).filter((r) => r.to >= 0).length}`, lay.convAt, 7]] as [string, string, number, number][]) : []),
         [tx(P.map), `${d.rooms.length}`, lay.mapAt, 4],
         [tx(P.notes), '', lay.notesAt, 5],

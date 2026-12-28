@@ -108,6 +108,9 @@ export function createInput(cx: InputCtx) {
   };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  // (28/12) a janela perdeu o teclado (alt-tab, outra aba): a tecla solta lá fora nunca chega aqui, e ele andava sozinho na volta
+  const onBlur = () => keys.clear();
+  window.addEventListener('blur', onBlur);
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     if (cx.busy()) return;

@@ -14337,3 +14337,25 @@ face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco�
   grande com topo e lado estreitos e lisos, as expressões de `dierosto.ts`), usada em S17, S23, S26, S32 e S34; S12 a S16 têm o mesmo acabamento. O caderno da S03 e da S21 é o do jogo (`bookart.ts`). Também são um só: a
   gema, o giz, o fogo e o braseiro, o papel, os balões e o vermelho da caneta. Ícone novo usa essas funções (`tools/conquistas_icones.mjs`), nunca redesenha.
 - **S26, a cara (Pedro, 28/12):** o balão com PERGUNTA fica; o olho semicerrado com meio sorriso lia-se como «saquei». De três versões, o Pedro escolheu a encolhida: sobrancelhas preocupadas, olhos a fugir da pergunta, boca torta e uma gota de suor.
+
+## 321. O pente fino e a lista de conquistas (v443, 28/12, pedido do Pedro)
+**O que se procurou:** um robô andou por todas as salas (PC), duas leituras inteiras (uma do código, uma da história e dos textos) e a medida da memória indo e voltando entre as metades.
+
+**A memória (o que mais importava).** A placa de vídeo soltava tudo ao trocar de metade, mas no computador ficavam **salas inteiras presas**: bastava uma lista do jogo guardar UMA peça da sala velha, porque cada peça aponta para
+a de cima. Quem segurava: o registro dos painéis (`painel.ts`, uma lista por sala que nunca esvaziava), as fichas do corte pelas portas (`corteporta.ts`), as frentes de fogo (`trilha.ts`) e quatro salas do cap. 6 e 7 com uma
+função guardada fora delas. Agora esses registros são fracos (`WeakMap`) ou limpam-se, e `desmontaSala` **desfaz a árvore da sala** (cada peça solta das outras): o que alguém ainda segurar é só a própria peça. Como medir: `WeakRef`
+no grupo de cada sala antes da viagem, coleta de lixo e ver quem sobrou; depois a foto da memória diz por que caminho.
+
+**Defeitos corrigidos:** salvar no meio da viagem entre as metades estragava o salvo; duas janelas no mesmo jogo apagavam o progresso uma da outra (`duasabas.ts`: a que ficou velha não salva e recarrega ao voltar a ela); um filme ou
+final que não chegasse (sem rede, ou versão nova publicada com a aba aberta) deixava a tela vazia (`Quebrou.tsx` em volta dos filmes, do final e do jogo inteiro; os filmes são buscados 20 s depois de começar); «R» na cena do «Pegar o
+dado» prendia o jogador; a tecla de andar ficava presa ao sair da janela; perguntas do dado devidas na outra metade nunca vinham; dois escuros pedidos no mesmo quadro (`juntaEscuro`); a cena do lago (cap. 5) esperava para sempre se
+outra fala tomasse o lugar da dele.
+
+**História e textos:** a folha p45 dizia que ela tinha sono (ali ninguém dorme): é sede; duas conversas que faltavam no caderno (Sem Nome, Água Parada); as duas do Poço viraram uma; a p39 na ordem; a seção «Textos», sempre vazia, saiu do
+caderno; as dicas de tecla mostram a tecla que o jogador escolheu; a S01 «No Fundo» confundia-se com o nome de uma sala: agora «Fundo do Poço».
+
+**As conquistas à vista** (`Conquistas.tsx`, `docs/CONQUISTAS.md` regra 6): a lista na pedra, com os ícones de verdade (uma folha só, `public/conquistas.png`, feita pelo `tools/conquistas_icones.mjs`), e o aviso no canto.
+
+**A medida final da memória (28/12):** quatro idas e voltas entre as metades, sozinho na máquina: a metade A para em 267, 288, 301 e 310 MB e a B em 236, 253, 264 e 273 MB (memória do código); cada volta soma menos que a
+anterior (21, 13, 9). Antes do conserto, eram uns 27 MB a mais por volta, sem parar. **Conferido no navegador:** a colisão de todas as salas, a gema, a troca de metade, as conquistas, os capítulos 5, 6 e 7 jogados sala por sala, os
+quatro finais, o carregamento (novo, salvo, celular). As duas gravuras de «Sem Nome» e a de «Água Parada» entraram na seção Conversas do caderno.

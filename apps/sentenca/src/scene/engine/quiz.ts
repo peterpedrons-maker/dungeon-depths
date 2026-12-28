@@ -18,6 +18,7 @@ import type { Tool } from './api';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface QuizCtx {
+  readonly foraDaMetade: string[];
   readonly autoWalk: null | { x: number; z: number; speed: number };
   readonly book: ReturnType<typeof createDiaryBook>;
   readonly busy: () => boolean;
@@ -116,7 +117,8 @@ export function createQuiz(cx: QuizCtx) {
         // (uma pergunta perdida: a sala dela vem ANTES desta na ordem do jogo, ou é esta mesma e já está resolvida)
         const passed = (name: string) => {
           const k = cx.rooms.findIndex((r) => r.name.replace(/^Sala \d+ · /, '') === name);
-          return k >= 0 && (k < cx.curRoom || (k === cx.curRoom && solvedHere));
+          if (k < 0) return cx.foraDaMetade.includes(name); // (28/12) a sala dela é da OUTRA metade do mundo e ficou resolvida lá: a dívida vem com ele
+          return (k < cx.curRoom || (k === cx.curRoom && solvedHere));
         };
         const d = w && quiz.due(w.room, w.at, passed);
         if (!d) return;

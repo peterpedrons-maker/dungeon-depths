@@ -10,6 +10,7 @@ import type { ScribePose } from '../scribe';
 import { C5_NOTA } from '../../story/c5textos';
 import { diary, diaryStore } from '../../story/diary';
 import { ui, uiStore } from '../../story/ui';
+import { dialogueStore } from '../../story/dialogue';
 import { T } from '../../i18n';
 import type { Kit } from '../kit';
 import type { Ctx, Interactable } from '../types';
@@ -94,6 +95,8 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
   let porta = false;
   let pensa = 0; // 0 = nada dito; 1 = a letra; 2 = estava com ele; 3 = tudo dito
   let calma = 0;
+  let mudo = 0; // (há quanto tempo não há conversa na tela: outra fala que tome o lugar da dele não chama o fim dela, e a cena não pode ficar à espera)
+  let falta = 0; // (o pensamento que está na tela: 1 ou 2; 0 = nenhum)
   let rumo: [number, number][] = [];
   const pose: ScribePose = {};
   const H = V(-0.12, 1.14, 0.42);
@@ -220,6 +223,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
       }
     }
     t += dt;
+    mudo = dialogueStore.get() ? 0 : mudo + dt;
     aqui = ctx.here() ? aqui + dt : 0;
     const p = ctx.player.pos;
     pose.walk = 0;
@@ -326,6 +330,10 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
       }
     } else if (f === 'pergunta') {
       encara();
+      if (t > 2.5 && mudo > 1) {
+        segura(false);
+        quando('cala');
+      }
       // a mão do giz, no ar
       HA.set(-0.12 + 0.12 * Math.sin(t * 2.3), 1.36 + 0.05 * Math.sin(t * 5.1), 0.55);
       pose.hold = suave(t / 0.6);
@@ -365,8 +373,14 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
       if (pensa === 0 || pensa === 1) calma = ctx.paused() ? 0 : calma + dt;
       const diz = (texto: typeof C5_NOTA.letra, n: number) => {
         calma = -1e6;
-        ctx.say([{ who: 'thought', text: texto }], { block: false, onEnd: () => ((pensa = n), (calma = 0)) });
+        falta = n;
+        mudo = 0;
+        ctx.say([{ who: 'thought', text: texto }], { block: false, onEnd: () => ((pensa = n), (calma = 0), (falta = 0)) });
       };
+      if (falta && mudo > 1.5) {
+        pensa = falta;
+        falta = calma = 0;
+      }
       if (pensa === 0 && calma > 1.2) diz(C5_NOTA.letra, 1);
       else if (pensa === 1 && calma > 0.8) diz(C5_NOTA.comEle, 2);
       else if (pensa === 2) {

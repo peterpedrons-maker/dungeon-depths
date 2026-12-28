@@ -39,6 +39,7 @@ import { dieFaceHud, type EcoTut } from '../../story/dieface';
 import { ECO_FACE } from './eco';
 import type { Corpo } from '../corpo';
 import { cortaPelasPortas, type Passagem } from './corteporta';
+import { juntaEscuro } from './roomctx';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {
@@ -578,7 +579,7 @@ export function createFrame(cx: FrameCtx) {
     // o escuro: espera a conversa e o balão do dado; cai em 0,15 s, fica, volta em 0,6 s
     if (cx.darkQ && !dialogueStore.get() && !chatterStore.get()) {
       cx.darkHold = Math.max(cx.darkHold, cx.darkQ.secs);
-      cx.darkCb = cx.darkQ.onDark ?? null;
+      cx.darkCb = juntaEscuro(cx.darkCb ? { secs: 0, onDark: cx.darkCb } : null, cx.darkQ).onDark ?? null;
       cx.darkQ = null;
       sfx.play('dark');
     }

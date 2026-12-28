@@ -38,6 +38,14 @@ export const marcaEstado0 = (i: number, r: Room) => {
   ESTADO0[i] = estadoDe(r);
 };
 
+// dois pedidos de escuro antes de ele chegar (a queda e a recusa no mesmo quadro): um só escuro, e nele faz-se o que CADA UM tinha a fazer. O segundo
+// apagava o primeiro, e a sala à espera dele ficava presa (28/12)
+export type Escuro = { secs: number; onDark?: () => void };
+export const juntaEscuro = (a: Escuro | null, b: Escuro): Escuro => {
+  const [f, g] = [a?.onDark, b.onDark];
+  return { secs: Math.max(a?.secs ?? 0, b.secs), onDark: f && g ? () => (f(), g()) : (f ?? g) };
+};
+
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface RoomCtxCtx {
   readonly corpo: Corpo;
@@ -357,7 +365,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         // lendo o jogador nas coordenadas dela). O motor não o ignora (o `onDark` de muitas salas repõe o puzzle e solta o `falling`: sem ele, a
         // sala ficaria presa), só avisa no desenvolvimento; as quedas perguntam `ctx.here()` antes
         if (import.meta.env.DEV && cx.curRoom !== idx) console.warn(`[escuro] ${cx.rooms[idx]?.name} pediu o escuro com o jogador em ${cx.rooms[cx.curRoom]?.name}`); // i18n-ok
-        cx.darkQ = { secs, onDark };
+        cx.darkQ = juntaEscuro(cx.darkQ, { secs, onDark });
       },
       // (L3, DESIGN.md §159) A CASA RECUSOU: o escuro, e no escuro a sala inteira volta ao começo, o dado volta para a mão e a mensagem aparece
       recusa: (o = {}) => {
@@ -397,13 +405,13 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         ctx.sfx('error');
         rumble('recusa'); // (§222: o controle treme com a recusa da Casa, se a vibração estiver ligada)
         cx.life.mood('recusa'); // (a cara do susto, mais longa: atravessa o escuro, dieexpr.ts)
-        cx.darkQ = {
+        cx.darkQ = juntaEscuro(cx.darkQ, {
           secs: o.secs ?? 2.5,
           onDark: () => {
             volta();
             cx.caption(RECUSA_TITULO, RECUSA_SUB, RECUSA_COR, 'recusa'); // (nenhum aviso a esconde: App.tsx)
           },
-        };
+        });
       },
       dark: () => cx.darkK,
       musica: (on) => cx.sfx.silence(on ? 0 : Infinity), // (§210)

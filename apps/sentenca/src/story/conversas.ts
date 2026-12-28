@@ -65,14 +65,7 @@ export const CONVERSAS: Conv[] = [
       { id: 'poco-a', falas: [['voce', 'viver', 'perg']] }, // o Escrivão na boca do poço
       { id: 'poco-b', falas: [['eu', 'dar', 'dado'], ['voce', 'ler']] }, // a mão dele com o dado
       { id: 'poco-c', falas: [['eu', 'cair'], ['voce', 'ajudar', 'eu', 'perg']] }, // o dado no chão
-    ],
-  },
-  {
-    id: 'vestibulo',
-    cap: 1,
-    lugar: 'O Vestíbulo',
-    parts: [
-      { id: 'vest-a', falas: [['voce', 'condenado', 'boato'], ['eu', 'ajudar', 'voce'], ['acender', 'brasa']] },
+      { id: 'vest-a', falas: [['voce', 'condenado', 'boato'], ['eu', 'ajudar', 'voce'], ['acender', 'brasa']] }, // (o dado já na mão, ainda no Poço)
       { id: 'vest-b', falas: [['voce', 'acender', 'conf'], ['eu', 'sentir', 'alegria']] },
     ],
   },
@@ -123,7 +116,18 @@ export const CONVERSAS: Conv[] = [
     depois: false, // (o fim do capítulo 3: ainda não há sala depois dela)
     parts: [{ id: 'troca-a', sala: 'Todos Contra Mim', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['trocar']] }],
   },
-  // ── capítulo 4: AS HISTÓRIAS DO CONTADOR (docs/cap4/historias_contador.md): uma folha por linha dele, e uma para os balões do desenho. Entram
+  // ── capítulo 4: o Escrivão pede o dado e o devolve, ou espera (rooms/semnomeCena.ts): as falas dele nos dois caminhos; a palavra que escapa não se guarda ──
+  {
+    id: 'semnome',
+    cap: 4,
+    lugar: 'Sem Nome',
+    depois: false,
+    parts: [
+      { id: 'semnome-a', sala: 'Sem Nome', falas: [['voce', 'dar', 'dado', 'perg']] },
+      { id: 'semnome-b', sala: 'Sem Nome', falas: [['eu', 'escrever', 'antes'], ['eu', 'esperar', 'voce', 'depois'], ['eu', 'esperar']] },
+    ],
+  },
+  // ── AS HISTÓRIAS DO CONTADOR (docs/cap4/historias_contador.md): uma folha por linha dele, e uma para os balões do desenho. Entram
   // inteiras quando o filme acaba ou é pulado (story/conto.ts) ──
   {
     id: 'conto1',
@@ -162,7 +166,16 @@ export const CONVERSAS: Conv[] = [
     marco: 'deslizar',
     parts: [{ id: 'deslizar-a', sala: 'Quatro Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['seguir']] }],
   },
-  // ── capítulo 5: a 3ª história dele, na mesma praça (docs/cap5/historia_estrela.md, seção 8): os dois balões e os dois números iguais ──
+  // ── capítulo 5: na beira do lago, depois da nota dela (rooms/notaCena.ts) ──
+  {
+    id: 'nota',
+    cap: 5,
+    lugar: 'Água Parada',
+    depois: false,
+    marco: 'nota5',
+    parts: [{ id: 'nota-a', sala: 'Água Parada', falas: [['voce', 'ler', 'perg']] }],
+  },
+  // ── a 3ª história dele, na mesma praça (docs/cap5/historia_estrela.md, seção 8): os dois balões e os dois números iguais ──
   {
     id: 'conto3',
     cap: 5,

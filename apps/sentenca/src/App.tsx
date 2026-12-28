@@ -1,3 +1,6 @@
+import { ConquistaAviso } from './ui/Conquistas';
+import { Quebrou } from './ui/Quebrou';
+import { vigiaOutraJanela } from './story/duasabas';
 import { reports } from './story/relatorios';
 import { bootGuard } from './story/bootguard';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -12,8 +15,8 @@ import { FACES } from './faces';
 import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
-import { prologoStore } from './story/prologo';
-import { contoStore } from './story/conto';
+import { prologo, prologoStore } from './story/prologo';
+import { conto, contoStore } from './story/conto';
 import { finalStore } from './story/final';
 import { ui, uiStore } from './story/ui';
 import { PixelIcon } from './ui/PixelIcon';
@@ -41,7 +44,7 @@ import { Bench } from './ui/Bench';
 import { saves } from './story/save';
 import { config, configStore, keyName } from './story/config';
 import type { IconName } from './ui/PixelIcon';
-import { T, tx, useLang } from './i18n';
+import { T, tx, useLang, type Tx } from './i18n';
 import { stats } from './story/stats';
 import { players } from './story/players';
 import { DEMO } from './demo';
@@ -54,8 +57,10 @@ if (CONTO) {
   const h = Number(new URLSearchParams(location.search).get('h'));
   contoStore.set({ prova: true, n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
 }
-const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
-const FinalScreen = lazy(() => import('./ui/final/FinalScreen')); // (depois do último plano de um final: o cartão, os créditos, o último glifo; docs/cap7/textos.md §5.6)
+const pegaFilme = () => import('./ui/conto/FilmeScreen');
+const pegaFinal = () => import('./ui/final/FinalScreen');
+const FilmeScreen = lazy(pegaFilme); // (as histórias do Contador, cap. 4)
+const FinalScreen = lazy(pegaFinal); // (depois do último plano de um final: o cartão, os créditos, o último glifo; docs/cap7/textos.md §5.6)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
@@ -76,21 +81,22 @@ const A = {
   painelToque: T('Toque numa casa', 'Tap a cell', 'Toca una casilla'),
   painelVoltar: T('Voltar', 'Back', 'Volver'),
   noted: T('Anotado no caderno.', 'Noted in the notebook.', 'Anotado en el cuaderno.'),
-  hintPc1: T('WASD anda · clique arremessa · G posiciona', 'WASD moves · click throws · G places', 'WASD mueve · clic lanza · G coloca'),
-  hintPc2: T('1-6 trocam a face · E age · J caderno', '1-6 change the face · E acts · J notebook', '1-6 cambian la cara · E actúa · J cuaderno'),
+  // (as teclas são as que o jogador escolheu: {W} as de andar, {R} correr, {G} posicionar, {E} agir, {J} o caderno)
+  hintPc1: T('{W} anda · clique arremessa · {G} posiciona', '{W} moves · click throws · {G} places', '{W} mueve · clic arroja · {G} coloca'),
+  hintPc2: T('1-6 trocam a face · {E} age · {J} caderno', '1-6 change the face · {E} acts · {J} notebook', '1-6 cambian la cara · {E} actúa · {J} cuaderno'),
   hintT1: T('esquerda: andar · direita: olhar', 'left: walk · right: look', 'izquierda: andar · derecha: mirar'),
-  hintT2: T('botões: arremessar, posicionar, girar', 'buttons: throw, place, turn', 'botones: lanzar, colocar, girar'),
-  hintPc2One: T('E age · J caderno', 'E acts · J notebook', 'E actúa · J cuaderno'),
-  hintT2One: T('botões: arremessar, posicionar', 'buttons: throw, place', 'botones: lanzar, colocar'),
+  hintT2: T('botões: arremessar, posicionar, girar', 'buttons: throw, place, turn', 'botones: arrojar, colocar, girar'),
+  hintPc2One: T('{E} age · {J} caderno', '{E} acts · {J} notebook', '{E} actúa · {J} cuaderno'),
+  hintT2One: T('botões: arremessar, posicionar', 'buttons: throw, place', 'botones: arrojar, colocar'),
   act: T('AGIR', 'ACT', 'ACTUAR'),
   turnDie: T('Girar o dado', 'Turn the die', 'Girar el dado'),
   turn: T('GIRAR', 'TURN', 'GIRAR'),
   placeDie: T('Posicionar o dado onde a mira aponta', 'Place the die where the crosshair points', 'Colocar el dado donde apunta la mira'),
   place: T('POSICIONAR', 'PLACE', 'COLOCAR'),
   recallDie: T('Recolher o dado', 'Recall the die', 'Recoger el dado'),
-  throwDie: T('Arremessar o dado', 'Throw the die', 'Lanzar el dado'),
+  throwDie: T('Arremessar o dado', 'Throw the die', 'Arrojar el dado'),
   recall: T('RECOLHER', 'RECALL', 'RECOGER'),
-  throw: T('ARREMESSAR', 'THROW', 'LANZAR'),
+  throw: T('ARREMESSAR', 'THROW', 'ARROJAR'),
   takeChalk: T('Pegar o giz', 'Take the chalk', 'Tomar la tiza'),
   takeDie: T('Pegar o dado', 'Take the die', 'Tomar el dado'),
   chalk: T('GIZ', 'CHALK', 'TIZA'),
@@ -101,7 +107,7 @@ const A = {
   clear: T('LIMPAR', 'CLEAR', 'LIMPIAR'),
   look: T('OLHAR', 'LOOK', 'MIRAR'),
   clickPlay: T('Clique para jogar', 'Click to play', 'Haz clic para jugar'),
-  clickHelp: T('WASD anda · Shift corre · mouse olha · Esc solta o mouse', 'WASD moves · Shift runs · mouse looks · Esc frees the mouse', 'WASD mueve · Shift corre · ratón mira · Esc suelta el ratón'),
+  clickHelp: T('{W} anda · {R} corre · mouse olha · Esc solta o mouse', '{W} moves · {R} runs · mouse looks · Esc frees the mouse', '{W} mueve · {R} corre · ratón mira · Esc suelta el ratón'),
   demoEnd: T('Fim da demonstração', 'End of the demo', 'Fin de la demostración'),
   demoThanks: T('Obrigado por jogar a demo de SENTENÇA', 'Thank you for playing the SENTENÇA demo', 'Gracias por jugar la demo de SENTENÇA'), // (a VERSÃO DEMO, DESIGN.md §224; o nome do jogo não se traduz)
   contTitle: T('Continua no capítulo cinco', 'To be continued in chapter five', 'Continúa en el capítulo cinco'), // (o último capítulo que existe; DESIGN.md §280)
@@ -127,7 +133,7 @@ const A = {
   rotate: T('Gire o celular para o modo horizontal', 'Turn your phone to landscape', 'Gira el móvil a horizontal'),
   // (DESIGN.md §222) com o CONTROLE: as dicas com os botões no lugar das teclas
   padWalk: T('andar', 'walk', 'andar'),
-  padThrow: T('arremessar', 'throw', 'lanzar'),
+  padThrow: T('arremessar', 'throw', 'arrojar'),
   padPlace: T('posicionar', 'place', 'colocar'),
   padFace: T('girar a face', 'turn the face', 'girar la cara'),
   padAct: T('agir', 'act', 'actuar'),
@@ -135,6 +141,14 @@ const A = {
   painelPadPick: T('escolher', 'choose', 'elegir'),
   painelPadTap: T('tocar', 'touch', 'tocar'),
   painelPadOut: T('sair', 'leave', 'salir'),
+};
+
+// uma dica com as teclas do jogador no lugar (as de andar juntas, «WASD», quando são letras)
+const teclas = (t: Tx) => {
+  const k = configStore.get().keys;
+  const andar = [k.frente, k.esquerda, k.tras, k.direita].map(keyName);
+  const V: Record<string, string> = { W: andar.join(andar.every((x) => x.length === 1) ? '' : ' '), R: keyName(k.correr), G: keyName(k.posicionar), E: keyName(k.agir), J: keyName(k.diario) };
+  return tx(t).replace(/\{(\w)\}/g, (_, x: string) => V[x] ?? x);
 };
 
 // (§222) uma linha de dica com os botões do controle: [botão] palavra · [botão] palavra
@@ -483,6 +497,14 @@ export default function App() {
   };
 
   const inMenu = uis.menu !== null;
+  // (28/12) duas janelas no mesmo espaço (story/duasabas.ts), e as telas que chegam à parte (os filmes, os créditos) buscadas com calma, já no jogo: na hora
+  // delas a rede pode ter caído, ou o jogo publicado pode já ser outro
+  useEffect(vigiaOutraJanela, []);
+  useEffect(() => {
+    if (inMenu || DEMO) return;
+    const t = window.setTimeout(() => void Promise.allSettled([pegaFilme(), pegaFinal()]), 20000);
+    return () => window.clearTimeout(t);
+  }, [inMenu]);
   // (pedido do Pedro, 20/12) o «Clique para jogar» só quando o jogador está mesmo jogando com o mouse solto: nunca em carregamento, abertura,
   // prólogo, cena, cartão de capítulo ou transição; e só depois de o mouse ficar solto por um instante (as trocas de tela soltam e prendem o
   // mouse sozinhas, e o aviso piscava antes e depois de cada carregamento)
@@ -558,12 +580,16 @@ export default function App() {
       )}
       <div className="vignette" />
       {prologoOn && (
-        <Suspense fallback={null}>{filme ? <FilmeScreen /> : <PrologoScreen />}</Suspense>
+        <Quebrou key={filme ? `h${filme.n}` : 'prologo'} onde="filme" fim={() => (filme ? conto.end() : prologo.end())}>
+          <Suspense fallback={null}>{filme ? <FilmeScreen /> : <PrologoScreen />}</Suspense>
+        </Quebrou>
       )}
       {final && (
-        <Suspense fallback={null}>
-          <FinalScreen id={final.id} fim={() => sceneRef.current?.toTitle()} />
-        </Suspense>
+        <Quebrou onde="final" fim={() => sceneRef.current?.toTitle()}>
+          <Suspense fallback={null}>
+            <FinalScreen id={final.id} fim={() => sceneRef.current?.toTitle()} />
+          </Suspense>
+        </Quebrou>
       )}
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />
@@ -636,6 +662,16 @@ export default function App() {
         </Plate>
       )}
 
+      {/* (Pedro, 28/12) CONQUISTA ganha: jogando, num momento calmo, ou na tela inicial (a de um final). Na versão com a Steam, quem avisa é ela */}
+      {!DEMO && (
+        <ConquistaAviso
+          calmo={
+            !speaking && !toast && !uis.bookOut && !uis.bookCall && !final && !prologoOn && !chCard && !complete && !painel && !splashOn && !noticeOn && !booting && !langAsk && !introSkip &&
+            (uis.menu === null ? !cine && !(caption && caption.kind === 'recusa') : uis.menu === 'title' && titleShown)
+          }
+          onSound={() => sound('uinew', 0.8)}
+        />
+      )}
       {toast && !speaking && !uis.bookOut && (
         <Plate key={toast.n} name="anotado" className="toast">
           <WordGlyph id={toast.id} size={Math.round(30 * uiK)} />
@@ -737,9 +773,9 @@ export default function App() {
             </span>
           ) : (
             <span className="hint-pc">
-              {tx(A.hintPc1)}
+              {teclas(A.hintPc1)}
               <br />
-              {tx(oneFace ? A.hintPc2One : A.hintPc2)}
+              {teclas(oneFace ? A.hintPc2One : A.hintPc2)}
             </span>
           )}
           <span className="hint-touch">
@@ -868,7 +904,7 @@ export default function App() {
       {clickAsk && (
         <Plate name="clicar" className="clicktoplay" hidden>
           <b>{tx(A.clickPlay)}</b>
-          <span>{tx(A.clickHelp)}</span>
+          <span>{teclas(A.clickHelp)}</span>
         </Plate>
       )}
 

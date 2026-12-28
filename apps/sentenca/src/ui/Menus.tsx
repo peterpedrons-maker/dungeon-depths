@@ -15,6 +15,8 @@ import { menuNav, padRoute, padSeenStore, synthKey, type Btn } from '../input/ga
 import { PadGlyph } from './PadGlyph';
 import type { PadIcon } from './padicons';
 import type React from 'react';
+import { ConquistasLista } from './Conquistas';
+import { DEMO } from '../demo';
 import './menus.css';
 
 // AS TELAS DE MENU (INTERFACE.md §3): tela inicial, espaços de jogo, pausa, configurações e créditos.
@@ -55,7 +57,7 @@ function moveEmber(root: HTMLElement, el: HTMLElement) {
 // (DESIGN.md §222) e pelo CONTROLE: o direcional ou o analógico esquerdo viram as setas, A aperta a opção escolhida (o mesmo foco do teclado e do
 // mouse por cima: a brasa e o sulco aceso), B e Menu voltam (o Esc), LB/RB trocam a aba das configurações. A tela aberta por último manda.
 let menuSeq = 0;
-function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>, onBack: (() => void) | null, snd: UiSound) {
+export function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>, onBack: (() => void) | null, snd: UiSound) {
   const back = useRef(onBack);
   back.current = onBack;
   const on = useRef(active);
@@ -116,7 +118,16 @@ function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>,
       if (!items.length) return;
       e.preventDefault();
       const i = el ? items.indexOf(el) : -1;
-      const next = items[(i + dir + items.length) % items.length] ?? items[0];
+      // (numa GRADE, como a das conquistas, para cima e para baixo andam uma linha; no fim dela segue-se para as teclas)
+      const grade = (k === 'ArrowDown' || k === 'ArrowUp') && el?.closest<HTMLElement>('[data-grid]');
+      let salto = 1;
+      if (grade) {
+        const casas = items.filter((x) => grade.contains(x));
+        const cols = getComputedStyle(grade).gridTemplateColumns.split(' ').length;
+        const at = casas.indexOf(el!);
+        salto = dir > 0 ? (at + cols < casas.length ? cols : casas.length - at) : at >= cols ? cols : at + 1;
+      }
+      const next = items[(i + dir * salto + items.length) % items.length] ?? items[0];
       next.focus();
       snd('uiblip', 0.4);
     };
@@ -139,7 +150,7 @@ function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>,
 // ── a tábua grande rola só no meio (menus.css): quando ainda há opções embaixo, a borda de baixo esmaece em degraus e três pontinhos de
 // ouro piscam acima do Voltar; já rolada, a borda de cima também esmaece. No celular a barra de rolagem só aparece enquanto se rola, e sem
 // isso nada dizia que Brilho, Campo de visão etc. estavam lá embaixo ──
-function useScrollCue(board: React.RefObject<HTMLElement | null>) {
+export function useScrollCue(board: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = board.current?.querySelector<HTMLElement>(':scope > .opts-wrap > .opts, :scope > .slots, :scope > .credits-t');
     if (!el) return;
@@ -172,7 +183,7 @@ const Grooved = ({ children }: { children: ReactNode }) => (
 );
 
 // TECLA de pedra (botão). `k` = o nome da pedra (a semente das lascas: a mesma tecla é sempre a mesma pedra)
-function Plaque({ children, onClick, disabled, tone, small, snd, onFocus, k }: { children: ReactNode; onClick: () => void; disabled?: boolean; tone?: 'gold' | 'danger' | 'plain'; small?: boolean; snd: UiSound; onFocus?: (el: HTMLElement) => void; k?: string }) {
+export function Plaque({ children, onClick, disabled, tone, small, snd, onFocus, k }: { children: ReactNode; onClick: () => void; disabled?: boolean; tone?: 'gold' | 'danger' | 'plain'; small?: boolean; snd: UiSound; onFocus?: (el: HTMLElement) => void; k?: string }) {
   const paint = useSlab<HTMLButtonElement>('key', k ?? (typeof children === 'string' ? children : 'tecla'));
   return (
     <button
@@ -216,7 +227,7 @@ function Rune({ children, onClick, disabled, tone, snd, onFocus }: { children: R
 }
 
 // o TÍTULO de uma tábua: o ícone, o nome em ouro velho e o fio talhado com a brasa no meio
-function Heading({ icon, children, name }: { icon?: IconName; children?: ReactNode; name: string }) {
+export function Heading({ icon, children, name }: { icon?: IconName; children?: ReactNode; name: string }) {
   const rule = useSlab<HTMLElement>('rule', name);
   useStore(uiScaleStore);
   const kp = kitPx();
@@ -232,7 +243,7 @@ function Heading({ icon, children, name }: { icon?: IconName; children?: ReactNo
 }
 
 // a TÁBUA de pedra pintada (a mesma pedra sempre: `name` é a semente)
-function useBoard<T extends HTMLElement>(kind: SlabKind, name: string, nav?: React.RefObject<T | null>) {
+export function useBoard<T extends HTMLElement>(kind: SlabKind, name: string, nav?: React.RefObject<T | null>) {
   const paint = useSlab<T>(kind, name);
   return useMerged<T>(nav, paint);
 }
@@ -408,6 +419,8 @@ const M = {
     'If the game fails, freezes or slows down, it tells the author on its own: the room, the device and the browser. Nothing personal and nothing you wrote.',
     'Si el juego falla, se congela o va lento, avisa al autor por sí solo: la sala, el dispositivo y el navegador. Nada personal y nada de lo que escribiste.',
   ),
+  conquistas: T('Conquistas', 'Achievements', 'Logros'),
+  achNotice: T('Avisar conquistas', 'Achievement notices', 'Avisar logros'),
   credits: T('Créditos', 'Credits', 'Créditos'),
   cont: T('Continuar', 'Continue', 'Continuar'),
   newGame: T('Novo jogo', 'New game', 'Nuevo juego'),
@@ -1011,6 +1024,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                 <Choice label={tx(M.cross)} value={c.crosshair} options={yesNo()} onChange={set('crosshair')} snd={snd} />
                 {/* (DESIGN.md §101) as palavras do PRÓPRIO jogador embaixo dos símbolos; o jogo continua sem traduzir */}
                 <Choice label={tx(M.glyphNotes)} value={c.glyphNotes} options={yesNo()} onChange={set('glyphNotes')} snd={snd} />
+                {!DEMO && <Choice label={tx(M.achNotice)} value={c.achNotice} options={yesNo()} onChange={set('achNotice')} snd={snd} />}
               </>
             )}
             {tab === 'idioma' && (
@@ -1144,7 +1158,7 @@ const continueSlot = (): number | null => {
   return best;
 };
 
-type Sub = 'main' | 'load' | 'new' | 'settings' | 'credits' | 'askTitle';
+type Sub = 'main' | 'load' | 'new' | 'settings' | 'conquistas' | 'credits' | 'askTitle';
 
 // ── TELA INICIAL ──
 // O que a tela inicial pede ao motor (o dado caído, o olho, as transições; scene.ts)
@@ -1218,6 +1232,11 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
             <Rune onClick={() => setSub('settings')} snd={snd} onFocus={focusLook(null)}>
               {tx(M.settings)}
             </Rune>
+            {!DEMO && (
+              <Rune onClick={() => setSub('conquistas')} snd={snd} onFocus={focusLook(null)}>
+                {tx(M.conquistas)}
+              </Rune>
+            )}
             <Rune onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
               {tx(M.credits)}
             </Rune>
@@ -1227,6 +1246,7 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
       </div>
       {(sub === 'load' || sub === 'new') && <Slots purpose={sub} onBack={() => setSub('main')} onPlay={go} onNew={fresh} snd={snd} />}
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
+      {sub === 'conquistas' && <ConquistasLista onBack={() => setSub('main')} snd={snd} />}
       {sub === 'credits' && <Credits roll onBack={() => setSub('main')} snd={snd} />}
       {invite && sub === 'main' && !leaving && <InstallInvite auto onClose={() => setInvite(false)} snd={snd} />}
     </div>
@@ -1325,6 +1345,11 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
           <Rune onClick={() => setSub('settings')} snd={snd}>
             {tx(M.settings)}
           </Rune>
+          {!DEMO && (
+            <Rune onClick={() => setSub('conquistas')} snd={snd}>
+              {tx(M.conquistas)}
+            </Rune>
+          )}
           <Rune onClick={onResetRoom} snd={snd}>
             {tx(M.resetRoom)}
           </Rune>
@@ -1334,6 +1359,7 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
         </div>
       </div>
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
+      {sub === 'conquistas' && <ConquistasLista onBack={() => setSub('main')} snd={snd} />}
       {sub === 'askTitle' && <Confirm text={tx(M.askTitle)} sub={tx(M.saved)} yes={tx(M.back)} no={tx(M.stay)} onYes={onTitle} onNo={() => setSub('main')} snd={snd} />}
     </div>
   );

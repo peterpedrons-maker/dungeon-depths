@@ -221,7 +221,45 @@ async function cenaLimiar(page, shot) {
   await shot('limiar-a');
 }
 
+// SEM NOME (cap. 4, s12): ele sentado no degrau, a mão estendida (VOCÊ DAR DADO ?), e depois de o jogador ficar com o dado, só a espera
+async function cenaSemNome(page, shot) {
+  const { vai, ate } = await entra6(page, 'semnome');
+  await vai(6.3, -4.35, 8.3, 1.45, -4.6);
+  await ate(() => globalThis.__mdd.inv().prompt === 'Ouvir'); // i18n-ok
+  await page.evaluate(() => globalThis.__mdd.interact());
+  await sleep(3400);
+  await shot('semnome-a');
+  const passa = async (f, ms = 60000) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms && !(await page.evaluate(f))) (await page.keyboard.press('Enter'), await sleep(500));
+  };
+  await passa(() => !!document.querySelector('.quiz button'));
+  await page.evaluate(() => [...document.querySelectorAll('.quiz button')].at(-1)?.click());
+  await passa(() => globalThis.__semnome().cena.estado?.().f === 'fala' || globalThis.__semnome().cena.f === 'fala');
+  await sleep(1500);
+  await shot('semnome-b');
+}
+// ÁGUA PARADA (cap. 5, s6): do outro lado do lago, depois de o jogador ler a nota (VOCÊ LER ?)
+async function cenaNota(page, shot) {
+  const { vai, ate } = await entra6(page, 'aguaparada');
+  const f = (v) => ate((v) => globalThis.__c5agua().f === v, v);
+  await vai(0.2, -15.2, 8.9, 5, -6.6);
+  await f('chao');
+  await vai(0.2, -15.2, 1.4, 1, -15.6);
+  await ate(() => globalThis.__mdd.inv().prompt === 'Pegar a folha'); // i18n-ok
+  await page.evaluate(() => globalThis.__mdd.interact());
+  await f('le');
+  await ate(() => globalThis.__mdd.newPage() === null);
+  await page.evaluate(() => globalThis.__mdd.diary(false));
+  await vai(0.2, -15.2, 8.9, 5, -6.6);
+  await f('pergunta');
+  await sleep(1500);
+  await shot('nota-a');
+}
+
 const CENAS = [
+  { ids: ['semnome-a', 'semnome-b'], faz: cenaSemNome },
+  { ids: ['nota-a'], faz: cenaNota },
   { ids: ['varal-a', 'varal-b', 'varal-c', 'varal-d'], faz: cenaVaral },
   { ids: ['limiar-a'], faz: cenaLimiar },
   { ids: ['poco-a', 'poco-b', 'poco-c'], faz: abertura },
@@ -259,6 +297,7 @@ const RECORTES = {
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460], 'deslizar-a': [170, 124, 620], 'atravessar-a': [170, 134, 620],
   'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
+  'semnome-a': [190, 118, 580], 'semnome-b': [190, 118, 580], 'nota-a': [370, 236, 230],
   'varal-a': [250, 200, 430], 'varal-b': [310, 200, 390], 'varal-c': [310, 200, 390], 'varal-d': [310, 200, 390], 'limiar-a': [250, 80, 620],
   // a conversa a giz do sofá (cap. 5, s10): capturas de 1280×720 com a resposta na parede, pela opção --de
   'sofa-a': [640, 90, 560], 'sofa-b': [450, 290, 580],

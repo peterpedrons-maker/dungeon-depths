@@ -14,6 +14,8 @@ import type { Room } from '../types';
 import { mundo } from './constants';
 export interface SaveCtx {
   readonly foraDaMetade: string[];
+  readonly trocando: () => boolean;
+  readonly viajando: () => boolean;
   readonly canvas: HTMLCanvasElement;
   readonly curRoom: number;
   readonly face: number;
@@ -45,7 +47,9 @@ export function createSave(cx: SaveCtx) {
   const thumbCanvas = document.createElement('canvas');
   thumbCanvas.width = 192;
   thumbCanvas.height = 108;
-  const canSave = () => cx.mode === 'play' && saves.saving() && progress.has('intro') && cx.intro === null && !LAB && !VITRINE && !BENCH;
+  // (28/12) no meio da VIAGEM entre as metades nada se grava: a metade nova com a sala velha era um salvo quebrado. Vale o de antes de descer; o marco
+  // da chegada e o salvamento dela vêm quando a cabine abre (viagem.ts)
+  const canSave = () => cx.mode === 'play' && !cx.trocando() && !cx.viajando() && saves.saving() && progress.has('intro') && cx.intro === null && !LAB && !VITRINE && !BENCH;
   // (DESIGN.md §182) as salas adiante da atual já resolvidas e visitadas (o jogador voltou por uma sala de antes): o carregar resolve também
   const doneAhead = () => {
     const seen = new Set(diaryStore.get().rooms ?? []);

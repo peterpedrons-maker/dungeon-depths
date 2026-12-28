@@ -86,7 +86,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get finais() { return finais; }, get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return () => finais.luzes() ?? viagem.luzes(); },
-    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
+    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get viajando() { return viagem.ativa; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
@@ -1378,7 +1378,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
 
   // reinicia só a sala atual (o giz fica)
   const reset = () => {
-    if (busy()) return;
+    if (busy() || pinned) return; // (28/12: `pinned`, a cena que espera «Pegar o dado»: recomeçar ali deixava o dado fora do alcance, com o jogador preso)
     rooms[curRoom].reset();
     spawnIn(curRoom);
   };

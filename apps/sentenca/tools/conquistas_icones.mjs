@@ -849,7 +849,7 @@ function dizerAceso(a, x, y, s, w = 3, r = 2.6) {
 
 // ═══════════════════════════════════════════════ OS TRINTA E NOVE ═══════════════════════════════════════════════
 const ICONES = {
-  // No Fundo: o poço visto do fundo, com a boca de luz lá em cima
+  // Fundo do Poço: o poço visto do fundo, com a boca de luz lá em cima
   S01(a) {
     const [cx, cy, rm] = [33, 25, 9.5];
     const pal = R.fria;
@@ -1680,6 +1680,12 @@ class Folha {
   }
 }
 
+// a conquista OCULTA na lista do jogo: a PERGUNTA talhada numa laje, e mais nada
+function oculta(a) {
+  parede(a, ['#0a0a0b', '#141413', '#1f1e1c', '#2d2b28', '#3e3b36'], { claro: 2.2, lx: 30, ly: 24, blocos: true });
+  glifo(a, gl('perg'), 32, 37, { s: 11, w: 3, r: 2.8, cor: '#d8cfb8', sulco: '#0c0a0e' });
+}
+
 const t0 = Date.now();
 const pedidos = process.argv.slice(2).filter((s) => /^S\d\d$/.test(s));
 const ids = pedidos.length ? pedidos : Object.keys(ICONES).sort();
@@ -1716,5 +1722,14 @@ if (!pedidos.length) {
   const p = new Folha(K * 76 + 12, 6 * 76 + 36, '#1b2838');
   feitos.forEach(([, a, b], i) => { const [x, y] = [12 + (i % K) * 76, 12 + Math.floor(i / K) * 76]; p.poe(a, x, y, 1); p.poe(b, x, y + 3 * 76 + 12, 1); });
   writeFileSync(join(SAIDA, 'folha_64.png'), png(p.w, p.h, p.d));
+  // a folha do JOGO (a lista de conquistas, src/ui/Conquistas.tsx): 10 por linha, 64 x 64 sem ampliar; as 4 primeiras linhas ganhas, as 4 de baixo por ganhar. A casa 0 é a oculta
+  const o = new Arte();
+  o.cada(() => TINTA);
+  oculta(o);
+  moldura(o);
+  const cinza = apagada(o);
+  const j = new Folha(640, 512, '#000000');
+  [['', o, cinza], ...feitos].forEach(([, a, b], i) => { const [x, y] = [(i % 10) * 64, Math.floor(i / 10) * 64]; j.poe(a, x, y, 1); j.poe(b, x, y + 256, 1); });
+  writeFileSync(join(SAIDA, '../../public/conquistas.png'), png(j.w, j.h, j.d));
 }
 console.log(`${ids.length} ícone(s) em ${((Date.now() - t0) / 1000).toFixed(1)} s -> ${SAIDA}`);

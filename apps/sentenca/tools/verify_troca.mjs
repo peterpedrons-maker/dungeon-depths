@@ -113,7 +113,7 @@ check(/trocaAoRecolher\(\)\) return;\s*\n\s*ecoAoRecolher\(\)/.test(INPUT), "rec
 }
 check(/trocaLimpar\(idx\);/.test(ROOMCTX) && ROOMCTX.indexOf('trocaLimpar(idx);') < ROOMCTX.indexOf('if (r.recomecar) r.recomecar();'), 'a recusa apaga a marca (e a conta) da sala antes de ela recomeçar');
 check(/troca: \{[\s\S]{0,200}limpar: \(\) => trocaLimpar\(idx\)/.test(ROOMCTX) && /troca: \{\s*\n\s*readonly marca/.test(TYPES), 'a sala vê a Troca em `ctx.troca` (a marca, a conta, a última, limpar)');
-check(!/troca/i.test(SAVE), 'a marca não é salva (engine/save.ts não fala dela)');
+check(!/troca(?!ndo)/i.test(SAVE), 'a marca não é salva (engine/save.ts não fala dela)');
 check(/face === 4 && !!r\?\.troca/.test(PAINEL) && /trocaAlvos\(ri\)/.test(PAINEL), 'a auto-mira vale para as casas com a face 4 na mão (painel.ts)');
 {
   const m = /4: \{ speed: ([\d.]+), up: ([\d.]+), g: ([\d.]+), e: ([\d.]+), fr: ([\d.]+) \}/.exec(SCENE);

@@ -97,11 +97,11 @@ export interface HangOpts {
 
 const _v = new THREE.Vector3();
 // (só em desenvolvimento) `__panos()`: cada pano (desenhado? dormindo? quanto saiu do prumo, em cm) e o custo da simulação (ms somados, passos)
-const ALL: HangCloth[] = [];
+const ALL: WeakRef<HangCloth>[] = [];
 const COST = { ms: 0, steps: 0, frames: 0 };
 if (import.meta.env.DEV)
   (globalThis as Record<string, unknown>).__panos = (reset = false) => {
-    const out = { ...COST, panos: ALL.map((c) => c.debug()) };
+    const out = { ...COST, panos: ALL.flatMap((w) => w.deref()?.debug() ?? []) };
     if (reset) COST.ms = COST.steps = COST.frames = 0;
     return out;
   };
@@ -179,7 +179,7 @@ export class HangCloth {
       this.seen = true;
     };
     this.reset();
-    if (import.meta.env.DEV) ALL.push(this);
+    if (import.meta.env.DEV) ALL.push(new WeakRef(this));
   }
 
   // (testes) o maior desvio do prumo (cm), dormindo?, o desvio da borda de baixo para fora da parede (cm, + = para a frente)

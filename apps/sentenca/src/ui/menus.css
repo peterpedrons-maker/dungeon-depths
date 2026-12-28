@@ -454,3 +454,32 @@
   .inst-steps li { font-size: var(--fs); }
   .inst-b .row-btns { margin-top: calc(var(--kp) * 4); }
 }
+
+/* ── AS CONQUISTAS (src/ui/Conquistas.tsx): a grade dos ícones na laje cavada, e embaixo a escolhida ── */
+.cq { --cq: clamp(44px, calc(62px * var(--ui)), 9.4vh); }
+.cq-n { font-size: var(--fm); color: #b9ad94; }
+.cq-ico { display: block; flex: none; width: var(--cq); height: var(--cq); background: url('/conquistas.png') 0 0 / 1000% 800% no-repeat; image-rendering: pixelated; }
+.cq-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--cq) + 6px), 1fr)); justify-items: center; gap: calc(var(--kp) * 3) var(--kp); padding: calc(var(--kp) * 3) 0; }
+.cq-casa { padding: 0; border: 0; background: none; cursor: pointer; outline: none; line-height: 0; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 0 var(--kp) transparent; }
+.cq-casa.on { box-shadow: 0 0 0 var(--kp) #05040a, 0 0 0 calc(var(--kp) * 2.5) #fff2c8; }
+.cq-det { flex: none; display: flex; align-items: center; gap: calc(var(--kp) * 7); text-align: left; padding: calc(var(--kp) * 5) calc(var(--kp) * 5) 0; min-height: calc(var(--cq) * 1.45); }
+.cq-det .grande { width: calc(var(--cq) * 1.45); height: calc(var(--cq) * 1.45); }
+.cq-det b { font-weight: normal; font-size: var(--fl); color: #cfc4ac; text-shadow: var(--carve); }
+.cq-det b.ok { color: var(--gold); }
+.cq-det p { margin: calc(var(--kp) * 1) 0; font-size: var(--fm); line-height: 1.35; color: var(--marfim); text-shadow: var(--carve); }
+.cq-det small { font-size: var(--fm); color: #b9ad94; }
+.cq-barra { display: flex; align-items: center; gap: calc(var(--kp) * 4); }
+.cq-barra i { width: calc(var(--kp) * 70); height: calc(var(--kp) * 3); background: linear-gradient(90deg, #ff8a3a, #ffd36b) 0 0 / calc(var(--t) * 100%) 100% no-repeat, #0c0a10; box-shadow: 0 0 0 1px #05040a; }
+@media (max-height: 520px) { .cq { --cq: 40px; } .cq-det { padding-top: calc(var(--kp) * 2); } .cq-det b { font-size: var(--fm); } .cq-det p, .cq-det small { font-size: var(--fs); } }
+/* o aviso, no canto de cima à esquerda (o lugar do «anotado no caderno», que espera por ele) */
+.cq-aviso { --cq: calc(44px * var(--ui, 1)); position: absolute; left: 12px; top: 12px; z-index: 46; display: flex; align-items: center; gap: calc(var(--kp) * 5); pointer-events: none;
+  padding: calc(var(--kp) * 4) calc(var(--kp) * 11) calc(var(--kp) * 5) calc(var(--kp) * 6); color: var(--marfim); animation: toast3 4.6s steps(24) both; }
+.cq-aviso.some { visibility: hidden; }
+.cq-aviso span { display: flex; flex-direction: column; text-align: left; }
+.cq-aviso small { font-size: var(--fs); color: #b9ad94; }
+.cq-aviso b { font-weight: normal; font-size: var(--fm); color: var(--gold); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+
+/* a tela quebrou (src/ui/Quebrou.tsx): sem o kit, que pode ser o que quebrou */
+.quebrou { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 8vw; text-align: center; background: #0b0912; color: #efe6d0; font-size: 18px; }
+.quebrou b { font-weight: normal; font-size: 26px; color: #ffd36b; }
+.quebrou button { font: inherit; color: #ffd36b; background: #25202b; border: 2px solid #8a6a30; padding: 10px 26px; min-height: 44px; cursor: pointer; }

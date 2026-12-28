@@ -1,7 +1,8 @@
 // AS CONQUISTAS (docs/CONQUISTAS.md, DESIGN.md §319; pedido do Pedro, 27/12). Um lugar só que escuta o que o jogador já viveu (marcos, gemas, folhas,
 // salas, perguntas: o salvo) e o que o salvo não conta (as recusas somadas, o dado no abismo, a história ouvida até o fim), e guarda as que foram ganhas.
 // - São do APARELHO, não do espaço: um jogo novo não as apaga, e as recusas e as histórias somam-se entre jogos.
-// - Nada aparece no jogo: quem avisa é a Steam. A versão instalável põe a ponte `window.steamConquista(id)`; sem ela (a web), só ficam guardadas.
+// - (Pedro, 28/12) a LISTA fica na tela inicial e na pausa (src/ui/Conquistas.tsx), e uma conquista nova avisa no canto da tela, num momento calmo. Na versão
+//   instalável quem avisa é a Steam (a ponte `window.steamConquista(id)`), e o aviso do jogo se cala para não vir dois.
 // - Os links de teste não ganham nada: `liga()` só é chamado num jogo que grava (scene.ts).
 import MAPA from '../scene/mapa_metades.json';
 import { FECHA, REGRAS, type Feito, type Vivido } from './conquistasRegra';
@@ -9,16 +10,19 @@ import { diaryStore } from './diary';
 import { HER_PAGES } from './herpages';
 import { progressStore } from './progress';
 import { quiz, quizStore } from './quiz';
+import { createStore } from './store';
 
 const KEY = 'mdd-conquistas-v1';
+export const CHAVE_CONQUISTAS = KEY;
 interface Guardado {
   ganhas: Record<string, number>; // quando (ms)
   recusas: number;
   historias: number[];
   fez: Partial<Record<Feito, boolean>>;
+  avisar: string[]; // ganhas e ainda não mostradas (fica guardado: a de um final avisa mesmo que a página recarregue)
 }
-const VAZIO: Guardado = { ganhas: {}, recusas: 0, historias: [], fez: {} };
-const G: Guardado = (() => {
+const VAZIO: Guardado = { ganhas: {}, recusas: 0, historias: [], fez: {}, avisar: [] };
+const le = (): Guardado => {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...VAZIO, ...JSON.parse(raw) } as Guardado;
@@ -26,12 +30,16 @@ const G: Guardado = (() => {
     /* sem armazenamento: começa vazio */
   }
   return structuredClone(VAZIO);
-})();
+};
+let G = le();
 const nua = (s: string) => s.replace(/^Sala \d+ · /, ''); // i18n-ok (o nome da sala é a chave dela)
 const salasTodas = (MAPA as unknown as { salas: { n?: string }[] }[]).flatMap((m) => m.salas.map((r) => r.n ?? '')).filter(Boolean);
 const folhasTodas = HER_PAGES.map((p) => p.id);
 
 let ligada = false;
+// o que a interface lê: quantas mudaram (redesenha a lista) e a fila dos avisos
+export const conquistasStore = createStore<{ ganhas: Record<string, number>; avisar: string[] }>({ ganhas: G.ganhas, avisar: G.avisar });
+const temSteam = () => typeof (window as unknown as { steamConquista?: unknown }).steamConquista === 'function';
 const avisa = (id: string) => {
   try {
     (window as unknown as { steamConquista?: (id: string) => void }).steamConquista?.(id);
@@ -63,7 +71,8 @@ const vivido = (): Vivido => {
     fez: G.fez,
   };
 };
-const confere = () => {
+const mostra = () => conquistasStore.set({ ganhas: { ...G.ganhas }, avisar: G.avisar });
+const confere = (chegada = false) => {
   if (!ligada) return;
   const falta = Object.keys(REGRAS).filter((id) => !G.ganhas[id]);
   if (!falta.length) return;
@@ -71,7 +80,10 @@ const confere = () => {
   const novas = falta.filter((id) => REGRAS[id](v));
   if (!novas.length) return;
   for (const id of novas) G.ganhas[id] = Date.now();
+  // (um jogo de antes das conquistas recebe muitas de uma vez ao abrir: não desfilam; estão na lista)
+  if (!temSteam() && !(chegada && novas.length > 3)) G.avisar = [...G.avisar, ...novas];
   guarda();
+  mostra();
   novas.forEach(avisa);
 };
 // uma vez por instante, por muitas coisas que mudem juntas (escrever no caderno muda-o a cada letra)
@@ -101,7 +113,7 @@ export const conquistas = {
       if (quizStore.get()?.result === 'idk') conquistas.fez('naosei');
       jaJa();
     });
-    confere();
+    confere(true);
   },
   // aconteceu uma coisa que o salvo não conta
   fez(o: Feito) {
@@ -121,6 +133,33 @@ export const conquistas = {
     G.historias = [...G.historias, n];
     guarda();
     jaJa();
+  },
+  // outra janela do jogo gravou (story/duasabas.ts): o que ela ganhou vale aqui
+  rele() {
+    G = le();
+    mostra();
+  },
+  // o aviso desta já apareceu
+  avisada(id: string) {
+    G.avisar = G.avisar.filter((x) => x !== id);
+    guarda();
+    mostra();
+  },
+  // quanto falta (só as que se contam): [feito, total], do jogo que está aberto
+  progresso(id: string): [number, number] | null {
+    const v = vivido();
+    const gemas = (n: number): [number, number] => [Math.min(n, v.gemas.length), n];
+    switch (id) {
+      case 'S13': return gemas(3);
+      case 'S14': return gemas(6);
+      case 'S15': return gemas(10);
+      case 'S16': return gemas(15);
+      case 'S17': return gemas(21);
+      case 'S11': return [v.salasTodas.filter((s) => v.salas.includes(s)).length, v.salasTodas.length];
+      case 'S21': return [v.folhasTodas.filter((f) => v.folhas.includes(f)).length, v.folhasTodas.length];
+      case 'S24': return [v.perguntas.filter((q) => q.ok).length, v.perguntas.length];
+      default: return null;
+    }
   },
   // (testes)
   estado: () => ({ ligada, ...G, vivido: vivido() }),

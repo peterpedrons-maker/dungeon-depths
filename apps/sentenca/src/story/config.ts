@@ -66,6 +66,7 @@ export interface Config {
   highContrast: boolean; // glifos com mais contraste
   crosshair: boolean; // mira sempre visível
   glyphNotes: boolean; // as anotações do jogador embaixo dos símbolos (conversas, balões e a tira de leitura das paredes; DESIGN.md §101)
+  achNotice: boolean; // (Pedro, 28/12) avisar no canto da tela quando se ganha uma conquista
   // idioma (src/i18n.ts): português, inglês ou espanhol; `langChosen` = o jogador já escolheu (senão, a 1ª tela pergunta)
   lang: Lang;
   langChosen: boolean;
@@ -105,6 +106,7 @@ export const DEFAULT_CONFIG: Config = {
   highContrast: false,
   crosshair: true,
   glyphNotes: false,
+  achNotice: true,
   lang: guessLang(),
   langChosen: false,
   errReports: true,

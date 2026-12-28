@@ -83,7 +83,7 @@ const V = () => new THREE.Vector3();
 export function createPainel(cx: PainelCtx) {
   // o escuro da Casa (a recusa, o escuro de uma sala) já começou ou foi pedido
   const dark = () => cx.darkK > 0 || cx.darkHold > 0 || cx.darkQ !== null;
-  const regs = new Map<Room, RoomReg>();
+  const regs = new WeakMap<Room, RoomReg>(); // (fraco: uma sala que saiu com a metade dela não fica presa aqui)
   const reg = (r: Room): RoomReg => {
     let g = regs.get(r);
     if (!g) {

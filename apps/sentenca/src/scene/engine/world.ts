@@ -258,6 +258,14 @@ export function createWorld(cx: WorldCtx) {
     });
     geos.forEach((g) => g.dispose());
     texs.forEach((t) => !(t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && t.dispose());
+    // e a memória do COMPUTADOR (28/12): bastava uma lista do jogo guardar UMA peça da sala velha para a sala inteira ficar presa, pela ligação de
+    // cada peça com a de cima; a cada viagem sobravam salas inteiras. Desfeita a árvore, o que alguém ainda segurar é só a própria peça
+    const pecas: THREE.Object3D[] = [];
+    r.group.traverse((o) => pecas.push(o));
+    for (const o of pecas) {
+      o.children.length = 0;
+      o.parent = null;
+    }
     poeFantasma(i);
     mundo.versao++;
   };

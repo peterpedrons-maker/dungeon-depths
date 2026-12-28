@@ -4,6 +4,7 @@ import { stats } from './story/stats';
 import { players } from './story/players';
 import { reports } from './story/relatorios';
 import { Admin } from './ui/Admin';
+import { Quebrou } from './ui/Quebrou';
 import './index.css';
 import './ui/frames.css';
 import { forceFullscreen } from './fullscreen';
@@ -11,7 +12,7 @@ import { startGamepad } from './input/gamepad';
 
 // ?admin=1: a TELA DE ADMINISTRADOR do Pedro (ui/Admin.tsx, DESIGN.md §108) no lugar do jogo; nada de motor, nada contado
 const ADMIN = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).has('admin'); // (na demo, §224, não existe: a condição por extenso, para o Vite a cortar no próprio arquivo)
-createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <App />);
+createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <Quebrou onde="jogo"><App /></Quebrou>);
 if (!ADMIN) {
   stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
   players.session(); // (e a linha deste aparelho no Supabase, §108)

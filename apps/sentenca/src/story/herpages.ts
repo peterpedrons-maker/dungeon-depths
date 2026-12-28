@@ -587,6 +587,25 @@ export const HER_PAGES: HerPage[] = [
       : [],
   },
   {
+    id: 'p39',
+    // onde: 'Capacete (a chave «Entulho», cap. 4, s8; C4.3, D3): no chão do nicho do mural da estrela que caiu, atrás do monte do sudeste; o nicho
+    // abre quando a cunha queima numa corrida sem queda (`PAGE` em c4entulho.ts)'
+    // (força 0, E2: é pista da verdade do crime (B9, B12), não de quem escreve. O texto é o de docs/ROTEIRO_CENAS_4-7.md C4.3, sem mudança.
+    // ERRO PLANTADO: ela lê um incêndio; ninguém acendeu nada, e o mural não mostra a casa acesa (a estrela é a lasca de cristal, a única cor). A
+    // folha é o contrapeso do mural: um aponta para o Absolver, a leitura dela para o Cumprir; nenhum empurra. Ela não fala da luz fria nem da
+    // água (B12: ela não liga as duas). Nada do puzzle: nem cunha, nem monte, nem óleo. Medida: 12 / 9 / 10 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T(
+            'Um desenho antigo: gente olhando para cima, uma estrela caindo em cima de uma casa.',
+            'An old drawing: people looking up, a star falling on a house.',
+            'Un dibujo viejo: gente mirando hacia arriba, una estrella cayendo sobre una casa.',
+          ),
+          T('Acho que foi assim que começou o incêndio.', "I think that's how the fire started.", 'Creo que así empezó el incendio.'),
+        ]
+      : [],
+  },
+  {
     id: 'p36',
     // onde: 'Arco do Triunfo (a chave «A Pedra Mais Velha», cap. 4, s9; C4.4, G4): no chão do nicho atrás da pedra de origem; o vão abre quando a
     // porta aceita, e a folha só aparece com o fogo trocado para a lâmpada do nicho (`PAGE` em c4pedramaisvelha.ts)'
@@ -637,25 +656,6 @@ export const HER_PAGES: HerPage[] = [
           T('Os daqui têm pontinhos no braço, cada um de um jeito.', 'The ones here have dots on their arms, each one different.', 'Los de aquí tienen puntitos en el brazo, cada uno distinto.'),
           T('Acho que é o nome.', "I think it's the name.", 'Creo que es el nombre.'),
           T('Olhei os meus braços. Só pintas. Nome nenhum.', 'I checked my arms. Just freckles. No name.', 'Miré mis brazos. Solo lunares. Ningún nombre.'),
-        ]
-      : [],
-  },
-  {
-    id: 'p39',
-    // onde: 'Capacete (a chave «Entulho», cap. 4, s8; C4.3, D3): no chão do nicho do mural da estrela que caiu, atrás do monte do sudeste; o nicho
-    // abre quando a cunha queima numa corrida sem queda (`PAGE` em c4entulho.ts)'
-    // (força 0, E2: é pista da verdade do crime (B9, B12), não de quem escreve. O texto é o de docs/ROTEIRO_CENAS_4-7.md C4.3, sem mudança.
-    // ERRO PLANTADO: ela lê um incêndio; ninguém acendeu nada, e o mural não mostra a casa acesa (a estrela é a lasca de cristal, a única cor). A
-    // folha é o contrapeso do mural: um aponta para o Absolver, a leitura dela para o Cumprir; nenhum empurra. Ela não fala da luz fria nem da
-    // água (B12: ela não liga as duas). Nada do puzzle: nem cunha, nem monte, nem óleo. Medida: 12 / 9 / 10 linhas de 16 letras)
-    body: CAP4
-      ? [
-          T(
-            'Um desenho antigo: gente olhando para cima, uma estrela caindo em cima de uma casa.',
-            'An old drawing: people looking up, a star falling on a house.',
-            'Un dibujo viejo: gente mirando hacia arriba, una estrella cayendo sobre una casa.',
-          ),
-          T('Acho que foi assim que começou o incêndio.', "I think that's how the fire started.", 'Creo que así empezó el incendio.'),
         ]
       : [],
   },
@@ -743,7 +743,7 @@ export const HER_PAGES: HerPage[] = [
             'En la pared, un símbolo y un dibujo: la misma persona chica, grande, vieja.',
           ),
           T('Acho que é vida.', "I think it's life.", 'Creo que es vida.'),
-          T('A minha parou quando eu caí. Fome, sono, idade: nada.', 'Mine stopped when I fell. Hunger, sleep, age: nothing.', 'La mía se detuvo cuando caí. Hambre, sueño, edad: nada.'),
+          T('A minha parou quando eu caí. Fome, sede, idade: nada.', 'Mine stopped when I fell. Hunger, thirst, age: nothing.', 'La mía se detuvo cuando caí. Hambre, sed, edad: nada.'),
         ]
       : [],
   },

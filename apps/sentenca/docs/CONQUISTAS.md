@@ -9,13 +9,13 @@
 3. **O nome interno também é público:** na Steam usar só `S01` a `S39`, na ordem abaixo, nunca `final_secreto`.
 4. **As faces do dado não têm conquista própria:** cada uma chega no fim de um capítulo, e seriam duas conquistas no mesmo instante. Também não se escreve o nome delas (o jogo não o mostra, `DESIGN.md` §147).
 5. **Nenhuma pede pressa nem jogar tudo de novo**, e nenhuma se perde para sempre: quem errou uma sala ou uma pergunta consegue num jogo novo.
-6. **Nenhum aviso dentro do jogo:** quem avisa é a Steam, no canto dela. Na web nada aparece.
+6. **O jogo tem a lista dele** (pedido do Pedro, 28/12): «Conquistas» no menu do título e da pausa, com as 39, as datas e quanto falta. Quem ganha uma vê um aviso pequeno no canto (desliga-se em Configurações → «Avisar conquistas»; na versão da Steam quem avisa é ela). As ocultas aparecem como «Oculta», juntas no fim, sem nada que diga o que são nem quantos finais há.
 
 ## O caminho
 
 | Nº | | Português | English | Español | Quando |
 |---|---|---|---|---|---|
-| S01 | à vista | **No Fundo**: Acorde no fundo do poço. | **Rock Bottom**: Wake up at the bottom of the well. | **En el Fondo**: Despierta en el fondo del pozo. | o fim da cena de acordar |
+| S01 | à vista | **Fundo do Poço**: Acorde onde você caiu. | **Rock Bottom**: Wake up where you fell. | **Fondo del Pozo**: Despierta donde caíste. | o fim da cena de acordar |
 | S02 | à vista | **Primeira Brasa**: Acenda a primeira luz. | **First Ember**: Light the first fire. | **Primera Brasa**: Enciende la primera luz. | o 1º braseiro aceso |
 | S03 | à vista | **Letra de Outra Pessoa**: Pegue o caderno. | **Someone Else's Handwriting**: Take the notebook. | **Letra Ajena**: Recoge el cuaderno. | o marco `caderno` |
 | S04 | à vista | **O Ato**: Termine o capítulo 1. | **The Act**: Finish chapter 1. | **El Acto**: Termina el capítulo 1. | o cartão de fecho do capítulo |
@@ -45,7 +45,7 @@
 | Nº | | Português | English | Español | Quando |
 |---|---|---|---|---|---|
 | S20 | à vista | **Folha Solta**: Ache uma folha arrancada. | **Loose Page**: Find a torn-out page. | **Hoja Suelta**: Encuentra una hoja arrancada. | a 1ª folha dela |
-| S21 | à vista | **Caderno Inteiro**: Ache todas as folhas. | **The Whole Notebook**: Find every page. | **El Cuaderno Entero**: Encuentra todas las hojas. | as 46 folhas (`herpages.ts`) |
+| S21 | à vista | **Caderno Inteiro**: Ache todas as folhas. | **The Whole Notebook**: Find every page. | **El Cuaderno Entero**: Encuentra todas las hojas. | as 47 folhas (`herpages.ts`) |
 | S22 | à vista | **Cartógrafo**: Risque o mapa sem ninguém pedir. | **Mapmaker**: Draw on the map without being asked. | **Cartógrafo**: Dibuja en el mapa sin que nadie te lo pida. | o 1º risco ou carimbo **depois** do tutorial do caderno (o risco obrigatório não vale: Pedro, 27/12) |
 | S23 | à vista | **Eu Sabia**: Acerte uma pergunta do dado. | **I Knew It**: Get one of the die's questions right. | **Lo Sabía**: Acierta una pregunta del dado. | a 1ª pergunta certa |
 | S24 | à vista | **Fluente**: Acerte todas as perguntas do dado. | **Fluent**: Get all of the die's questions right. | **Con Fluidez**: Acierta todas las preguntas del dado. | todas as perguntas do `QUIZ` com `ok` |

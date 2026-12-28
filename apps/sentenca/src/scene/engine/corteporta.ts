@@ -69,6 +69,7 @@ export function cortaPelasPortas(cx: { readonly scene: THREE.Scene; readonly roo
       if (i < 0) for (const o of g.children) !salas.has(o) && o.traverse(junta);
       else g.traverse(junta);
       fichas.set(i, (l = { g, l: n, q: quadro }));
+      for (const [k, f] of fichas) if (k >= 0 && f.g !== cx.rooms[k]?.group) fichas.delete(k); // (as salas que saíram com a metade delas)
     }
     return l.l;
   };

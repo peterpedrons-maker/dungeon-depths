@@ -318,14 +318,12 @@ export default function FilmeScreen() {
       if (k === 'escape') pular();
       else if (k === ' ' || k === 'enter' || k === 'e') passar.current();
     };
-    const ku = (e: KeyboardEvent) => st.current.p !== 'fim' && e.stopImmediatePropagation();
     window.addEventListener('keydown', kd, true);
-    window.addEventListener('keyup', ku, true);
+    // (o soltar da tecla passa: quem chegou a andar e soltou durante a história voltava a andar sozinho no fim)
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(hintT);
       window.removeEventListener('keydown', kd, true);
-      window.removeEventListener('keyup', ku, true);
     };
   }, []);
 

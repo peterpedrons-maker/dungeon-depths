@@ -421,15 +421,14 @@ export function createDiaryBook(env: BookEnv) {
   // caderno volta sozinho ao índice e a próxima parte pisca. No fim, "Guardar" pisca. Enquanto dura, o jogador não folheia por conta própria.
   // (Aqui o personagem fala um pouco mais que no resto do jogo, DESIGN.md §48: é ele quem ensina o caderno.)
   const GUIDED_ID = 'brasa';
-  type Part = 'dela' | 'simbolos' | 'faces' | 'textos' | 'mapa' | 'notas' | 'gemas';
-  const TOUR: Part[] = ['dela', 'simbolos', 'faces', 'textos', 'mapa', 'notas', 'gemas'];
+  type Part = 'dela' | 'simbolos' | 'faces' | 'mapa' | 'notas' | 'gemas';
+  const TOUR: Part[] = ['dela', 'simbolos', 'faces', 'mapa', 'notas', 'gemas'];
   type Lay = ReturnType<typeof layout>;
   // aonde o índice leva cada parte (a linha que pisca é a região `goto:` dessa folha)
   const ROW: Record<Part, (l: Lay) => number> = {
     dela: (l) => l.herAt,
     simbolos: (l) => l.dictAt,
     faces: (l) => l.facesAt,
-    textos: (l) => l.textsAt,
     mapa: (l) => l.mapAt,
     notas: (l) => l.notesAt,
     gemas: (l) => l.gemsAt,
@@ -460,7 +459,6 @@ export function createDiaryBook(env: BookEnv) {
     // (DESIGN.md §147: a página não tem nomes; as faces que ainda não chegaram são uma interrogação, e a que chegou mostra o glifo com a
     // anotação do jogador ao lado. Narrador, 02/12)
     faces: [{ at: (l) => l.facesAt, say: [Tr('As faces do dado. Só uma tem símbolo, por enquanto. Ao lado, o que eu acho que é.', "The die's faces. Only one has a symbol, for now. Beside it, what I think it is.", 'Las caras del dado. Solo una tiene símbolo, por ahora. Al lado, lo que creo que es.')] }],
-    textos: [{ at: (l) => l.textsAt, say: [Tr('Aqui ficam as frases inteiras, quando eu achar alguma.', 'Whole sentences go here, when I find any.', 'Aquí van las frases enteras, cuando encuentre alguna.')] }],
     mapa: [
       {
         at: (l) => l.mapAt,

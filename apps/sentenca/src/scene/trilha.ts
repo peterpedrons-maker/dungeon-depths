@@ -176,7 +176,7 @@ export interface TrilhaOpts {
 let donos = 0;
 // (o som, docs/cap4/som.md) as frentes de fogo que andam agora, por sala (o `kit.group` dela): onde está cada uma (local da sala) e quando andou. Quem lê é
 // engine/ambience.ts; uma frente parada há mais de 0,2 s não conta (a sala foi recomeçada, ou o jogador a deixou)
-export const frentes = new Map<THREE.Object3D, Map<number, { p: THREE.Vector3; em: number }>>();
+export const frentes = new WeakMap<THREE.Object3D, Map<number, { p: THREE.Vector3; em: number }>>();
 export const FRENTE_VIVA = 0.2;
 // `pts`: o caminho na sala, [x, y, z] (y = a altura do fundo do sulco; o fogo corre do primeiro ponto para o último)
 export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaOpts = {}): Trilha {

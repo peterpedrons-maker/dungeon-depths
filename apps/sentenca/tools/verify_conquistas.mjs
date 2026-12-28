@@ -20,6 +20,14 @@ for (const [k, lg] of ['pt', 'en', 'es'].entries()) {
 }
 diz(!/Contáveis|Countables|secret|segredo|Juiz\b|Judge|Juez/i.test(linhas.flatMap((l) => l.tx).join(' ')), 'nenhum texto conta o que não deve');
 
+// (a lista do jogo, src/story/conquistasTexto.ts, diz o mesmo que o documento, e a folha de ícones dela existe)
+const doJogo = [...le('src/story/conquistasTexto.ts').matchAll(/^  \{ id: '(S\d\d)', oculta: (true|false), nome: T\((.+)\), texto: T\((.+)\) \},$/gm)].map((m) => ({ id: m[1], oculta: m[2] === 'true', nome: eval(`[${m[3]}]`), texto: eval(`[${m[4]}]`) }));
+diz(
+  doJogo.length === 39 && doJogo.every((c, i) => c.id === linhas[i].id && c.oculta === linhas[i].oculta && [0, 1, 2].every((k) => `**${c.nome[k]}**: ${c.texto[k]}` === linhas[i].tx[k])),
+  'a lista do jogo e o documento dizem o mesmo, nos três idiomas',
+);
+diz(existsSync(new URL('../public/conquistas.png', import.meta.url)), 'a folha de ícones da lista (public/conquistas.png)');
+
 // 3: as regras, uma por uma, sobre um jogo do zero
 const VAZIO = { flags: {}, brasas: 0, gemas: [], folhas: [], folhasTodas: ['p1', 'p2'], salas: [], salasTodas: ['A', 'B'], perguntas: [{ ok: false, vezes: 0 }, { ok: false, vezes: 0 }], historias: [], recusas: 0, fez: {} };
 const ganha = (o) => ids.filter((id) => REGRAS[id]({ ...VAZIO, ...o })).join(' ');
