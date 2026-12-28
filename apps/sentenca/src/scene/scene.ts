@@ -1408,6 +1408,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const m = (opts.title || opts.load) && !DEMO && !IR && !JUIZ && !BENCH ? saves.meta() : null;
     mundo.metade = m?.metade === 1 && METADES[1].length > 0 && progress.has('intro') && progress.has('cap1') ? 1 : 0;
   }
+  // (o teste de desempenho, ui/Bench.tsx: a 2ª parte mede a metade de baixo)
+  if (BENCH && METADES[1].length && /2$/.test(new URLSearchParams(location.search).get('bench') ?? '')) mundo.metade = 1;
   let lugarDoMundo = 0;
   let mundoTodo = false;
   // (§317) pela tela inicial, ou pela de carregamento: primeiro só o lugar que se vê; o resto entra aos poucos. Os testes e os links montam tudo aqui

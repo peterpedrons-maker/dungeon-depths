@@ -14445,3 +14445,9 @@ em português e inglês. O jogo não usa essas palavras (só o desenho, o nome i
 do pacote, no jogo e na demo; o arquivo do repositório continua completo, que as ferramentas precisam dele, e o tipo `Word` já não os oferece ao código do jogo.
 O que ainda se acha, por quem souber abrir o código: os nomes internos dos símbolos (`acender`...) e as respostas das salas. Esconder isso de todo é impossível num jogo que
 roda no aparelho do jogador; embaralhar para a versão instalável é da etapa C (`docs/STEAM.md`). O que entrega tudo de verdade é o repositório público (ROTEIRO, «Proteger as soluções»).
+
+## 329. O teste de desempenho mede o jogo inteiro (v451, 28/12, pedido do Pedro)
+Pedro: «precisamos ver sobre desempenho para requisitos mínimos». O `?bench=1` (§102) media cinco salas do capítulo 1, de quando só ele existia; as salas mais pesadas de hoje estão nos
+capítulos 2, 4 e 5 (`docs/cap6/peso.md`). Agora são **dez salas, em duas partes**, porque o mundo só tem uma metade montada: na 1ª, Vestíbulo, Biblioteca, Claustro do Vento, O Arquivo
+Alto e Encharcada; na 2ª (`?bench=2`, aberta sozinha, com um botão para continuar), Os Que Ficaram, Quatro Linhas, Boca Seca, O Abismo e Cinza Fria. O relatório junta as duas, a nota de
+cada nível é a da pior sala das dez, e diz também a memória que o jogo ocupa (só no Chrome e no Edge). Nada vai para a internet: a pessoa copia e cola o resultado.

@@ -37,7 +37,7 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
 | «Sobre este jogo» | texto com títulos e imagens ou GIFs (cada um < 5 MB, tudo < 15 MB) | falta (pt-BR, en, es) |
 | Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | falta |
-| Requisitos mínimos | obrigatórios | falta medir |
+| Requisitos mínimos | obrigatórios **para enviar a página** | falta medir em computadores de verdade: o teste está pronto (`?bench=1`, `DESIGN.md` §329) |
 | Suporte a controle | um questionário | o jogo já tem o suporte completo |
 | Contato de suporte | e-mail ou site, público | falta (um e-mail só do jogo) |
 | Desenvolvedora e editora | nome | «Cinco Riscos» |
@@ -100,7 +100,10 @@ próprio, mas nada pode dizer que foram feitos sem IA. Não é preciso separar c
 
 **Etapa A · A página pronta para enviar**
 - Agente: 1) o trailer; 2) a arte principal e todas as capas; 3) 8 a 10 capturas sem spoiler; 4) os textos da página nos três idiomas, com o
-  `narrador`; 5) as etiquetas e o rascunho do questionário. Tudo em `loja/`, com o nome e o tamanho que a Steam pede.
+  `narrador`; 5) as etiquetas e o rascunho do questionário; 6) **os requisitos mínimos e recomendados**, escritos a partir dos resultados do teste. Tudo em `loja/`, com o nome e o tamanho que a Steam pede.
+- **Requisitos, como medir:** o Pedro e os conhecidos abrem `?bench=1` (uns 5 minutos) e colam o resultado na conversa. O **mínimo** é o computador mais fraco em que algum nível fica
+  «bom» ou «jogável» na pior sala; o **recomendado**, o mais fraco em que o nível Alta fica «fluido». Precisa de pelo menos um notebook com vídeo integrado e um PC com placa. A máquina
+  do agente não tem placa de vídeo: os quadros por segundo de lá não valem. Confirmar depois na versão instalável (etapa C).
 - Pedro: 1) **entra como pessoa física** (decidido em 28/12: no campo da empresa vai o nome legal dele, com a forma «Sole Proprietorship»; a conta do banco no mesmo nome;
   «Cinco Riscos» só nos campos de desenvolvedora e editora da página); 2) o cadastro e a taxa; 3) o e-mail de
   suporte. **O cadastro é o que mais demora: pode começar já.**
@@ -108,7 +111,7 @@ próprio, mas nada pode dizer que foram feitos sem IA. Não é preciso separar c
 **Etapa B · A página no ar («Em breve»)**
 - O Pedro envia (as contas são dele); o agente deixa o passo a passo e corrige o que a revisão pedir. No mesmo dia: o site de uma página e o Discord.
 
-**Etapa C · O jogo instalável**: a seção 3 inteira, os requisitos medidos e o beta fechado.
+**Etapa C · O jogo instalável**: a seção 3 inteira, os requisitos confirmados nela e o beta fechado.
 
 **Etapa D · A demo na Steam e o Next Fest de junho**
 

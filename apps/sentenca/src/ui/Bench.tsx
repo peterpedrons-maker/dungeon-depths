@@ -1,8 +1,11 @@
 // O TESTE DE DESEMPENHO (?bench=1; DESIGN.md §102, pedido do Pedro antes de pensar em app de celular e Steam).
-// Qualquer pessoa abre o endereço do jogo com ?bench=1 no aparelho que quer medir: o jogo passeia sozinho por cinco salas pesadas, em quatro
+// Qualquer pessoa abre o endereço do jogo com ?bench=1 no aparelho que quer medir: o jogo passeia sozinho por dez salas pesadas, em quatro
 // níveis de qualidade, mede quantos quadros por segundo o aparelho desenha e onde engasga, e mostra um relatório com o aparelho, os números
 // e a qualidade que ele recomenda. Nada é gravado: nem o jogo salvo, nem o caderno, nem as configurações (só se a pessoa apertar "Usar a
 // recomendada neste aparelho").
+//
+// EM DUAS PARTES (§329): o mundo só tem uma metade montada de cada vez, então a 1ª parte mede cinco salas dos capítulos 1 a 3, guarda os números
+// nesta aba e abre a 2ª (`?bench=2`), com cinco dos capítulos 4 a 7. O relatório junta as duas.
 //
 // Como mede: o motor segura a câmera na entrada de cada sala e a gira devagar uma volta inteira (scene.benchView); aqui, um laço de
 // requestAnimationFrame mede o intervalo entre um quadro e o seguinte (é o mesmo ritmo do desenho do jogo). O primeiro 1,2 s de cada sala
@@ -28,16 +31,28 @@ const LEVEL_DESC: Record<string, string> = {
   Baixa: 'qualidade baixa, sombras baixas',
   Mínima: 'qualidade baixa, sem sombras, pixel grosso',
 };
-// as salas mais pesadas do capítulo 1 (muita luz com sombra, abóbadas, objetos, céu aberto com névoa)
-const ROOMS: [RegExp, string][] = [
-  [/Vestíbulo/, 'Vestíbulo'],
-  [/Galeria/, 'Galeria'],
-  [/Biblioteca/, 'Biblioteca'],
-  [/Claustro/, 'Claustro'],
-  [/Tribunal/, 'Tribunal'],
-];
+// as salas mais pesadas de cada metade do mundo (docs/cap6/peso.md: desenhos, triângulos, reflexo na água, luz com sombra, céu aberto)
+const QB = new URLSearchParams(location.search).get('bench') ?? '1';
+const PARTE = /2$/.test(QB) ? 2 : 1;
+const ROOMS: [RegExp, string][] =
+  PARTE === 1
+    ? [
+        [/O Vestíbulo$/, 'Vestíbulo'],
+        [/A Biblioteca$/, 'Biblioteca'],
+        [/Claustro/, 'Claustro'],
+        [/Arquivo Alto/, 'Arquivo Alto'],
+        [/Encharcada/, 'Encharcada'],
+      ]
+    : [
+        [/Os Que Ficaram/, 'Os Que Ficaram'],
+        [/Quatro Linhas/, 'Quatro Linhas'],
+        [/Boca Seca/, 'Boca Seca'],
+        [/O Abismo$/, 'O Abismo'],
+        [/Cinza Fria/, 'Cinza Fria'],
+      ];
+const GUARDA = 'mdd-bench-1'; // (os números da 1ª parte, só nesta aba)
 // (?bench=rapido: a mesma coisa em tempos curtos, só para conferir que o teste funciona; os números não valem)
-const FAST = new URLSearchParams(location.search).get('bench') === 'rapido';
+const FAST = /^rapido/.test(QB);
 const WARM = FAST ? 0.4 : 1.2; // segundos que não contam, em cada sala
 const MEASURE = FAST ? 1 : 5; // segundos medidos, em cada sala
 const SLOW = 34; // um quadro que demora mais que isso (ms) é um engasgo (abaixo de 30 por segundo)
@@ -70,6 +85,23 @@ const VERDICT_TXT: Record<Verdict, string> = {
 // a nota de uma sala: o que o jogador sente nela
 const judge = (fps: number, slow: number): Verdict => (fps >= 50 && slow <= 0.03 ? 'fluido' : fps >= 40 && slow <= 0.08 ? 'bom' : fps >= 28 ? 'jogável' : 'pesado');
 const RANK: Verdict[] = ['pesado', 'jogável', 'bom', 'fluido'];
+// os números de um nível, das salas medidas nele
+const resume = (name: string, res: string, shots: Shot[]): LevelResult => {
+  const frames = shots.reduce((a, s) => a + s.frames, 0);
+  const ms = shots.reduce((a, s) => a + s.ms, 0);
+  const worstRoom = shots.reduce((a, s) => (s.fps < a.fps ? s : a), shots[0]);
+  const slow = shots.reduce((a, s) => a + s.slow * s.frames, 0) / Math.max(1, frames);
+  // a nota do nível é a da PIOR sala: é lá que o jogador vai sentir
+  const verdict = shots.map((s) => judge(s.fps, s.slow)).reduce((a, v) => (RANK.indexOf(v) < RANK.indexOf(a) ? v : a), 'fluido' as Verdict);
+  return { name, fps: (frames / ms) * 1000, worstRoom, slow, verdict, res, shots };
+};
+const lePrimeira = (): { load: number; r: LevelResult[] } | null => {
+  try {
+    return PARTE === 2 ? JSON.parse(sessionStorage.getItem(GUARDA) || 'null') : null;
+  } catch {
+    return null;
+  }
+};
 
 const fmt = (v: number, d = 0) => v.toFixed(d).replace('.', ',');
 
@@ -145,6 +177,12 @@ async function readDevice(): Promise<Device> {
   };
 }
 
+// a memória que o jogo ocupa agora (só o Chrome e o Edge dizem; as texturas da placa de vídeo não entram)
+const heap = () => {
+  const m = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+  return m ? `${Math.round(m.usedJSHeapSize / 1048576)} MB` : '';
+};
+
 // espera o próximo quadro
 const nextFrame = () => new Promise<number>((r) => requestAnimationFrame(r));
 
@@ -158,6 +196,7 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
   const [landscape, setLandscape] = useState(() => window.innerWidth >= window.innerHeight);
   const [note, setNote] = useState('');
   const loadSecs = useRef(0);
+  const primeira = useRef(lePrimeira());
   const cancel = useRef(false);
   const original = useRef<Config>(configStore.get());
 
@@ -220,18 +259,25 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
         if (shot) shots.push(shot);
       }
       if (!shots.length) continue;
-      const frames = shots.reduce((a, s) => a + s.frames, 0);
-      const ms = shots.reduce((a, s) => a + s.ms, 0);
-      const worstRoom = shots.reduce((a, s) => (s.fps < a.fps ? s : a), shots[0]);
-      const slow = shots.reduce((a, s) => a + s.slow * s.frames, 0) / Math.max(1, frames);
-      // a nota do nível é a da PIOR sala: é lá que o jogador vai sentir
-      const verdict = shots.map((s) => judge(s.fps, s.slow)).reduce((a, v) => (RANK.indexOf(v) < RANK.indexOf(a) ? v : a), 'fluido' as Verdict);
       const res = sc.benchRes();
-      out.push({ name: lv.name, fps: (frames / ms) * 1000, worstRoom, slow, verdict, res: `${res.w}x${res.h}`, shots });
+      out.push(resume(lv.name, `${res.w}x${res.h}`, shots));
     }
     sc.benchView(null);
     configStore.set(original.current); // (só na memória: o teste não grava configurações)
-    setResults(out);
+    if (PARTE === 1) {
+      // a 1ª parte acabou: guarda e abre a outra metade do mundo (a página recarrega; a tela cheia pede um toque, por isso há um botão lá)
+      try {
+        sessionStorage.setItem(GUARDA, JSON.stringify({ load: loadSecs.current, r: out }));
+        const q = new URLSearchParams(location.search);
+        q.set('bench', FAST ? 'rapido2' : '2');
+        location.replace(`${location.pathname}?${q}`);
+        return;
+      } catch {
+        /* sem armazenamento: mostra só a 1ª parte */
+      }
+    }
+    const antes = primeira.current;
+    setResults(antes ? out.map((b) => (antes.r.find((a) => a.name === b.name) ? resume(b.name, b.res, [...antes.r.find((a) => a.name === b.name)!.shots, ...b.shots]) : b)) : out);
     setPhase('done');
     try {
       await document.exitFullscreen?.();
@@ -278,11 +324,11 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
   const report = (): string => {
     const d = device;
     const lines = [
-      'Sentença · teste de desempenho (v1)',
+      'Sentença · teste de desempenho (v2, o jogo inteiro)',
       d ? `Aparelho: ${d.model} · ${d.browser}` : '',
       d ? `Placa de vídeo: ${d.gpu}` : '',
       d ? `Processador: ${d.cores} núcleos · Memória: ${d.memory} · Tela: ${d.screen}` : '',
-      `Abrir o jogo: ${fmt(loadSecs.current, 1)} s`,
+      `Abrir o jogo: ${fmt(primeira.current?.load ?? loadSecs.current, 1)} s${heap() ? ` · Memória do jogo: ${heap()}` : ''}`,
       ...results.map(
         (r) =>
           `${r.name} (${LEVEL_DESC[r.name]}; imagem ${r.res}): ${fmt(r.fps)} quadros/s em média, pior sala ${r.worstRoom.room} ${fmt(r.worstRoom.fps)}, engasgos ${fmt(r.slow * 100, 1)}% → ${VERDICT_TXT[r.verdict]}`,
@@ -341,7 +387,7 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
                 <br />
                 {device.cores} núcleos · memória {device.memory} · tela {device.screen}
                 <br />
-                Abriu em {fmt(loadSecs.current, 1)} s
+                Abriu em {fmt(primeira.current?.load ?? loadSecs.current, 1)} s{heap() ? ` · memória do jogo ${heap()}` : ''}
               </p>
             )}
             <table className="bench-t">
@@ -388,7 +434,7 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
                 Usar a recomendada aqui
               </button>
             )}
-            <button className="plq" onClick={() => location.reload()}>
+            <button className="plq" onClick={() => location.replace(`${location.pathname}?bench=1`)}>
               Repetir
             </button>
             <button className="plq" onClick={toGame}>
@@ -402,11 +448,12 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
   return (
     <div className="mnu-veil bench-veil">
       <div className="board board-w bench-board">
-        <h2>Teste de desempenho</h2>
+        <h2>Teste de desempenho{PARTE === 2 ? ' · parte 2 de 2' : ''}</h2>
         <div className="bench-scroll">
           <p className="board-sub bench-txt">
-            Leva uns 2 minutos e meio. O jogo passeia sozinho por cinco salas pesadas, em quatro níveis de qualidade, e mede se a imagem fica
-            fluida. No fim aparece o resultado, com a qualidade que funciona melhor neste aparelho.
+            {PARTE === 2 && primeira.current
+              ? 'Metade feita. Falta a segunda parte, com cinco salas do resto do jogo: mais 2 minutos e meio. Depois aparece o resultado.'
+              : 'Leva uns 5 minutos, em duas partes. O jogo passeia sozinho por dez das salas mais pesadas, em quatro níveis de qualidade, e mede se a imagem fica fluida. No fim aparece o resultado, com a qualidade que funciona melhor neste aparelho.'}
           </p>
           <p className="board-sub bench-txt">
             Não grava nada: nem o jogo salvo, nem as configurações. Deixe o aparelho deitado, com a tela ligada e, se der, na tomada. O som fica
@@ -416,7 +463,7 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
         </div>
         <div className="row-btns bench-btns">
           <button className="plq plq-gold" disabled={!warm || !landscape} onClick={run}>
-            {warm ? 'Começar' : 'Carregando'}
+            {warm ? (PARTE === 2 ? 'Continuar' : 'Começar') : 'Carregando'}
           </button>
           <button className="plq" onClick={toGame}>
             Ir para o jogo
