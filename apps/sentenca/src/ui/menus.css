@@ -301,6 +301,8 @@
 .adj-w { position: absolute; top: 50%; left: calc(var(--kp) + (100% - var(--kp) * 2) * var(--t)); width: calc(var(--kp) * 9); height: calc(var(--kp) * 11);
   margin: calc(var(--kp) * -7) 0 0 calc(var(--kp) * -4.5); background: var(--kit-weight) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none;
   filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.8)); }
+.reso { display: flex; align-items: center; gap: calc(var(--kp) * 4); }
+.reso-v { min-width: 6.6em; text-align: center; white-space: nowrap; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
 .adj-v { width: 2.6em; text-align: right; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
 @media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { width: 2.4em; } }
 /* tecla de pedra (remapear) */

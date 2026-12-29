@@ -82,8 +82,8 @@ const VERDICT_TXT: Record<Verdict, string> = {
   jogável: 'Jogável',
   pesado: 'Pesado',
 };
-// a nota de uma sala: o que o jogador sente nela
-const judge = (fps: number, slow: number): Verdict => (fps >= 50 && slow <= 0.03 ? 'fluido' : fps >= 40 && slow <= 0.08 ? 'bom' : fps >= 28 ? 'jogável' : 'pesado');
+// a nota de uma sala: o que o jogador sente nela. A régua do Pedro (29/12): no mínimo 60 quadros por segundo; só isso é «fluido» (58, pela folga da medida)
+const judge = (fps: number, slow: number): Verdict => (fps >= 58 && slow <= 0.03 ? 'fluido' : fps >= 45 && slow <= 0.08 ? 'bom' : fps >= 28 ? 'jogável' : 'pesado');
 const RANK: Verdict[] = ['pesado', 'jogável', 'bom', 'fluido'];
 // os números de um nível, das salas medidas nele
 const resume = (name: string, res: string, shots: Shot[]): LevelResult => {
@@ -95,7 +95,18 @@ const resume = (name: string, res: string, shots: Shot[]): LevelResult => {
   const verdict = shots.map((s) => judge(s.fps, s.slow)).reduce((a, v) => (RANK.indexOf(v) < RANK.indexOf(a) ? v : a), 'fluido' as Verdict);
   return { name, fps: (frames / ms) * 1000, worstRoom, slow, verdict, res, shots };
 };
-const lePrimeira = (): { load: number; r: LevelResult[] } | null => {
+// (29/12: o relatório do Pedro veio vazio e dizia «nenhum nível fica jogável») o que cada parte viu, para o relatório contar em vez de calar
+interface Diag {
+  salas: number; // achadas, das cinco
+  medidas: number; // salas × níveis com número
+  escondida: number; // medidas em que o navegador deu a página por escondida
+  repetidas: number; // tentativas que não valeram
+  tela: number; // quadros por segundo da tela parada (o teto da medida)
+  erro?: string;
+}
+const diz = (n: number, d: Diag) =>
+  `Parte ${n}: ${d.salas} de 5 salas, ${d.medidas} medidas de ${LEVELS.length * 5}, ritmo da tela ${fmt(d.tela)}${d.escondida ? `, página escondida em ${d.escondida}` : ''}${d.repetidas ? `, ${d.repetidas} repetidas` : ''}${d.erro ? `, ERRO: ${d.erro}` : ''}`;
+const lePrimeira = (): { load: number; r: LevelResult[]; d?: Diag } | null => {
   try {
     return PARTE === 2 ? JSON.parse(sessionStorage.getItem(GUARDA) || 'null') : null;
   } catch {
@@ -186,6 +197,9 @@ const heap = () => {
 // espera o próximo quadro
 const nextFrame = () => new Promise<number>((r) => requestAnimationFrame(r));
 
+// (o teste não mediu nada: isso não diz nada do aparelho)
+const SEM_NUMERO = 'O teste não conseguiu medir (não é culpa do aparelho). Copie o resultado e mande assim mesmo: ele diz o que houve.';
+
 type Phase = 'intro' | 'run' | 'done';
 
 export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | null>; ready: boolean }) {
@@ -199,6 +213,7 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
   const primeira = useRef(lePrimeira());
   const cancel = useRef(false);
   const original = useRef<Config>(configStore.get());
+  const diag = useRef<Diag>({ salas: 0, medidas: 0, escondida: 0, repetidas: 0, tela: 0 });
 
   useEffect(() => {
     readDevice().then(setDevice);
@@ -241,33 +256,44 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
       /* ok */
     }
     await new Promise((r) => setTimeout(r, 900)); // (a tela cheia muda o tamanho: espera assentar)
+    const q0 = await nextFrame();
+    let q1 = q0;
+    for (let i = 0; i < 20; i++) q1 = await nextFrame();
     const names = sc.benchRooms();
+    const dg = (diag.current = { salas: 0, medidas: 0, escondida: 0, repetidas: 0, tela: 0 } as Diag);
     const rooms = ROOMS.map(([re, label]) => ({ i: names.findIndex((n) => re.test(n)), label })).filter((r) => r.i >= 0);
     const total = LEVELS.length * rooms.length;
     const out: LevelResult[] = [];
     let k = 0;
-    for (const lv of LEVELS) {
-      configStore.set((c) => ({ ...c, ...lv.cfg, fpsCap: 0, fov: 95, reduceMotion: false, brightness: 0 }));
-      const shots: Shot[] = [];
-      for (let ri = 0; ri < rooms.length; ri++) {
-        const r = rooms[ri];
-        k++;
-        setStep({ level: lv.name, room: r.label, k, n: total });
-        let shot: Shot | null = null;
-        for (let tries = 0; tries < 3 && !shot; tries++) shot = await measure(sc, r.i, r.label, ri === 0 ? WARM + 0.8 : WARM);
-        if (cancel.current) return;
-        if (shot) shots.push(shot);
+    dg.salas = rooms.length;
+    dg.tela = 20000 / Math.max(1, q1 - q0); // (o ritmo da tela, com o jogo parado no lugar onde nasce)
+    try {
+      for (const lv of LEVELS) {
+        configStore.set((c) => ({ ...c, ...lv.cfg, fpsCap: 0, fov: 95, reduceMotion: false, brightness: 0 }));
+        const shots: Shot[] = [];
+        for (let ri = 0; ri < rooms.length; ri++) {
+          const r = rooms[ri];
+          k++;
+          setStep({ level: lv.name, room: r.label, k, n: total });
+          let shot: Shot | null = null;
+          for (let tries = 0; tries < 3 && !shot; tries++) shot = await measure(sc, r.i, r.label, ri === 0 ? WARM + 0.8 : WARM);
+          if (cancel.current) return;
+          if (shot) shots.push(shot);
+        }
+        if (!shots.length) continue;
+        const res = sc.benchRes();
+        out.push(resume(lv.name, `${res.w}x${res.h}`, shots));
+        dg.medidas += shots.length;
       }
-      if (!shots.length) continue;
-      const res = sc.benchRes();
-      out.push(resume(lv.name, `${res.w}x${res.h}`, shots));
+    } catch (e) {
+      dg.erro = String((e as Error)?.message ?? e).slice(0, 160); // (o que já foi medido vale)
     }
     sc.benchView(null);
     configStore.set(original.current); // (só na memória: o teste não grava configurações)
     if (PARTE === 1) {
       // a 1ª parte acabou: guarda e abre a outra metade do mundo (a página recarrega; a tela cheia pede um toque, por isso há um botão lá)
       try {
-        sessionStorage.setItem(GUARDA, JSON.stringify({ load: loadSecs.current, r: out }));
+        sessionStorage.setItem(GUARDA, JSON.stringify({ load: loadSecs.current, r: out, d: dg }));
         const q = new URLSearchParams(location.search);
         q.set('bench', FAST ? 'rapido2' : '2');
         location.replace(`${location.pathname}?${q}`);
@@ -277,7 +303,14 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
       }
     }
     const antes = primeira.current;
-    setResults(antes ? out.map((b) => (antes.r.find((a) => a.name === b.name) ? resume(b.name, b.res, [...antes.r.find((a) => a.name === b.name)!.shots, ...b.shots]) : b)) : out);
+    // cada nível com as salas das duas partes; o que só uma delas mediu também conta
+    const de = (l: LevelResult[] | undefined, n: string) => l?.find((x) => x.name === n);
+    setResults(
+      LEVELS.flatMap((lv) => {
+        const [x, y] = [de(antes?.r, lv.name), de(out, lv.name)];
+        return x || y ? [resume(lv.name, (y ?? x)!.res, [...(x?.shots ?? []), ...(y?.shots ?? [])])] : [];
+      }),
+    );
     setPhase('done');
     try {
       await document.exitFullscreen?.();
@@ -286,26 +319,36 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
     }
   };
 
-  // uma sala: a câmera gira uma volta inteira devagar; mede os quadros depois do aquecimento. Se a página sumir (trocou de aplicativo, a tela
-  // apagou), a medida não vale e a sala é medida de novo
+  // uma sala: a câmera gira uma volta inteira devagar; mede os quadros depois do aquecimento. Se a página PAROU de desenhar no meio (trocou de
+  // aplicativo, a tela apagou), a medida não vale e a sala é medida de novo. Só a página se dizer escondida não basta: há navegador que diz isso e
+  // continua desenhando, e um quadro lento de verdade é resultado, não erro
   const measure = async (sc: SceneApi, room: number, label: string, warm: number): Promise<Shot | null> => {
     const dur = warm + MEASURE;
+    const dg = diag.current;
     const dts: number[] = [];
-    let hidden = false;
+    let some = false; // a página sumiu durante a medida
+    const onVis = () => (some = some || document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    if (document.hidden) dg.escondida++;
     const t0 = await nextFrame();
     let last = t0;
     for (;;) {
-      if (cancel.current) return null;
+      if (cancel.current) break;
       const now = await nextFrame();
       const e = (now - t0) / 1000;
       const u = Math.min(1, e / dur);
       sc.benchView({ room, yaw: u * Math.PI * 2, pitch: 0.05 + 0.09 * Math.sin(u * Math.PI * 4) });
-      if (document.hidden) hidden = true;
       if (e > warm) dts.push(now - last);
       last = now;
       if (e >= dur) break;
     }
-    if (hidden || dts.length < 5) return null;
+    document.removeEventListener('visibilitychange', onVis);
+    if (cancel.current) return null;
+    // (o quadro que começou no aquecimento e engoliu a medida inteira é a sala sendo montada, não o jogo)
+    if ((some && Math.max(0, ...dts) > 1000) || dts.length < 2) {
+      dg.repetidas++;
+      return null;
+    }
     const ms = dts.reduce((a, b) => a + b, 0);
     const sorted = [...dts].sort((a, b) => a - b);
     return {
@@ -319,8 +362,8 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
     };
   };
 
-  // a recomendação: o nível mais alto que fica "bom" ou "fluido" na pior sala; se nenhum, o mais alto "jogável"
-  const best = results.find((r) => r.verdict === 'fluido' || r.verdict === 'bom') ?? results.find((r) => r.verdict === 'jogável') ?? null;
+  // a recomendação: o nível mais alto que faz 60 na pior sala; se nenhum, o mais alto "bom"; se nenhum, o mais alto "jogável"
+  const best = results.find((r) => r.verdict === 'fluido') ?? results.find((r) => r.verdict === 'bom') ?? results.find((r) => r.verdict === 'jogável') ?? null;
   const report = (): string => {
     const d = device;
     const lines = [
@@ -334,7 +377,9 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
           `${r.name} (${LEVEL_DESC[r.name]}; imagem ${r.res}): ${fmt(r.fps)} quadros/s em média, pior sala ${r.worstRoom.room} ${fmt(r.worstRoom.fps)}, engasgos ${fmt(r.slow * 100, 1)}% → ${VERDICT_TXT[r.verdict]}`,
       ),
       ...results.map((r) => `  ${r.name} por sala: ${r.shots.map((s) => `${s.room} ${fmt(s.fps)} (95%: ${fmt(s.p95)} ms, pior ${fmt(s.worst)} ms)`).join(' · ')}`),
-      best ? `Recomendado: ${best.name}${best.verdict === 'jogável' ? ' (jogável, perto de 30 quadros por segundo)' : ''}` : 'Recomendado: nenhum nível fica jogável neste aparelho',
+      best ? `Recomendado: ${best.name} (${best.verdict === 'fluido' ? 'faz 60 quadros por segundo' : 'não chega a 60 quadros por segundo'})` : results.length ? 'Recomendado: nenhum nível fica jogável neste aparelho' : SEM_NUMERO,
+      primeira.current?.d ? diz(1, primeira.current.d) : '',
+      diz(PARTE, diag.current),
     ];
     return lines.filter(Boolean).join('\n');
   };
@@ -417,11 +462,13 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
             <p className="bench-rec">
               {best
                 ? `Recomendado para este aparelho: ${best.name}${best.verdict === 'jogável' ? ' (jogável, perto de 30 quadros por segundo)' : ''}.`
-                : 'Nenhum nível ficou jogável neste aparelho.'}
+                : results.length
+                  ? 'Nenhum nível ficou jogável neste aparelho.'
+                  : SEM_NUMERO}
             </p>
             <p className="bench-dim">
               q/s = quadros desenhados por segundo (60 é o normal da maioria das telas). Engasgo = um quadro que demorou mais que 1/30 de segundo.
-              Fluido: 50 ou mais e quase sem engasgo · Bom: 40 ou mais · Jogável: perto de 30.
+              Fluido: 60 na pior sala, quase sem engasgo · Bom: 45 ou mais · Jogável: perto de 30.
             </p>
             {note && <p className="bench-note">{note}</p>}
           </div>

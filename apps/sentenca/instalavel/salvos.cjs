@@ -51,19 +51,23 @@ exports.abre = (pasta, espera = 400, avisa = () => {}) => {
       relogio ??= setTimeout(agora, espera);
     },
     agora,
-    telaCheia(v) {
-      if (v === undefined)
-        try {
-          return JSON.parse(fs.readFileSync(TELA, 'utf8')).cheia !== false;
-        } catch {
-          return true;
-        }
+    // a janela deste computador: { cheia, janela: [l, a], res: [l, a] } (a resolução da janela e a da tela cheia)
+    janela(muda) {
+      let j = {};
       try {
-        fs.writeFileSync(TELA, JSON.stringify({ cheia: v }));
+        j = JSON.parse(fs.readFileSync(TELA, 'utf8')) || {};
       } catch {
-        /* fica como estava */
+        /* a primeira vez */
       }
-      return v;
+      const par = (v) => (Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n) && n >= 320 && n <= 16384) ? v : null);
+      j = { cheia: j.cheia !== false, janela: par(j.janela), res: par(j.res), ...muda };
+      if (muda)
+        try {
+          fs.writeFileSync(TELA, JSON.stringify(j));
+        } catch {
+          /* fica como estava */
+        }
+      return j;
     },
   };
 };

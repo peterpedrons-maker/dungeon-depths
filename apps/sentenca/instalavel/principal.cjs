@@ -1,9 +1,10 @@
 // O JOGO INSTALÁVEL (docs/STEAM.md §3): a janela do Electron. Serve o jogo (o `jogo.dat`, feito pelo `monta.mjs`) por um endereço interno, sem
 // internet; guarda o salvamento num arquivo (o Steam Cloud sincroniza a pasta); passa as conquistas para a Steam. Sem ferramentas de desenvolvedor.
-const { app, BrowserWindow, dialog, Menu, ipcMain, powerSaveBlocker, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, Menu, ipcMain, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
 const path = require('node:path');
 const cofre = require('./cofre.cjs');
 const { abre } = require('./salvos.cjs');
+const resolucao = require('./resolucao.cjs');
 
 // (`jogo.dat` fica ao lado do programa, fora do `app.asar`; nos testes, na pasta de cima)
 const JOGO = app.isPackaged ? path.join(process.resourcesPath, 'jogo.dat') : path.join(__dirname, '../jogo.dat');
@@ -67,12 +68,19 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest((d, ok) => ok({ cancel: !/^(jogo|blob|data|file|devtools):/.test(d.url) }));
   session.defaultSession.setPermissionRequestHandler((_w, p, ok) => ok(p === 'pointerLock' || p === 'fullscreen' || p === 'screen-wake-lock'));
 
+  // o tamanho da janela: o escolhido, se cabe neste monitor; senão, 1280 × 720
+  const tamanho = () => {
+    const d = screen.getPrimaryDisplay();
+    const [l, a] = salvos.janela().janela ?? [1280 * d.scaleFactor, 720 * d.scaleFactor];
+    const cabe = l / d.scaleFactor <= d.workArea.width && a / d.scaleFactor <= d.workArea.height;
+    return cabe ? { width: Math.round(l / d.scaleFactor), height: Math.round(a / d.scaleFactor) } : { width: 1280, height: 720 };
+  };
   const w = new BrowserWindow({
-    width: 1280,
-    height: 720,
+    ...tamanho(),
+    useContentSize: true,
     minWidth: 960,
     minHeight: 540,
-    fullscreen: salvos.telaCheia(),
+    fullscreen: salvos.janela().cheia,
     backgroundColor: '#06060a',
     title: 'SENTENÇA',
     icon: path.join(__dirname, 'icone.png'),
@@ -113,6 +121,47 @@ app.whenReady().then(() => {
   });
   ipcMain.on('tela', (_e, cheia) => w.setFullScreen(!!cheia));
   ipcMain.on('tela:qual', (e) => (e.returnValue = w.isFullScreen()));
+  // a resolução (resolucao.cjs): a da tela cheia é o aumento da página; a da janela, o tamanho dela
+  const monitor = () => screen.getDisplayMatching(w.getBounds());
+  const ajusta = () => {
+    if (w.isDestroyed()) return;
+    const z = resolucao.zoom(monitor(), w.isFullScreen(), salvos.janela().res);
+    if (Math.abs(w.webContents.getZoomFactor() - z) > 0.001) w.webContents.setZoomFactor(z);
+  };
+  ipcMain.on('resolucao', (e) => {
+    const [d, cheia] = [monitor(), w.isFullScreen()];
+    const lista = resolucao.lista(d, cheia);
+    const [l, a] = w.getContentSize();
+    const res = salvos.janela().res;
+    const atual = !cheia ? [Math.round(l * d.scaleFactor), Math.round(a * d.scaleFactor)] : (lista.find((r) => res && r[0] === res[0] && r[1] === res[1]) ?? resolucao.pontos(d));
+    e.returnValue = { lista, atual };
+  });
+  ipcMain.on('resolucao:poe', (_e, l, a) => {
+    const [d, cheia] = [monitor(), w.isFullScreen()];
+    const r = resolucao.lista(d, cheia).find((x) => x[0] === l && x[1] === a);
+    if (!r) return;
+    if (cheia) {
+      salvos.janela({ res: r });
+      return ajusta();
+    }
+    if (w.isMaximized()) w.unmaximize();
+    w.setContentSize(Math.round(l / d.scaleFactor), Math.round(a / d.scaleFactor));
+    w.center();
+  });
+  // (arrastar a borda também vale: a janela abre como ficou)
+  let anota = null;
+  w.on('resize', () => {
+    clearTimeout(anota);
+    anota = setTimeout(() => {
+      if (w.isDestroyed() || w.isFullScreen() || w.isMaximized() || w.isMinimized()) return;
+      const [l, a] = w.getContentSize();
+      const f = monitor().scaleFactor;
+      salvos.janela({ janela: [Math.round(l * f), Math.round(a * f)] });
+    }, 500);
+  });
+  w.on('moved', ajusta);
+  screen.on('display-metrics-changed', ajusta);
+  w.webContents.on('dom-ready', ajusta);
   // (só no playtest) «Relatar um problema»: o endereço do canal vai dentro do cofre, e só o correio.cjs fala com ele
   if (PK.playtest) {
     const url = (!app.isPackaged && process.env.SENTENCA_CORREIO) || JSON.parse(jogo.le('correio.json')?.dados.toString('utf8') ?? '{}').url || '';
@@ -124,7 +173,8 @@ app.whenReady().then(() => {
   for (const [ev, cheia] of [['enter-full-screen', true], ['leave-full-screen', false]])
     w.on(ev, () => {
       if (saindo) return;
-      salvos.telaCheia(cheia);
+      salvos.janela({ cheia });
+      ajusta();
       w.webContents.send('tela', cheia);
     });
   // F11 ou Alt+Enter: tela cheia ou janela (o jogo é avisado pelo «tela» e guarda a escolha)

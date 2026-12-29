@@ -1,5 +1,5 @@
 import { fsEnabled, setWantFull, standalone } from '../fullscreen';
-import { abreLoja, PLAYTEST, sairDoJogo, STEAM, temLoja } from '../instalado';
+import { abreLoja, PLAYTEST, poeResolucao, resolucoes, sairDoJogo, STEAM, temLoja } from '../instalado';
 import { R as RELATO, RelatoTela } from './Relato';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
@@ -372,6 +372,8 @@ const M = {
   screenMode: T('Modo de tela', 'Display mode', 'Modo de pantalla'),
   window: T('Janela', 'Window', 'Ventana'),
   full: T('Tela cheia', 'Fullscreen', 'Pantalla completa'),
+  resolution: T('Resolução', 'Resolution', 'Resolución'),
+  apply: T('Aplicar', 'Apply', 'Aplicar'),
   quality: T('Qualidade gráfica', 'Graphics quality', 'Calidad gráfica'),
   low: T('Baixa', 'Low', 'Baja'),
   mid: T('Média', 'Medium', 'Media'),
@@ -774,6 +776,63 @@ export function Choice<T extends string | number | boolean>({ label, value, opti
     </div>
   );
 }
+// (29/12, só no jogo instalado) A RESOLUÇÃO: as setas escolhem, «Aplicar» muda de verdade (a tela não pula a cada seta). A lista é a do monitor, e muda com o
+// modo de tela: na janela, os tamanhos que cabem; na tela cheia, as do mesmo formato do monitor
+function Resolucao({ cheia, snd }: { cheia: boolean; snd: UiSound }) {
+  const [r, setR] = useState(resolucoes);
+  const [k, setK] = useState(-1); // a escolhida e ainda não aplicada (-1: a de agora)
+  useEffect(() => {
+    const le = () => (setR(resolucoes()), setK(-1));
+    const t = window.setTimeout(le, 350); // (a troca de modo leva um instante)
+    window.addEventListener('resize', le);
+    return () => (window.clearTimeout(t), window.removeEventListener('resize', le));
+  }, [cheia]);
+  const lessK = useSlab<HTMLButtonElement>('key', 'menos');
+  const moreK = useSlab<HTMLButtonElement>('key', 'mais');
+  if (!r || !r.lista.length) return null;
+  const [l, a] = k < 0 ? r.atual : r.lista[k];
+  const area = (v: [number, number]) => v[0] * v[1];
+  const agora = r.lista.findIndex((v) => v[0] === r.atual[0] && v[1] === r.atual[1]);
+  const anda = (d: 1 | -1) => {
+    // (janela arrastada pela borda: não está na lista; a seta vai para a primeira maior ou menor que ela)
+    const de = k >= 0 ? k : agora;
+    const perto = d > 0 ? r.lista.findIndex((v) => area(v) > area(r.atual)) : r.lista.filter((v) => area(v) < area(r.atual)).length - 1;
+    const n = de >= 0 ? de + d : perto;
+    if (n < 0 || n >= r.lista.length) return;
+    setK(n === agora ? -1 : n);
+    snd('uiblip', 0.5);
+  };
+  return (
+    <div className="opt">
+      <span className="opt-l">{tx(M.resolution)}</span>
+      <div className="reso">
+        {k >= 0 && (
+          <Plaque small onClick={() => poeResolucao(l, a)} snd={snd} k="aplicar-res">
+            {tx(M.apply)}
+          </Plaque>
+        )}
+        <div
+          className="adj"
+          data-nav
+          data-adjust="1"
+          tabIndex={0}
+          role="spinbutton"
+          aria-label={tx(M.resolution)}
+          aria-valuetext={`${l} × ${a}`}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            anda(e.key === 'ArrowLeft' ? -1 : 1);
+          }}
+        >
+          <button ref={lessK} tabIndex={-1} className="adj-b l" aria-label={tx(M.less)} onClick={() => anda(-1)} />
+          <span className="reso-v">{`${l} × ${a}`}</span>
+          <button ref={moreK} tabIndex={-1} className="adj-b r" aria-label={tx(M.more)} onClick={() => anda(1)} />
+        </div>
+      </div>
+    </div>
+  );
+}
 const yesNo = () => [
   { v: true, label: tx(M.yes) },
   { v: false, label: tx(M.no) },
@@ -912,6 +971,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                     snd={snd}
                   />
                 )}
+                {STEAM && <Resolucao cheia={c.fullscreen} snd={snd} />}
                 <Choice
                   label={tx(M.quality)}
                   value={c.quality}

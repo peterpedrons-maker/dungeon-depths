@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('instalado', {
   gravaAgora: () => ipcRenderer.sendSync('salvos:agora'),
   tela: (cheia) => ipcRenderer.send('tela', !!cheia),
   telaCheia: () => ipcRenderer.sendSync('tela:qual'),
+  resolucao: () => ipcRenderer.sendSync('resolucao'),
+  poeResolucao: (l, a) => ipcRenderer.send('resolucao:poe', Number(l), Number(a)),
   aoMudarTela: (f) => ipcRenderer.on('tela', (_e, c) => f(c)),
   relata: (r) => ipcRenderer.invoke('relato', r),
   aoFalhar: (f) => ipcRenderer.on('salvos:falha', (_e, sim) => f(!!sim)),

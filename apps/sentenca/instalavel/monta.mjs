@@ -49,7 +49,7 @@ if (CORREIO) arquivos.push(['correio.json', Buffer.from(JSON.stringify({ url: CO
 rmSync(APP, { recursive: true, force: true });
 mkdirSync(APP, { recursive: true });
 cofre.fecha(arquivos, path.join(FORA, 'jogo.dat'));
-for (const f of ['principal.cjs', 'ponte.cjs', 'salvos.cjs', 'cofre.cjs', ...(PLAYTEST ? ['correio.cjs'] : [])]) {
+for (const f of ['principal.cjs', 'ponte.cjs', 'salvos.cjs', 'resolucao.cjs', 'cofre.cjs', ...(PLAYTEST ? ['correio.cjs'] : [])]) {
   const r = minifySync(f, readFileSync(path.join(AQUI, f), 'utf8'), { module: false, compress: true, mangle: { toplevel: false } });
   if (r.errors?.length) throw new Error(JSON.stringify(r.errors));
   writeFileSync(path.join(APP, f), r.code);

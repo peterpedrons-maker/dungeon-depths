@@ -85,10 +85,13 @@ export function createQuality(cx: QualityCtx) {
     // grande cada pixel virava um bloco de 5 a 7 e ficava difícil de entender; com 360 o pixel art sumia demais (pedidos do Pedro).
     const big = window.innerHeight >= 600;
     const pixelLines = big ? (pixelSize === 'fino' ? 360 : pixelSize === 'grosso' ? 200 : 280) : pixelSize === 'fino' ? 270 : pixelSize === 'grosso' ? 150 : 200;
-    const scale = Math.max(2, Math.round(window.innerHeight / pixelLines)) + cx.dynStep; // (+ a resolução dinâmica do celular, §144)
+    // (29/12) no PC, um pixel do jogo tem sempre um número INTEIRO de pontos do monitor: com a tela do Windows em 125% ou 150%, ou numa resolução menor que
+    // a do monitor, um pixel de 4,5 pontos saía ora com 4, ora com 5, e a imagem ficava torta
+    const dpr = COARSE ? 1 : window.devicePixelRatio || 1;
+    const scale = Math.max(2, Math.round((window.innerHeight * dpr) / pixelLines)) / dpr + cx.dynStep; // (+ a resolução dinâmica do celular, §144)
     cx.pixScale = scale;
-    const w = Math.max(64, Math.ceil(window.innerWidth / scale));
-    const h = Math.max(64, Math.ceil(window.innerHeight / scale));
+    const w = Math.max(64, Math.ceil(window.innerWidth / scale - 0.01));
+    const h = Math.max(64, Math.ceil(window.innerHeight / scale - 0.01));
     renderer.setSize(w, h, false);
     rt.setSize(w, h);
     rtHud.setSize(w, h);

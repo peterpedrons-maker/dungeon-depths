@@ -69,7 +69,9 @@ for (const d of ve) {
   const sujo = [];
   for (const f of nossos) {
     const b = readFileSync(path.join(d, f));
-    for (const p of PROIBIDO) if (b.includes(Buffer.from(p))) sujo.push(`${f}: ${p}`);
+    // («resolucao», a da tela, não é a «solucao» de um puzzle)
+    const nu = Buffer.from(b.toString('latin1').replace(/resolucao/gi, ''), 'latin1');
+    for (const p of PROIBIDO) if (nu.includes(Buffer.from(p))) sujo.push(`${f}: ${p}`);
     if (/§|STEAM\.md|^\s*\/\/ [A-ZÀ-Ú]/m.test(b.toString('utf8')) && !f.endsWith('jogo.dat')) sujo.push(`${f}: nota de trabalho`);
   }
   ok(!sujo.length, `${n}: nada legível nos arquivos nossos`, sujo.join(', '));

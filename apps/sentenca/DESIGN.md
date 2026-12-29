@@ -14557,3 +14557,23 @@ página do jogo na Steam; só aparece quando a demo é montada com o número do 
 - **Só abre na conta convidada:** com o número do playtest na Steam, a janela confere o convite, e uma pasta copiada não abre (`instalavel/principal.cjs`). Por conferir com a Steam de verdade.
 - **As rodadas:** abrir o capítulo 3 depois é mandar outra montagem com `--ate 3`; a Steam atualiza sozinha, e o salvo continua.
 - **Confere:** `verify_instalavel.mjs` procura no pacote cada sala, final e filme que não devia estar lá; `instalado_teste.mjs --so ate` abre um salvo da última sala do capítulo 2.
+
+## 338. A resolução, e o teste que não media (v457, 29/12, pedido do Pedro)
+
+Pedro: «O jogo tem que atingir no mínimo 60 quadros por segundo, além disso, acho que seria ideal o jogo ter opção de selecionar resolução».
+
+**O teste (`?bench=1`)** no computador dele (RX 7700 XT, 3440 × 1440) voltou sem nenhuma medida e, mesmo assim, dizia «nenhum nível fica jogável»: era conclusão falsa do teste. A causa exata não foi
+reproduzida aqui. O que mudou em `Bench.tsx`: uma medida só é jogada fora se a página sumiu de verdade; os números da parte 1 ficam mesmo que a parte 2 falhe; um erro no meio não apaga o que já foi medido;
+sem números, ele diz que não conseguiu medir; e cada parte conta no relatório quantas medidas fez, o ritmo da tela e se a página ficou escondida. **A régua:** «Fluido» é 60 (58 ou mais, até 3% de engasgos), e o
+recomendado é o nível mais alto que chega lá.
+
+**A resolução (Configurações → Gráficos, só no jogo instalado; `instalavel/resolucao.cjs`):** as setas escolhem e «Aplicar» muda. Cada modo de tela guarda a sua, no `janela.json` (por computador, fora da nuvem).
+- **Janela:** os tamanhos comuns que cabem no monitor; arrastar a borda também vale, e a janela reabre como ficou.
+- **Tela cheia:** as do mesmo formato do monitor (±2%), para nunca esticar nem sobrar faixa preta. O modo do monitor não muda: a página é desenhada na resolução escolhida e aumentada (`setZoomFactor`).
+- No navegador não aparece: lá a janela é do navegador.
+- **Quase não muda o desempenho:** o jogo já é desenhado em umas 280 linhas e aumentado. O que pesa é a qualidade, as sombras e o tamanho do pixel.
+
+**O pixel inteiro (`quality.ts`):** a conta do tamanho do pixel passou a ser em pontos do monitor. Com a tela do Windows em 125% ou 150%, ou numa resolução menor, um pixel do jogo saía ora com 4 pontos, ora com 5.
+No celular nada muda, nem no PC em 100%.
+
+**Confere:** `instalado_teste.mjs --so resolucao` (tela de 1920 × 1080 com gerenciador de janelas).

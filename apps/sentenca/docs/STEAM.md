@@ -37,7 +37,7 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
 | «Sobre este jogo» | texto com títulos, imagens, GIFs ou **vídeos curtos** (MP4 ou WEBM, até 12 s, 1170 px de largura, BT.709; cada um < 5 MB, tudo < 15 MB) | **pronto** nos três idiomas (`loja/pagina.md`), com cinco vídeos em `loja/videos/` (cenas que não estão no trailer; a versão em GIF fica de reserva em `loja/videos/gif/`); falta o Pedro ler |
 | Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | etiquetas propostas em `loja/pagina.md`, seção 4; conferir os nomes no painel |
-| Requisitos mínimos | obrigatórios **para enviar a página** | falta medir em computadores de verdade: o teste está pronto (`?bench=1`, `DESIGN.md` §329) |
+| Requisitos mínimos | obrigatórios **para enviar a página** | falta medir em computadores de verdade: o teste foi corrigido em 29/12 (o 1º resultado do Pedro veio sem medidas) e a régua é **60 quadros por segundo** (`?bench=1`, `DESIGN.md` §338) |
 | Suporte a controle | um questionário | o jogo já tem o suporte completo |
 | Contato de suporte | e-mail ou site, público | falta (um e-mail só do jogo) |
 | Desenvolvedora e editora | nome | «Cinco Riscos» |

@@ -6,12 +6,18 @@ export const STEAM = __INSTALADO__;
 declare const __PLAYTEST__: boolean;
 export const PLAYTEST = __PLAYTEST__; // (a versão de teste, com «Relatar um problema»: src/story/relato.ts)
 
+export interface Resolucoes {
+  lista: [number, number][]; // as que servem neste monitor, no modo de agora (janela ou tela cheia)
+  atual: [number, number];
+}
 interface Ponte {
   salvos(): Record<string, string>;
   grava(k: string, v: string | null): void;
   gravaAgora(): void;
   tela(cheia: boolean): void;
   telaCheia(): boolean;
+  resolucao?(): Resolucoes;
+  poeResolucao?(l: number, a: number): void;
   aoMudarTela(f: (cheia: boolean) => void): void;
   aoFalhar?(f: (sim: boolean) => void): void;
   relata?(r: unknown): Promise<'foi' | 'guardado' | 'cheio' | 'falhou'>;
@@ -68,6 +74,9 @@ export const janela = {
     return () => void ouvem.delete(f);
   },
 };
+// (Configurações → Gráficos) a resolução: o tamanho da janela, ou a da tela cheia (instalavel/resolucao.cjs)
+export const resolucoes = () => ponte()?.resolucao?.() ?? null;
+export const poeResolucao = (l: number, a: number) => ponte()?.poeResolucao?.(l, a);
 // o computador não conseguiu escrever o arquivo do salvo (disco cheio, arquivo preso): a tela avisa até ele conseguir
 export const aoFalharSalvo = (f: (sim: boolean) => void) => ponte()?.aoFalhar?.(f);
 // (a demo) a página do jogo completo na Steam: só existe quando a demo foi montada com o número dele

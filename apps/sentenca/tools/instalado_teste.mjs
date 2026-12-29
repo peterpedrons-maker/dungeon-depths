@@ -1,4 +1,4 @@
-// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato|ate`).
+// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato|ate|resolucao`).
 // janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo e sai; fim: entra num
 // salvo do capítulo 7. Cada parte
 // é um processo com a pasta dela (podem rodar juntas, duas de cada vez). Sem `--so`, uma atrás da outra.
@@ -112,6 +112,59 @@ if (!so || so === 'volta') {
   const fechou = j.el.waitForEvent('close', { timeout: 20000 }).then(() => true, () => false);
   await j.bt('Sair do jogo').click();
   ok(await fechou, '«Sair do jogo» fecha tudo');
+}
+// a resolução (pede uma tela de 1920 × 1080 com um gerenciador de janelas, senão a tela cheia não cresce:
+// `xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox & sleep 1; node tools/instalado_teste.mjs --so resolucao'`)
+if (so === 'resolucao') {
+  planta(LEVE);
+  let j = await abre();
+  await j.bt('Novo jogo').waitFor({ timeout: 150000 });
+  await j.p.waitForTimeout(1200);
+  const vale = () => j.p.locator('.reso-v').innerText();
+  const abreGraf = async () => (await j.bt('Configurações').click(), await j.p.waitForTimeout(500), await j.p.getByRole('tab', { name: 'Gráficos' }).click(), await j.p.waitForTimeout(700));
+  const medida = () => j.p.evaluate(() => ({ w: innerWidth, h: innerHeight, d: +devicePixelRatio.toFixed(3), c: document.querySelector('.stage canvas').height }));
+  const inteiro = (m) => Math.abs((m.h * m.d) / m.c - Math.round((m.h * m.d) / m.c)) < 0.06;
+  const seta = (n) => j.p.locator('.reso .adj-b.' + n).click();
+  await abreGraf();
+  ok((await vale()) === '1920 × 1080', `tela cheia: começa na do monitor (${await vale()})`);
+  let m = await medida();
+  ok(inteiro(m), `um pixel do jogo = ${((m.h * m.d) / m.c).toFixed(2)} pontos do monitor`);
+  await j.foto('r1_cheia');
+  await seta('l');
+  ok((await vale()) === '1600 × 900' && (await medida()).w === 1920 && (await j.bt('Aplicar').count()) === 1, 'a seta só escolhe; nada muda antes do «Aplicar»');
+  await seta('l');
+  await seta('l');
+  await j.foto('r2_escolhendo');
+  await j.bt('Aplicar').click();
+  await j.p.waitForTimeout(1200);
+  m = await medida();
+  ok(m.w === 1280 && m.h === 720, `aplicada: a página passa a ${m.w} × ${m.h}, na tela inteira`);
+  ok(inteiro(m), `e o pixel do jogo continua inteiro (${((m.h * m.d) / m.c).toFixed(2)})`);
+  ok((await vale()) === '1280 × 720' && !(await j.bt('Aplicar').count()), 'as Configurações mostram a nova, sem «Aplicar»');
+  await j.foto('r3_720');
+  await janela(j, 'F11');
+  await j.p.waitForTimeout(2000);
+  m = await medida();
+  ok(m.d === 1, `na janela, sem aumento (${m.w} × ${m.h}); mostra ${await vale()}`);
+  await seta('r');
+  const quer = await vale();
+  await j.bt('Aplicar').click();
+  await j.p.waitForTimeout(1500);
+  m = await medida();
+  ok(`${m.w} × ${m.h}` === quer && (await vale()) === quer, `a janela fica com ${quer} (${m.w} × ${m.h})`);
+  await j.foto('r4_janela');
+  await j.p.waitForTimeout(700);
+  await j.el.close();
+  j = await abre();
+  await j.bt('Novo jogo').waitFor({ timeout: 150000 });
+  m = await medida();
+  ok(`${m.w} × ${m.h}` === quer, `reaberto: a janela volta com ${m.w} × ${m.h}`);
+  await janela(j, 'F11');
+  await j.p.waitForTimeout(2000);
+  m = await medida();
+  ok(m.w === 1280, `e a tela cheia, com ${m.w} × ${m.h}`);
+  semErro(j);
+  await j.el.close();
 }
 if ((!so && !DEMO) || so === 'fim') {
   // um salvo do fim do jogo: a montagem do instalado tira as salas de teste, e não pode ter tirado nenhuma de verdade
