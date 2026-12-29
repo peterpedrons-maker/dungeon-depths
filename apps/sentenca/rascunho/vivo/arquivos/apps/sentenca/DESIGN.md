@@ -14487,6 +14487,9 @@ cantaria, **107 por metro** (53 no celular, onde a pedra inteira tem metade). Es
   já com a UV em metros. **Teto, parede ou chão novo de um plano só usa `planoMetros`**, nunca `PlaneGeometry` com uma textura de pedra;
 - **o reboco da casa** em Ninguém em Casa (40, dobrado por `telaFina`), que ainda por cima não repetia: a última linha de pixels se esticava pela parede em listras. Procurei o mesmo erro (textura que
   não repete com a UV fora de 0 a 1) no jogo todo e não há outro à vista.
+
+Medido: nos capítulos 1 a 3, a área de teto abaixo da régua caiu de 41% para 9% (o que sobra é mancha de fuligem, telha e peça pequena); no jogo de baixo (4 a 7), a superfície na régua subiu de 36% para 76%.
+
 Ficam como estão, de propósito: as paredes do abismo (56 a 64, esticadas onde a rocha se curva, vistas de longe), a galeria que se desfaz na Descida, as lâminas do capítulo 6 (64), o topo do Poço
 (só a abertura o mostra, do alto), e correntes, ferros e madeiras finas, onde a textura acompanha a peça. O celular não mudou. Medir de novo quando entrar material novo:
 `node tools/mede_pixel.mjs --sala <sala> --sai <json>`.
