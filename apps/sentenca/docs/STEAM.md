@@ -71,6 +71,13 @@ do jogo à vista ajuda.
    revisão da Valve, número próprio na Steam) e o **playtest** (número próprio, de graça, ele escolhe quantos entram e fecha quando quiser; não mexe na lista de desejos nem recebe avaliação do jogo).
    **Pedido dele:** no playtest, o jogador relata um problema de dentro do jogo, com as palavras dele, e o Pedro recebe. Só nessa versão há rede, só para isso, e só quando o jogador manda;
    a demo e o jogo vendido continuam sem conexão nenhuma. Base: o sistema de relatórios tirado na v452 (commit 500961b).
+   **Por onde chega: Discord** (escolha do Pedro, 29/12; nada de Supabase): um webhook no canal privado `bugs`. O endereço dele é segredo: entra só na montagem do playtest, por variável do ambiente,
+   nunca no repositório nem na conversa. O passo a passo do servidor e os textos: `loja/discord.md`.
+   **Os prazos (lidos na documentação da Steam em 29/12):** as **duas semanas** de «em breve» valem para a **venda do jogo**; para o playtest e a demo a documentação não dá espera nenhuma, só a
+   revisão (a do playtest é simplificada; a da demo, completa). O playtest roda por chaves até sem a página pública; a demo antes do jogo pede a página «em breve» no ar. A revisão da página leva de
+   3 a 5 dias úteis (mandar com 7 de folga). **No 1º jogo da conta, chaves só 3 semanas depois de criar o número do jogo.**
+   **As chaves:** de graça. Antes da venda, só as «Release State Override» (no geral até 2.500 no total; **nunca** se vendem); as normais só abrem no lançamento (até 5.000 de saída). Sorteio com 100 chaves ou mais pede
+   uma oferta igual para quem usa a Steam. **Curator Connect:** cópias direto para curadores, sem chave (até 100 curadores, 5 cópias cada), com a página «em breve» no ar.
 
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
