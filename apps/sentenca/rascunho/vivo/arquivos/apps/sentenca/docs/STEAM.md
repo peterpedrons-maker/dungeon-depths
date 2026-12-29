@@ -71,7 +71,10 @@ do jogo à vista ajuda.
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
    sempre. Empacotar de novo a cada mudança é um comando só; a Steam manda aos jogadores apenas o que mudou.
-9. **Na versão instalável:** embaralhar os nomes internos e as respostas, e tirar as chaves de teste da URL (`?ir=`, `&gemas=`, `&fim=`). Tirar também o endereço do github.io, que está no `index.html` (imagem de partilha) e em `src/story/stats.ts`.
+8b. **O nome (pergunta do Pedro, 29/12): recomendação, SENTENÇA em todos os idiomas.** «Sentence» some na busca (na Steam já há «Final Sentence», «Muffles' Life Sentence», «Sentience»; nenhum «Sentença» na
+   busca feita); a palavra é parecida o bastante para quem lê inglês; e o jogo é sobre ler uma língua que não se conhece. O duplo sentido (frase e condenação) já está na 1ª linha do texto curto em inglês.
+   A Steam aceita um nome por idioma, e o nome pode mudar até a página passar na revisão. Trocar pediria: o logo (C e E), as capas, o cartão final do trailer, o título do menu e dos créditos. Falta a palavra dele.
+9. **Na versão instalável:** embaralhar os nomes internos e as respostas, tirar as chaves de teste da URL e o endereço do github.io; a lista inteira está logo abaixo, e um verificador do pacote falha se achar qualquer item dela. (Supabase, GoatCounter e a tela de administrador já saíram do jogo na v452.)
    **A conferência do pacote montado (28/12, pergunta do Pedro).** Já fora: os documentos (nenhum `.md`), os verificadores, os mapas de código, o significado dos símbolos (§328), as salas da `reserva/` e o `__mdd`.
    **Falta tirar ou esconder na versão instalável:**
    - as respostas legíveis: o campo `solucao` das salas (umas 70 menções), as centenas de frases com o nome da palavra (`['voce', 'abrir', 'livro']`) e os nomes dos símbolos no `lexicon.json`. O motor precisa deles: trocar os nomes por códigos no build e guardar as soluções embaralhadas;

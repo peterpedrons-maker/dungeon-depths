@@ -7,7 +7,7 @@
 //    para o mesmo lugar: as quinas de duas faces não se separam), com a normal por face (sem suavizar: a rocha lê como lascas no pixel) e a UV
 //    projetada em metros pela face (nada esticado).
 import * as THREE from 'three';
-import { alturaCanais, MEIO, VELHO } from './pedra';
+import { alturaCanais, MEIO } from './pedra';
 import { relevo } from './patina';
 import type { Tex2 } from './arch';
 import { fxDim } from './fx';
@@ -59,7 +59,7 @@ export function rockField(p: THREE.Vector3, amp: number, f: number, seed: number
 // (Scale2x, a regra clássica de dobrar pixel art), a beirada das quinas e das juntas ganha um fio de luz e de sombra pela altura, e o grão é do
 // pixel novo. No celular fica como estava (lá a cantaria também é 53).
 function acaba(S0: number, sombra: (i: number) => number, col0: Float32Array, hgt0: Float32Array, glow0: Uint8ClampedArray | null, repete: number): RockTex {
-  const d = MEIO || VELHO ? 1 : 2;
+  const d = MEIO ? 1 : 2;
   const S = S0 * d;
   const cb = new Uint8ClampedArray(S * S * 4);
   const hgt = d === 1 ? hgt0 : new Float32Array(S * S);

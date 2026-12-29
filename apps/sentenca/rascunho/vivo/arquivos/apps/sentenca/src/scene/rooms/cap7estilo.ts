@@ -9,7 +9,7 @@
 // (A sala do Juiz como PERSONAGEM, ?vitrine=juiz, juiz.ts, usa a concha, a pedra e a trilha daqui.)
 // O CAMINHO DO OLHO: a trilha leva ao disco de luz; o feixe desce do alto do quadro até ele; atrás, as duas marcas, uma acesa.
 import * as THREE from 'three';
-import { MEIO, VELHO } from '../pedra';
+import { MEIO } from '../pedra';
 import { Kit } from '../kit';
 import { makeBurnLine } from '../burnline';
 import { pxTex, rng, usePalette } from '../fundo';
@@ -25,7 +25,7 @@ const MARK = 9; // (o painel; o desenho do símbolo ocupa ~4 m dele: as marcas f
 
 // a pedra lisa: quase sem textura (um ruído muito fraco, para o pontilhado ter onde pegar)
 export function smoothTexture(seed: number, base: number) {
-  const N = VELHO ? 64 : MEIO ? 128 : 256; // (§333: a régua da cantaria, 107 px por metro; no celular, metade)
+  const N = MEIO ? 128 : 256; // (§333: a régua da cantaria, 107 px por metro; no celular, metade)
   const c = document.createElement('canvas');
   c.width = c.height = N;
   const g = c.getContext('2d')!;

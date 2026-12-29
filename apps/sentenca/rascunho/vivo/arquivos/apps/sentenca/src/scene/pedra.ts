@@ -18,7 +18,6 @@ const N = N0 * E;
 const M = N - 1;
 const MM = N * N - 1;
 export const MEIO = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
-export const VELHO = typeof location !== 'undefined' && location.search.includes('pxv'); // TEMP
 
 export function rng(seed: number) {
   let s = seed >>> 0;

@@ -8,7 +8,7 @@
 //    escrita que É a luz (cap. 6), as marcas enormes (cap. 7) e a Casa que se desfaz em frase;
 //  · a NUVEM DE GLIFOS: muitos glifos soltos no ar numa malha só (um desenho), que respiram devagar no shader.
 import * as THREE from 'three';
-import { MEIO, VELHO } from './pedra';
+import { MEIO } from './pedra';
 import { drawGlyphPart } from '../book/font';
 import { glyphsOf, type GlyphDef } from '../story/lexicon';
 import { PALETTES } from './palettes';
@@ -166,7 +166,7 @@ const hex = (r: number, g: number, b: number) => `rgb(${Math.max(0, Math.min(255
 // `base` = a cor do meio [r, g, b]; `px` = pixels do ladrilho (64 = 2 m)
 export function strataTexture(seed: number, base: [number, number, number], o: { px?: number; bands?: number; veins?: number; speck?: number; vertical?: boolean } = {}) {
   const M = o.px ?? 64; // (a medida do desenho: as faixas e os veios ficam do tamanho de sempre)
-  const E = VELHO ? 1 : MEIO ? 2 : 4; // (§333) quantos pixels de verdade em cada um: a régua da cantaria
+  const E = MEIO ? 2 : 4; // (§333) quantos pixels de verdade em cada um: a régua da cantaria
   const N = M * E;
   const c = document.createElement('canvas');
   c.width = c.height = N;

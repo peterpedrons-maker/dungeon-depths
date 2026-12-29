@@ -76,11 +76,11 @@ Texto que antes ficava no `CLAUDE.md` da raiz (movido em 30/11 para o `CLAUDE.md
   O mouse fica preso no jogo (pointer lock); uma recusa do navegador só mostra "Clique para jogar" e o próximo clique tenta de novo; tela larga
   (21:9, 32:9) vê mais dos lados com a mesma vertical do 16:9 (Hor+, horizontal até 125°; `DESIGN.md` §68).
   **Interface de lançamento** (`INTERFACE.md`, da branch `claude/puzzles-design`; `DESIGN.md` §45): **tela inicial** (o poço visto de baixo, logo provisório
-  «SENTENÇ» + triângulo ACENDER; Continuar, Novo jogo, Carregar, Configurações, Créditos; `?titulo=0` pula), **três espaços de jogo** com
+  «SENTENÇ» + triângulo ACENDER; Continuar, Novo jogo, Carregar, Configurações, Créditos; `?titulo=0` pula), **três espaços de jogo** (a foto da sala, o capítulo, as gemas e as faces do dado; carregar pergunta antes, `DESIGN.md` §332) com
   **salvamento automático** (ao entrar numa sala, ao resolver um puzzle, ao fechar o diário, ao pausar e ao sair da página; o dado 2D da tela de carregamento dá pulinhos no
   canto enquanto salva, e um aviso antes da tela inicial explica isso, `DESIGN.md` §115; chaves `mdd-slotN-*`, `src/story/save.ts`; retoma na sala e na posição salvas, as salas anteriores ficam resolvidas com `Room.skip()`),
-  **pausa** (Esc, mouse solto ou o botão do celular: o mundo pára; Continuar, Diário, Configurações, Reiniciar a sala, Voltar à tela inicial) e
-  **configurações** em abas (Áudio, Imagem, Controles com remapear teclas, Acessibilidade, Idioma; valem para o aparelho, `src/story/config.ts`).
+  **pausa** (Esc, mouse solto ou o botão do celular: o mundo pára; Continuar, Diário, Configurações, Reiniciar a sala, Voltar ao menu principal) e
+  **configurações** em abas (Áudio, Gráficos, Controles com remapear teclas, Acessibilidade, Idioma; valem para o aparelho, `src/story/config.ts`).
   Telas em `src/ui/Menus.tsx` + `menus.css` (pedra talhada; as tábuas usam a moldura de 9 pedaços das caixas de fala; nas configurações as abas se emendam numa laje e as escolhas ficam num sulco talhado, `DESIGN.md` §88; nas tábuas grandes só o meio rola, o título, as abas e o Voltar ficam sempre à vista, com três pontinhos de ouro quando há mais embaixo, `DESIGN.md` §87). Não há mais botões no canto no PC (som, ⓘ, ⤓, tela cheia e "recomeçar do zero" saíram);
   no celular só a pausa (e o diário, depois do caderno). Apagar um jogo só na tela de espaços, com confirmação dupla.
   **Abertura da editora** (`src/ui/Splash.tsx`, `src/ui/chalkart.ts`, `DESIGN.md` §80): ao abrir o jogo, uma luz quente acende numa parede das
