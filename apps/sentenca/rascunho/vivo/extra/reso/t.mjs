@@ -1,0 +1,13 @@
+import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+const { _electron } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [,,nome,esc]=process.argv; const A='/home/user/dungeon-depths/apps/sentenca/instalavel/'; const D='/tmp/claude-0/s/744101831698/scratchpad/reso/';
+const pasta=mkdtempSync('/tmp/sr-'); mkdirSync(pasta+'/salvos');
+writeFileSync(pasta+'/salvos/sentenca.json',JSON.stringify({versao:1,dados:{'mdd-config-v1':JSON.stringify({lang:'pt',langChosen:true,quality:'baixa',shadows:'desligadas',fullscreen:true})}}));
+writeFileSync(pasta+'/janela.json',JSON.stringify({cheia:true,res:[1280,720]}));
+const el=await _electron.launch({executablePath:A+'node_modules/electron/dist/electron',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio','--force-device-scale-factor='+esc,A+'fora/app'],env:{...process.env,SENTENCA_PASTA:pasta}});
+const p=await el.firstWindow(); const m=async(t)=>console.log(nome,t,JSON.stringify(await p.evaluate(()=>{const c=document.querySelector('.stage canvas');return{pag:[innerWidth,innerHeight],dpr:devicePixelRatio,pontosPorPixel:innerHeight*devicePixelRatio/c.height,res:window.instalado.resolucao()}})));
+const b=p.getByRole('button',{name:'Configurações',exact:true}).first(); await b.waitFor({timeout:150000}); await p.waitForTimeout(1500);
+await m('com 720'); await b.evaluate(e=>e.click()); await p.waitForTimeout(700); await p.getByRole('tab',{name:'Gráficos'}).evaluate(e=>e.click()); await p.waitForTimeout(900);
+execSync(`ffmpeg -y -loglevel error -f x11grab -video_size 1920x1080 -i ${process.env.DISPLAY} -frames:v 1 ${D}tela_${nome}.png`);
+await p.evaluate(()=>window.instalado.poeResolucao(1920,1080)); await p.waitForTimeout(1500); await m('com 1080');
+el.process().kill('SIGKILL'); process.exit(0);
