@@ -18,7 +18,7 @@
 // badala, a cabine do elevador e a viagem são cenas e motor, depois; os textos são do `narrador`.
 import * as THREE from 'three';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { blocoGeo, c4Mats, manchaFria } from './c4kit';
 import { makeGemNiche } from '../firegrid';
@@ -440,7 +440,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     kit.group.add(brilho);
     // a rua e o cais
     for (const [z0, z1, y] of [[RU[1], RU[3], HR], [CA[1], CA[3], HC]] as const) {
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(RU[2] - RU[0], z1 - z0), M.rock);
+      const c = new THREE.Mesh(planoMetros(RU[2] - RU[0], z1 - z0, RU[0], z0), M.rock);
       c.rotation.x = Math.PI / 2;
       c.position.set((RU[0] + RU[2]) / 2, y, (z0 + z1) / 2);
       c.userData.noPlan = true;

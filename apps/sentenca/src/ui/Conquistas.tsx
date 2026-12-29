@@ -16,8 +16,8 @@ const A = {
   de: T('de', 'of', 'de'),
   oculta: T('Oculta', 'Hidden', 'Oculto'),
   ocultaTx: T('Só se mostra depois de achada.', 'It only shows once you find it.', 'Solo se muestra cuando lo encuentras.'),
-  ganha: T('Ganha em', 'Earned on', 'Conseguido el'),
-  nova: T('Conquista', 'Achievement', 'Logro'),
+  ganha: T('Desbloqueada em', 'Unlocked on', 'Desbloqueado el'),
+  nova: T('Conquista desbloqueada', 'Achievement unlocked', 'Logro desbloqueado'),
   voltar: T('Voltar', 'Back', 'Volver'),
 };
 

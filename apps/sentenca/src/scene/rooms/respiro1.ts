@@ -78,7 +78,7 @@ export function buildRespiro1(ctx: Ctx): Room {
   const interactables: Interactable[] = [];
   let reliefIns: Inscription | null = null; // «CONTÁVEIS ACENDER BRASEIRO», no pátio: o dado a lê e pergunta «BRASEIRO ONDE ?»
   const brick = (w: number, h: number, seed: number) => kit.brick([w / T, h / T], 0.95, seed);
-  const floorM = lambert(floorTexture([1 / T, 1 / T], 'ruin'));
+  const floorM = lambert(floorTexture([2 / T, 2 / T], 'ruin'));
 
   // ══ O CORREDOR ══
   // A PLANTA NOVA (DESIGN.md §73, passo 3): entra-se pela parede DIREITA da 1ª célula do corredor (o corredor de ligação vem pela frente da sala,

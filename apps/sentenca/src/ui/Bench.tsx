@@ -18,7 +18,7 @@ interface Level {
   name: string;
   cfg: Pick<Config, 'quality' | 'shadows' | 'pixel'>;
 }
-// os quatro níveis, como alguém escolheria em Configurações → Imagem
+// os quatro níveis, como alguém escolheria em Configurações → Gráficos
 const LEVELS: Level[] = [
   { name: 'Alta', cfg: { quality: 'alta', shadows: 'altas', pixel: 'medio' } },
   { name: 'Média', cfg: { quality: 'media', shadows: 'medias', pixel: 'medio' } },

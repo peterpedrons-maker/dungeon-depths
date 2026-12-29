@@ -8,6 +8,7 @@
 //    escrita que É a luz (cap. 6), as marcas enormes (cap. 7) e a Casa que se desfaz em frase;
 //  · a NUVEM DE GLIFOS: muitos glifos soltos no ar numa malha só (um desenho), que respiram devagar no shader.
 import * as THREE from 'three';
+import { MEIO } from './pedra';
 import { drawGlyphPart } from '../book/font';
 import { glyphsOf, type GlyphDef } from '../story/lexicon';
 import { PALETTES } from './palettes';
@@ -162,9 +163,11 @@ export function pxTex(c: HTMLCanvasElement, repeat = true) {
 const hex = (r: number, g: number, b: number) => `rgb(${Math.max(0, Math.min(255, Math.round(r)))},${Math.max(0, Math.min(255, Math.round(g)))},${Math.max(0, Math.min(255, Math.round(b)))})`;
 
 // ROCHA EM CAMADAS (a pedra polida mostra os estratos): faixas horizontais de tom, veios finos claros que correm meio tortos, e pontinhos.
-// `base` = a cor do meio [r, g, b]; `px` = pixels do ladrilho (64 px = 2 m, a régua de 32 px por metro)
+// `base` = a cor do meio [r, g, b]; `px` = pixels do ladrilho (64 = 2 m)
 export function strataTexture(seed: number, base: [number, number, number], o: { px?: number; bands?: number; veins?: number; speck?: number; vertical?: boolean } = {}) {
-  const N = o.px ?? 64;
+  const M = o.px ?? 64; // (a medida do desenho: as faixas e os veios ficam do tamanho de sempre)
+  const E = MEIO ? 2 : 4; // (§333) quantos pixels de verdade em cada um: a régua da cantaria
+  const N = M * E;
   const c = document.createElement('canvas');
   c.width = c.height = N;
   const g = c.getContext('2d')!;
@@ -174,11 +177,11 @@ export function strataTexture(seed: number, base: [number, number, number], o: {
   const ph = r() * 10;
   for (let y = 0; y < N; y++)
     for (let x = 0; x < N; x++) {
-      const a = o.vertical ? x : y;
-      const b = o.vertical ? y : x;
+      const a = (o.vertical ? x : y) / E;
+      const b = (o.vertical ? y : x) / E;
       // as camadas: uma onda lenta (o estrato), com a borda que treme
-      const wob = Math.sin((b / N) * Math.PI * 2 + ph) * 1.5 + noise3(b * 0.15, a * 0.05, seed, 3) * 2;
-      const band = Math.sin(((a + wob) / N) * Math.PI * 2 * bands + ph) * 0.5 + 0.5;
+      const wob = Math.sin((b / M) * Math.PI * 2 + ph) * 1.5 + noise3(b * 0.15, a * 0.05, seed, 3) * 2;
+      const band = Math.sin(((a + wob) / M) * Math.PI * 2 * bands + ph) * 0.5 + 0.5;
       const fine = noise3(b * 0.4, a * 0.9, seed * 0.1, 1);
       let k = 0.86 + band * 0.16 + fine * 0.05;
       if (r() < (o.speck ?? 0.02)) k *= r() < 0.5 ? 0.82 : 1.12;
@@ -194,10 +197,12 @@ export function strataTexture(seed: number, base: [number, number, number], o: {
   for (let v = 0; v < (o.veins ?? 2); v++) {
     let a = r() * N;
     const slope = (r() - 0.5) * 0.5;
+    let grosso = 1;
     for (let b = 0; b < N; b++) {
       a += slope + (r() - 0.5) * 0.9;
+      if (r() < 0.06) grosso = 1 + Math.floor(r() * Math.max(1, E - 1)); // (o veio engrossa e afina pelo caminho)
       const aa = ((Math.round(a) % N) + N) % N;
-      if (r() < 0.85) (o.vertical ? g.fillRect(aa, b, 1, 1) : g.fillRect(b, aa, 1, 1));
+      if (r() < 0.85) (o.vertical ? g.fillRect(aa, b, grosso, 1) : g.fillRect(b, aa, 1, grosso));
     }
   }
   return pxTex(c);

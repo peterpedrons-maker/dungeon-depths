@@ -17,7 +17,7 @@ const N0 = 256;
 const N = N0 * E;
 const M = N - 1;
 const MM = N * N - 1;
-const MEIO = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+export const MEIO = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 export function rng(seed: number) {
   let s = seed >>> 0;

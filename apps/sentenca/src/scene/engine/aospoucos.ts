@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import type { Room } from '../types';
 import { setWorld, type World } from '../../story/worldmap';
-import { reports } from '../../story/relatorios';
+import { aviso } from '../../story/avisos';
 import { metadeDe, mundo, SALAS } from './constants';
 import MAPA_METADES from '../mapa_metades.json';
 
@@ -78,7 +78,7 @@ export function createAosPoucos(cx: AosPoucosCtx) {
         aoChegar?.(i);
       } catch (e) {
         console.error('[mundo aos poucos] a sala não montou:', i, e); // i18n-ok
-        reports.error(e, `mundo aos poucos: sala ${i}`); // i18n-ok (vai para os relatórios do ?admin)
+        aviso(`mundo aos poucos: sala ${i}`, e); // i18n-ok
       }
       return true;
     }

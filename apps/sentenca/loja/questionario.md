@@ -13,7 +13,7 @@ Quem responde é o Pedro, no painel; aqui está o que marcar e o que colar. As p
 | Clarões | sim, poucos | há a opção «Reduzir tremores e clarões» |
 | Conversa entre jogadores, conteúdo criado por eles | não | o jogador escreve notas, mas só ele as vê |
 | Compras dentro do jogo | não | |
-| Coleta de dados | não, na versão instalável | as estatísticas só ligam no site (`src/story/stats.ts` olha o endereço); conferir isso na versão instalável antes de responder |
+| Coleta de dados | não | o jogo não manda nada pela internet (conferido em 28/12) |
 | Uso de IA | sim, conteúdo pré-gerado; ao vivo, não | o texto aprovado está em `docs/STEAM.md`, seção 4 |
 
 **Descrição do conteúdo, se o painel pedir** (dita com cuidado, sem contar a história):

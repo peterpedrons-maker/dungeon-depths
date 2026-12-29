@@ -8,13 +8,13 @@ import type { Room } from '../types';
 import type { Slot } from './kinds';
 import type { Corpo } from '../corpo';
 
-// quantas luzes por qualidade (Configurações → Imagem)
+// quantas luzes por qualidade (Configurações → Gráficos)
 export const BUDGET: Record<string, { pool: number }> = {
   alta: { pool: 12 },
   media: { pool: 10 },
   baixa: { pool: 6 },
 };
-// AS SOMBRAS (Configurações → Imagem → Sombras; DESIGN.md §66): quantas chamas fazem sombra, o tamanho do mapa (nitidez), a borda (suave =
+// AS SOMBRAS (Configurações → Gráficos → Sombras; DESIGN.md §66): quantas chamas fazem sombra, o tamanho do mapa (nitidez), a borda (suave =
 // PCF, que o pontilhado do pós-processo transforma numa penumbra de pixel; dura = o filtro básico) e o mapa da luz principal da sala
 // (a fresta da lua, a chama do nicho). `perFrame`: quantos mapas podem ser refeitos por quadro quando o jogador se mexe.
 // `ao`: a força da oclusão de ambiente no pós-processo (os cantos e o pé dos objetos mais escuros; barata, porque a imagem é pequena)

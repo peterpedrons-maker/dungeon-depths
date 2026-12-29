@@ -1,5 +1,4 @@
 import { Component, type ReactNode } from 'react';
-import { reports } from '../story/relatorios';
 import { T, tx } from '../i18n';
 
 // QUANDO UM PEDAÇO DA TELA QUEBRA (28/12): sem isto, um erro ao desenhar a interface (ou um arquivo do jogo que não chega: sem rede, ou uma versão nova
@@ -16,7 +15,6 @@ export class Quebrou extends Component<{ children: ReactNode; fim?: () => void; 
   }
   componentDidCatch(e: Error) {
     console.error('[sentença] a tela quebrou:', this.props.onde, e); // i18n-ok
-    reports.error(e, `tela: ${this.props.onde}`); // i18n-ok
     this.props.fim?.();
   }
   render() {

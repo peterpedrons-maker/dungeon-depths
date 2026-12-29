@@ -13,6 +13,7 @@ import { masonry, ST } from '../arch';
 import { makeEco, type EcoPose } from '../ecos';
 import { fbm, noise3, polished, pxTex, rng, slideTexture, strataTexture, usePalette } from '../fundo';
 import { fxDim } from '../fx';
+import { FINO, FINO_GLSL } from '../pixelfino';
 import type { Kit } from '../kit';
 import { chainGeometry } from '../peso';
 import { THEMES } from '../textures';
@@ -389,8 +390,8 @@ export function chao5(
     Object.assign(sh.uniforms, U, u);
     VS5(sh);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRIO}\nuniform sampler2D uMapa; uniform sampler2D uLiso; uniform vec4 uCaixa; uniform vec4 uFogo[${NF}];${espU}`)
-      .replace('#include <map_fragment>', 'vec2 q5 = vec2((vP5.x - uCaixa.x) / uCaixa.z, 1.0 - (vP5.z - uCaixa.y) / uCaixa.w);\n diffuseColor.rgb *= texture2D(uMapa, q5).rgb; float liso5 = texture2D(uLiso, q5).r;')
+      .replace('#include <common>', `#include <common>\n${FRIO}\nuniform sampler2D uMapa; uniform sampler2D uLiso; uniform vec4 uCaixa; uniform vec4 uFogo[${NF}];${espU}${FINO_GLSL}`)
+      .replace('#include <map_fragment>', `vec2 q5 = vec2((vP5.x - uCaixa.x) / uCaixa.z, 1.0 - (vP5.z - uCaixa.y) / uCaixa.w);\n diffuseColor.rgb *= ${FINO ? 'pixelFino(uMapa, q5)' : 'texture2D(uMapa, q5).rgb'}; float liso5 = texture2D(uLiso, q5).r;`)
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>

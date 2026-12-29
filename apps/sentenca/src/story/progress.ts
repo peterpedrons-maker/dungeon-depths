@@ -49,16 +49,12 @@ progressStore.subscribe(() => {
   }
 });
 
-// as faces do dado liberadas dependem dos marcos: o capítulo 1 inteiro é só o Fogo
+// as faces do dado liberadas dependem dos marcos: o Fogo desde o começo; cada altar de fim de capítulo dá a seguinte. Na ordem em que chegam
+// (o Peso no Tribunal, DESIGN.md §77; o Eco; a Troca, §217; o Deslizar e o Atravessar, docs/cap4 e docs/cap5, puzzles.md)
+const MARCO_FACE: [number, Flag | null][] = [[3, null], [2, 'peso'], [1, 'eco'], [4, 'troca'], [5, 'deslizar'], [6, 'atravessar']];
+export const facesDe = (flags: State['flags']) => MARCO_FACE.map(([n, m]) => ({ n, tem: !m || !!flags[m] }));
 function applyFaces() {
-  const f = progressStore.get().flags;
-  // O capítulo 1 é só o Fogo. O Peso chega no fim dele: o dado entra no altar do Tribunal e volta com a face nova (DESIGN.md §13 e §77).
-  FACES[2].unlocked = true; // Fogo
-  FACES[1].unlocked = !!f.peso; // Peso
-  FACES[0].unlocked = !!f.eco; // (reservado: a 3ª face chega com o marco "eco")
-  FACES[3].unlocked = !!f.troca; // (a 4ª face, a Troca, chega no fim do capítulo 3, no altar de «Todos Contra Mim»: DESIGN.md §217)
-  FACES[5].unlocked = !!f.atravessar; // (a 6ª, o Atravessar, no fim do capítulo 5, no altar de «Cinco Linhas»: docs/cap5/puzzles.md §16)
-  FACES[4].unlocked = !!f.deslizar; // (a 5ª, o Deslizar, no fim do capítulo 4, no altar de «Quatro Linhas»: docs/cap4/puzzles.md §17)
+  for (const { n, tem } of facesDe(progressStore.get().flags)) FACES[n - 1].unlocked = tem;
 }
 applyFaces();
 

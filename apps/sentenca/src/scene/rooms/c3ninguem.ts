@@ -17,8 +17,9 @@
 // A SOLUÇÃO: PUZZLES.md Sala 52. O verificador prova a linha única, as pistas necessárias, as armadilhas e os vizinhos (lê o bloco SALA).
 // A ARTE é básica e legível (o `cenografo` faz a fina); os textos são provisórios (o `narrador` revisa).
 import * as THREE from 'three';
+import { telaFina } from '../pixelfino';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { planDoors, planPlace } from '../plan';
 import { mergeInto, rockMass } from '../rocha';
@@ -328,6 +329,14 @@ function rebocoTexture() {
     }
   }));
 }
+let rebocoFinoT: THREE.Texture | null = null;
+// (§333: e a cal REPETE a cada ladrilho; sem isso, a última linha de pixels se esticava pela parede em listras)
+const rebocoFino = () => {
+  if (rebocoFinoT) return rebocoFinoT;
+  rebocoFinoT = telaFina(rebocoTexture());
+  rebocoFinoT.wrapS = rebocoFinoT.wrapT = THREE.RepeatWrapping;
+  return rebocoFinoT;
+};
 let telhaT: THREE.Texture | null = null;
 function telhaTexture() {
   return (telhaT ??= pixTex(64, 64, 8122, (g, rnd) => {
@@ -378,7 +387,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   // ══ O CHÃO, O TETO E AS PAREDES DA GALERIA ══
   kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), M.rockDark);
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M.rockDark);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);
@@ -389,7 +398,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   solid(X0 - 0.45, 0, Z0 - 0.45, X1 + 0.45, H, Z0); // o fundo (o norte)
 
   // ══ A CASA: a fachada (com a porta e as duas janelas), a parede sul, o teto de dentro ══
-  const REB = lambert(rebocoTexture());
+  const REB = lambert(rebocoFino());
   {
     const DM = M.dressed;
     // (§202) a casa é REBOCADA até a cornija (o teto dela); dali para cima é a parede da galeria, que continua. A colisão é a mesma caixa, em dois

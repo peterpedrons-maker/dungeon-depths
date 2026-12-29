@@ -25,6 +25,7 @@ const apply = () => {
   document.documentElement.dataset.calm = c.reduceFlash ? '1' : '0';
   st.setProperty('--fm', `${10 * kitPx(f)}px`);
   st.setProperty('--kp', `${kitPx(f)}px`);
+  st.setProperty('--kh', `${Math.ceil(kitPx(f) / 2)}px`); // meio pixel do kit, sempre inteiro (as faces do dado nas folhas de salvamento)
   st.setProperty('--fl', `${10 * Math.max(2, Math.round(1.8 * f))}px`);
 };
 if (typeof window !== 'undefined') {

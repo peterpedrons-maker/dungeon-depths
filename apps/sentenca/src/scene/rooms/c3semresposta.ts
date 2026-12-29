@@ -20,7 +20,7 @@
 // A ARTE é básica e legível (o `cenografo` faz a fina). Sem folha em segredo nesta sala (planta §7).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { makeEco, type EcoPose } from '../ecos';
@@ -196,7 +196,7 @@ export function buildC3SemResposta(ctx: Ctx): Room {
   kit.add(floorPlane(X0, X1, Z0, GZ, 0, M.floor, 2 * ST));
   kit.add(floorPlane(X0, X1, GZ, Z1, GAL, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), M.wall);
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);

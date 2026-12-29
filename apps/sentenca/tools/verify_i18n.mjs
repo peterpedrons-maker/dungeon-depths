@@ -13,12 +13,6 @@ const SKIP = [
   'scene/rooms/vitrine.ts', 'book/mapdemo.ts', 'story/lexicon.ts', 'story/lexicon.json', 'i18n.ts', 'lang.ts',
   // o teste de desempenho (?bench=1, DESIGN.md §102) é ferramenta de desenvolvimento: o relatório é para colar na conversa conosco
   'ui/Bench.tsx',
-  // as estatísticas (DESIGN.md §107): os nomes só aparecem no painel do Pedro, não no jogo
-  'story/stats.ts',
-  // a tela de administrador do Pedro (?admin=1, DESIGN.md §108) e a gravação dos jogadores: ferramentas dele, só em português
-  'ui/Admin.tsx', 'story/players.ts',
-  // os relatórios de erro automáticos (DESIGN.md §148): o texto deles só aparece na tela de administrador
-  'story/relatorios.ts', 'ui/AdminRelatorios.tsx',
 ];
 const files = [];
 const walk = (d) => {

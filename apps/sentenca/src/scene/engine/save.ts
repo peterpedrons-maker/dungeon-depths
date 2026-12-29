@@ -117,7 +117,7 @@ export function createSave(cx: SaveCtx) {
       const sh = Math.min(ch, (cw * 9) / 16);
       const sw = (sh * 16) / 9;
       g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 192, 108);
-      url = thumbCanvas.toDataURL('image/jpeg', 0.7);
+      url = thumbCanvas.toDataURL('image/png'); // (em PNG: o JPEG borrava a beirada dos pixels)
     } catch {
       url = undefined;
     }

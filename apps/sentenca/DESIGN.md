@@ -27,19 +27,19 @@ substituir uma antiga.
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | **os filmes a giz (o prólogo e as duas histórias do Contador)** | **§279**; o roteiro `docs/cap4/historias_contador.md`; a mão nunca maior que 3/4 da cabeça e a música sempre com fim de verdade |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; as conquistas §319; a lista de símbolos do caderno §320; a troca de face e a página das faces do caderno §147, e a plaquinha da face, hoje, §318; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; o carregamento por partes §317; as conquistas §319; as configurações e os termos §331; **a janela de saves §332**; a lista de símbolos do caderno §320; a troca de face e a página das faces do caderno §147, e a plaquinha da face, hoje, §318; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148; **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
+| publicação e estatísticas | §89, §103; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
 | **o capítulo 4 (a Troca)** | **publicado em 23/12, com a tela «continua»: §280**; a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada»): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249**; **a s6 «Por Cima das Casas» (os ecos como peça: a frase muda de dono; `Eco.gesto`; a laje partida sobre a praça): §250** | |
-| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**, §267, §268 (a luz das salas fundas, as velas, a água que vê); §267 (o relevo na sombra, o lustro, a terra no pé das paredes); a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
+| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**, §267, §268 (a luz das salas fundas, as velas, a água que vê); §267 (o relevo na sombra, o lustro, a terra no pé das paredes); a pátina §188; **o tamanho do pixel (a régua e como medir) §333**; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -14451,3 +14451,45 @@ Pedro: «precisamos ver sobre desempenho para requisitos mínimos». O `?bench=1
 capítulos 2, 4 e 5 (`docs/cap6/peso.md`). Agora são **dez salas, em duas partes**, porque o mundo só tem uma metade montada: na 1ª, Vestíbulo, Biblioteca, Claustro do Vento, O Arquivo
 Alto e Encharcada; na 2ª (`?bench=2`, aberta sozinha, com um botão para continuar), Os Que Ficaram, Quatro Linhas, Boca Seca, O Abismo e Cinza Fria. O relatório junta as duas, a nota de
 cada nível é a da pior sala das dez, e diz também a memória que o jogo ocupa (só no Chrome e no Edge). Nada vai para a internet: a pessoa copia e cola o resultado.
+
+## 330. O jogo não manda nada pela internet (v452, 28/12, pedido do Pedro)
+Pedro: «tirar a conexão que tinha com o Supabase [...] e também com aquele outro site lá que era para monitorar [...] para não ter que levantar suspeita». Saíram do jogo e da demo: a
+contagem de visitas (GoatCounter, §107), a linha de cada aparelho no Supabase e a tela `?admin=1` (§108), os relatórios de erro automáticos (§148) e a opção deles em Configurações →
+Idioma, com os arquivos, o SQL e o verificador deles (estão no histórico do git). **As §107, §108 e §148 são só histórico.** O que cada um deixava guardado no aparelho é apagado na
+abertura (`src/story/avisos.ts`). Um erro agora fica só no aparelho: o console e o `mdd-erro` (o último erro do laço). `tools/verify_semrede.mjs` falha se um endereço de fora ou um
+envio de dados voltar ao código. O que se perde: não chega mais aviso sozinho quando o jogo falha na mão de alguém; quem testa tem de contar. O projeto no Supabase e a conta do
+GoatCounter continuam existindo, vazios de novidades, e são do Pedro apagar.
+
+## 331. As configurações com um tamanho só, e os termos de jogo (v452, 29/12, pedido do Pedro)
+Pedro: «cada uma daquelas ali fica de um tamanho diferente. Não seria ideal padronizar?», «ao invés de imagem seria gráficos», «passa o pente fino [...] igual um jogo sempre tem». A janela tinha
+cinco alturas (329 a 696 px em 1280×720) e as abas pulavam de lugar. Agora ela tem **uma altura só** (a da lista de oito linhas; os Controles rolam), as linhas têm a mesma altura e as
+barras ficam todas na mesma coluna. **Termos** (pt / en / es): Gráficos / Graphics / Gráficos; Qualidade gráfica; Efeitos sonoros; Limite de FPS (60 FPS, 30 FPS); Campo de visão (FOV) em
+graus (95°); Tamanho do pixel Pequeno/Médio/Grande; Interagir (era Agir), também no botão de toque; Jogo pausado; Voltar ao menu principal (era à tela inicial); Notificações de conquistas;
+Conquista desbloqueada; em espanhol, «partida» e «ranura» (era «juego» e «espacio»). Nos menus, «símbolos», nunca «glifos». Os Controles vão na ordem mouse, teclado, controle, e a
+sensibilidade do toque só aparece em aparelho de toque.
+
+## 332. A janela de saves (v452, 29/12, pedido do Pedro)
+Pedro: «ali não precisa mostrar a hora, nem data [...] tem que ser mais gamificado», e pediu uma confirmação ao escolher o save, «para às vezes o jogador não clicar sem querer». Cada espaço
+agora é uma folha com a **foto grande** da sala onde se parou (em pixels inteiros), o número do espaço e a conta de gemas nos cantos dela, o **nome do capítulo** como título, a sala, e as **seis
+faces do dado**: as que o jogador já tem, na cor delas, e um furo no lugar das que faltam (o nome da face não aparece). Saíram a hora, a data e o tempo de jogo. A folha inteira é o botão. A
+miniatura é guardada em PNG (era JPEG, que borrava os pixels; 20 a 33 KB cada). **Confirmação**: escolher um espaço ocupado na lista pergunta «Carregar este jogo?» com o espaço e o capítulo;
+«Continuar», na tela inicial, segue direto, porque ali só há uma coisa a escolher. Apagar e jogar por cima continuam perguntando, em vermelho.
+
+## 333. O pixel de um tamanho só (v452, 29/12, pedido do Pedro)
+Pedro: «é um jogo pixel art, então você tem que conferir se o pixel tá sempre do mesmo jeito [...] se não tá uma parede de um jeito e a outra de outro». Há dois tamanhos a conferir. **O pixel da
+tela** é um só para o jogo inteiro (`post.ts`): nada a corrigir. **O pixel da textura** (quantos pixels pintados por metro) foi medido em todas as superfícies com `tools/mede_pixel.mjs`: a régua é a
+cantaria, **107 por metro** (53 no celular, onde a pedra inteira tem metade). Estavam fora dela, e foram para ela:
+- **a rocha** das cavernas dos capítulos 3 e 4 (`rocha.ts`), que estava em 53: o mesmo desenho, com as bordas afinadas (Scale2x), a altura alisada e um grão do pixel novo (`acaba`);
+- **a pedra em camadas** dos capítulos 5 e 6 (`strataTexture`, 24 a 60) e **a pedra lisa** do capítulo 7 (`smoothTexture`, 27), no mesmo tom de antes;
+- **o chão que escorrega** do capítulo 5 (48): a tela dele é a sala inteira, e quadruplicá-la custaria memória; o shader reparte cada pixel em quatro ao mostrar (`pixelfino.ts`), sem textura a mais;
+- **os patamares de laje** do capítulo 5 e o piso dos Nichos (53), que usavam a pedra certa na escala errada (`stoneBox`, `respiro1.ts`).
+- **os tetos** de sete salas do capítulo 3, o do Poço de Carga e os dois da cidade dos ecos, que tinham a textura inteira esticada no teto todo (8 a 40): `planoMetros(w, h)` (`arch.ts`) faz o plano
+  já com a UV em metros. **Teto, parede ou chão novo de um plano só usa `planoMetros`**, nunca `PlaneGeometry` com uma textura de pedra;
+- **o reboco da casa** em Ninguém em Casa (40, dobrado por `telaFina`), que ainda por cima não repetia: a última linha de pixels se esticava pela parede em listras. Procurei o mesmo erro (textura que
+  não repete com a UV fora de 0 a 1) no jogo todo e não há outro à vista.
+
+Medido: nos capítulos 1 a 3, a área de teto abaixo da régua caiu de 41% para 9% (o que sobra é mancha de fuligem, telha e peça pequena); no jogo de baixo (4 a 7), a superfície na régua subiu de 36% para 76%.
+
+Ficam como estão, de propósito: as paredes do abismo (56 a 64, esticadas onde a rocha se curva, vistas de longe), a galeria que se desfaz na Descida, as lâminas do capítulo 6 (64), o topo do Poço
+(só a abertura o mostra, do alto), e correntes, ferros e madeiras finas, onde a textura acompanha a peça. O celular não mudou. Medir de novo quando entrar material novo:
+`node tools/mede_pixel.mjs --sala <sala> --sai <json>`.

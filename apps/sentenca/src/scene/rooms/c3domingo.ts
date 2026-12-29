@@ -19,7 +19,7 @@
 // (`FOLHA`); o texto é do `narrador` (a folha só aparece quando ele a escrever em story/herpages.ts, com o id de `PAGE`).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert, type Emitter } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, planoMetros } from '../arch';
 import { tallyTexture } from '../textures';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
@@ -100,7 +100,7 @@ export function buildC3Domingo(ctx: Ctx): Room {
   kit.add(floorPlane(X0, X1, Z0, GZ, 0, M.floor, 2 * ST));
   kit.add(floorPlane(X0, X1, GZ, Z1, GAL, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), M.wall);
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);

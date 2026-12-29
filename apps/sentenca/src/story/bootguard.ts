@@ -4,11 +4,11 @@
 //  - qualidade baixa e sem sombras SÓ nesta vez (nada é gravado nas configurações);
 //  - (até 16/12 também abria a tela inicial em vez de entrar direto no jogo; saiu: um jogador da demo ficava preso voltando ao menu
 //    toda vez que o jogo recarregava para entrar. App.tsx `PLAY_NOW`; a escolha na tela inicial também tira a marca antes de recarregar);
-//  - um relatório 'congelou' vai para o ?admin, com quantas aberturas seguidas falharam.
-// Os testes (?lab, ?vitrine, ?bench, ?admin, ?ir) não entram na conta.
+//  - o console diz quantas aberturas seguidas falharam.
+// Os testes (?lab, ?vitrine, ?bench, ?ir) não entram na conta.
 const K = 'mdd-bootguard';
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
-const TEST = ['lab', 'vitrine', 'bench', 'admin', 'ir'].some((k) => Q.has(k)) || Q.get('seguro') === '0';
+const TEST = ['lab', 'vitrine', 'bench', 'ir'].some((k) => Q.has(k)) || Q.get('seguro') === '0';
 let fails = 0;
 if (!TEST) {
   try {

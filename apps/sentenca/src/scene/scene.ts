@@ -28,7 +28,6 @@ import { ui } from '../story/ui';
 import { MAX_STAGE, progress, type Flag } from '../story/progress';
 import { chatter } from '../story/chatter';
 import { quiz, type QuizDef } from '../story/quiz';
-import { reports } from '../story/relatorios';
 import { configStore } from '../story/config';
 import { saves } from '../story/save';
 import { createMetades } from './engine/metades';
@@ -465,7 +464,6 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     } catch {
       /* sem armazenamento */
     }
-    reports.contextLost(`${ev.target === bookCanvas ? 'contexto do caderno perdido' : 'contexto do jogo perdido'}`); // i18n-ok (DESIGN.md §148: vai ao Pedro)
     try {
       if (mode === 'play') writeSave();
     } catch {
@@ -1707,23 +1705,6 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const { cineStats, loop } = createFrame(cx);
   if (mundoTodo) aosPoucos.agora();
   raf = requestAnimationFrame(loop);
-  // (DESIGN.md §148) o que o relatório de erro conta: a sala, o capítulo, o que estava acontecendo e o perfil de imagem (lido só na hora dele)
-  reports.attach(() => {
-    const r = rooms[curRoom];
-    const c = configStore.get();
-    const st = [mode === 'title' ? 'tela inicial' : mode === 'load' ? 'carregando' : 'jogo']; // i18n-ok
-    const m = ui.menu();
-    if (m && m !== 'title' && m !== 'loading') st.push(m === 'pause' ? 'pausa' : m);
-    if (book.isOut()) st.push('caderno');
-    if (gemFx.active()) st.push('gema');
-    if (passage) st.push(`passagem (${passage.mode})`);
-    if (quiz.active()) st.push('pergunta do dado'); // i18n-ok
-    if (altar) st.push('altar');
-    if (burn) st.push('dado queimando'); // i18n-ok
-    if (camTween) st.push('giro de câmera'); // i18n-ok
-    if (!hasDie) st.push('sem o dado'); // i18n-ok
-    return { sala: r?.name ?? '', capitulo: r?.chapter ?? 1, estado: st.join(' · '), imagem: `${c.quality}/${c.shadows}/${c.pixel}${dynStep ? ` +${dynStep}` : ''}${c.fpsCap ? ` ${c.fpsCap}fps` : ''}` }; // i18n-ok
-  });
 
   // ── Os ganchos de teste (engine/debug.ts) ──
   if (import.meta.env.DEV)
@@ -1821,7 +1802,6 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       painel.dispose();
       padDispose(); // (§222: o controle deixa de mandar no jogo)
       disposed = true;
-      reports.attach(null);
       cancelAnimationFrame(raf);
       unsubProgress();
       unsubDiaryFaces();

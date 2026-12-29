@@ -17,7 +17,7 @@
 // A ARTE é básica e legível (o `cenografo` faz a fina). A FOLHA EM SEGREDO: o lugar fica embaixo do banco do fundo (FOLHA); o texto é do `narrador`.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
-import { floorPlane, ST, stoneBox } from '../arch';
+import { floorPlane, ST, stoneBox, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { fineDust, lightShaft } from '../fx';
@@ -85,7 +85,7 @@ export function buildC3Visita(ctx: Ctx): Room {
   // ══ O CHÃO, O TETO E AS PAREDES ══
   kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), M.wall);
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);

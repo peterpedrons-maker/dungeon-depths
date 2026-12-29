@@ -76,7 +76,7 @@ export function onFullChange(cb: () => void): () => void {
   };
 }
 
-// a escolha do jogador (Configurações → Imagem → Modo de tela): grava e aplica
+// a escolha do jogador (Configurações → Gráficos → Modo de tela): grava e aplica
 export function setWantFull(on: boolean) {
   config.set('fullscreen', on);
   if (on) void enterFull();

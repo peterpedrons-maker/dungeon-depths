@@ -7,7 +7,7 @@
 //    para o mesmo lugar: as quinas de duas faces não se separam), com a normal por face (sem suavizar: a rocha lê como lascas no pixel) e a UV
 //    projetada em metros pela face (nada esticado).
 import * as THREE from 'three';
-import { alturaCanais } from './pedra';
+import { alturaCanais, MEIO } from './pedra';
 import { relevo } from './patina';
 import type { Tex2 } from './arch';
 import { fxDim } from './fx';
@@ -53,6 +53,105 @@ export function rockField(p: THREE.Vector3, amp: number, f: number, seed: number
   return out.set(a(0) * amp, a(1) * amp, a(2) * amp);
 }
 
+// ══ O PIXEL DA ROCHA (DESIGN.md §333; pedido do Pedro, 29/12: «se o pixel tá sempre do mesmo jeito») ══
+// A rocha era a única pedra do jogo pintada a 53 px por metro: ao lado da cantaria (107), o pixel dela tinha o dobro do tamanho. O DESENHO é o
+// mesmo (os estratos, as juntas, as lascas, no mesmo lugar); aqui cada pixel vira quatro, com detalhe de verdade: a diagonal deixa de ser degrau
+// (Scale2x, a regra clássica de dobrar pixel art), a beirada das quinas e das juntas ganha um fio de luz e de sombra pela altura, e o grão é do
+// pixel novo. No celular fica como estava (lá a cantaria também é 53).
+function acaba(S0: number, sombra: (i: number) => number, col0: Float32Array, hgt0: Float32Array, glow0: Uint8ClampedArray | null, repete: number): RockTex {
+  const d = MEIO ? 1 : 2;
+  const S = S0 * d;
+  const cb = new Uint8ClampedArray(S * S * 4);
+  const hgt = d === 1 ? hgt0 : new Float32Array(S * S);
+  const glow = glow0 && (d === 1 ? glow0 : new Uint8ClampedArray(S * S * 4));
+  if (d === 1)
+    for (let i = 0; i < S * S; i++) {
+      const k = sombra(i);
+      for (let c = 0; c < 3; c++) cb[i * 4 + c] = col0[i * 3 + c] * k;
+      cb[i * 4 + 3] = 255;
+    }
+  else {
+    const W = (v: number) => (v + S0) % S0;
+    const luz = new Float32Array(S0 * S0);
+    for (let i = 0; i < S0 * S0; i++) luz[i] = (col0[i * 3] + col0[i * 3 + 1] + col0[i * 3 + 2]) * sombra(i);
+    const perto = (a: number, b: number) => Math.abs(luz[a] - luz[b]) < 9;
+    const de = new Int32Array(S * S);
+    for (let y = 0; y < S0; y++)
+      for (let x = 0; x < S0; x++) {
+        const e = y * S0 + x;
+        const b = W(y - 1) * S0 + x;
+        const h = W(y + 1) * S0 + x;
+        const l = y * S0 + W(x - 1);
+        const r = y * S0 + W(x + 1);
+        const q = !perto(b, h) && !perto(l, r);
+        const o = y * 2 * S + x * 2;
+        de[o] = q && perto(l, b) ? l : e;
+        de[o + 1] = q && perto(b, r) ? r : e;
+        de[o + S] = q && perto(l, h) ? l : e;
+        de[o + S + 1] = q && perto(h, r) ? r : e;
+      }
+    const q = rng(S0 * 31 + Math.round(luz[7] * 13));
+    // a altura: a do pixel de onde veio, alisada só onde os vizinhos são quase iguais (a pedra lisa não fica em degraus; a junta continua funda)
+    for (let i = 0; i < S * S; i++) hgt[i] = hgt0[de[i]];
+    const liso = hgt.slice();
+    const w = (v: number) => (v + S) % S;
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        let s = 0;
+        let n = 0;
+        for (const v of [i, y * S + w(x - 1), y * S + w(x + 1), w(y - 1) * S + x, w(y + 1) * S + x])
+          if (Math.abs(liso[v] - liso[i]) < 0.12) {
+            s += liso[v];
+            n++;
+          }
+        hgt[i] = s / n;
+      }
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        const o = de[i];
+        const a = hgt[i];
+        const cima = hgt[w(y - 1) * S + x] - a;
+        const baixo = hgt[w(y + 1) * S + x] - a;
+        let k = sombra(o);
+        // a quina: o último pixel antes de um buraco apanha luz (em cima) ou perde (embaixo); dentro do buraco, encostado na quina, escurece
+        if (cima < -0.14) k *= 1.13;
+        else if (baixo < -0.14) k *= 0.88;
+        else if (cima > 0.2) k *= 0.86;
+        // o grão do pixel novo: poucos poros e pontos claros, e um tremido leve, em degraus
+        const g = q();
+        let f = 0;
+        if (g < 0.035) {
+          k *= 0.84;
+          f = -0.05;
+        } else if (g > 0.975) {
+          k *= 1.12;
+          f = 0.03;
+        } else if (g < 0.24) k *= 0.955;
+        else if (g > 0.8) k *= 1.04;
+        for (let c = 0; c < 3; c++) cb[i * 4 + c] = col0[o * 3 + c] * k;
+        cb[i * 4 + 3] = 255;
+        hgt[i] = Math.max(0, a + f);
+        if (glow && glow0) for (let c = 0; c < 4; c++) glow[i * 4 + c] = glow0[o * 4 + c];
+      }
+  }
+  const mk = (data: Uint8ClampedArray, srgb: boolean) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    cv.getContext('2d')!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestMipmapNearestFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 4;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repete, repete);
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  return { map: mk(cb, true), bump: mk(alturaCanais(hgt, S, S), false), glow: glow ? mk(glow, true) : undefined }; // (alturaCanais: §267)
+}
 // ── a textura ──
 export interface RockTexOpts {
   seed: number;
@@ -211,28 +310,7 @@ export function rockTexture(o: RockTexOpts): RockTex {
     }
     for (let i = 3; i < glow.length; i += 4) glow[i] = 255;
   }
-  const mk = (data: Uint8ClampedArray, srgb: boolean) => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    cv.getContext('2d')!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
-    const t = new THREE.CanvasTexture(cv);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestMipmapNearestFilter;
-    t.generateMipmaps = true;
-    t.anisotropy = 4;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    return t;
-  };
-  const cb = new Uint8ClampedArray(S * S * 4);
-  const hb = alturaCanais(hgt, S, S); // (§267)
-  for (let i = 0; i < S * S; i++) {
-    cb[i * 4] = col[i * 3];
-    cb[i * 4 + 1] = col[i * 3 + 1];
-    cb[i * 4 + 2] = col[i * 3 + 2];
-    cb[i * 4 + 3] = 255;
-  }
-  return { map: mk(cb, true), bump: mk(hb, false), glow: glow ? mk(glow, true) : undefined };
+  return acaba(S, () => 1, col, hgt, glow, 1);
 }
 // o material da rocha (relevo forte: a rocha é mais funda que a cantaria); com veios, o brilho mineral
 export function rockMat(t: RockTex, o: { bump?: number; color?: number; glow?: number; glowK?: number } = {}) {
@@ -668,29 +746,7 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
     }
     for (let i = 3; i < glow.length; i += 4) glow[i] = 255;
   }
-  const mk = (data: Uint8ClampedArray, srgb: boolean) => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    cv.getContext('2d')!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
-    const t = new THREE.CanvasTexture(cv);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestMipmapNearestFilter;
-    t.generateMipmaps = true;
-    t.anisotropy = 4;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(0.5, 0.5); // (4,8 m por ladrilho: a UV continua em ladrilhos de 2,4 m)
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    return t;
-  };
-  const cb = new Uint8ClampedArray(S * S * 4);
-  const hb = alturaCanais(hgt, S, S); // (§267)
-  for (let i = 0; i < S * S; i++) {
-    cb[i * 4] = col[i * 3] * shade[i];
-    cb[i * 4 + 1] = col[i * 3 + 1] * shade[i];
-    cb[i * 4 + 2] = col[i * 3 + 2] * shade[i];
-    cb[i * 4 + 3] = 255;
-  }
-  return { map: mk(cb, true), bump: mk(hb, false), glow: glow ? mk(glow, true) : undefined };
+  return acaba(S, (i) => shade[i], col, hgt, glow, 0.5); // (4,8 m por ladrilho: a UV continua em ladrilhos de 2,4 m)
 }
 
 // A VARIAÇÃO GRANDE da rocha (no shader, pela posição no mundo): o tom sobe e desce devagar, em manchas de 4 a 10 m, e a repetição do ladrilho

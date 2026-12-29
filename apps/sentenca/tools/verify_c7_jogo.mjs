@@ -24,14 +24,14 @@ const ok = (c, m) => {
   if (!c) fail++;
   return c;
 };
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio', '--js-flags=--optimize-for-size --max-old-space-size=1400'] });
+const browser = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio', '--js-flags=--optimize-for-size --max-old-space-size=1400'] });
 let semente = 11;
 const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
 // (um jogo SALVO de verdade, no fim do capítulo 6, à entrada da parede: o que os marcos do link de teste não provam)
 const MARCOS = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas', 'peso', 'gema', 'cap1', 'eco', 'passagem1', 'corredor1', 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'cap5abre', 'deslizar', 'abismo5', 'atravessar', 'cap5', 'fim5', 'cap6abre', 'dela6', 'cidade6', 'varal6fim', 'limiar6viu', 'limiar6', 'limiar6foi', 'cap6', 'fim6', 'cap7abre', 'contou7', 'mureta7', 'juiz7'];
 async function abre({ gemas = [], marcos = [], toque = false, salvo = false, titulo = false, link = '' } = {}) {
-  const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: FOTOS ? { width: 640, height: 360 } : { width: 320, height: 180 } });
+  const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: FOTOS ? { width: 640, height: 360 } : { width: 480, height: 270 } });
   const page = await cx.newPage();
   page.on('pageerror', (e) => ok(false, 'erro na página: ' + e.message.slice(0, 200)));
   // O RATO PRESO É IMITADO: com ele preso de verdade, o Chromium sem janela manda a si próprio movimentos de zero sem parar, e, enquanto a página está ocupada, eles amontoam-se até à morte
@@ -76,6 +76,12 @@ async function abre({ gemas = [], marcos = [], toque = false, salvo = false, tit
   if (!titulo) await joga();
   let i = titulo ? -1 : await page.evaluate(() => window.__mdd.state().room);
   const est = () => page.evaluate(() => window.__c7parede());
+  if (process.argv.includes('--conta')) {
+    // (para achar onde ele pára: o estado, de 10 em 10 s)
+    const t0 = Date.now();
+    const h = setInterval(() => page.evaluate(() => JSON.stringify({ m: window.__mdd?.boot?.() ?? null, fim: window.__mdd?.fim?.() && window.__mdd.fim().i, t: document.body.innerText.replace(/\s+/g, ' ').slice(0, 120) })).then((x) => console.log(`  ${((Date.now() - t0) / 1000).toFixed(0)}s ${x.slice(0, 260)}`), () => {}), 10000);
+    page.on('close', () => clearInterval(h));
+  }
   const ate = (f, arg, ms = 120000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
   const vai = (x, y, d = 1.6) => page.evaluate(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, x, y, d]);
   // (por quadros e não por tempo: numa máquina cheia passam poucos)

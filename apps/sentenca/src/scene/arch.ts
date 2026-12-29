@@ -182,18 +182,30 @@ export function reliefMat(t: Tex2, bumpScale = 2.2, color = 0xffffff) {
 // ── geometria ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // caixa com UV em metros (1 ladrilho = ST): blocos sempre do mesmo tamanho, e caixas vizinhas continuam a mesma cantaria
+// (§333) um plano com o UV em metros (na conta da cantaria, ST): um teto com o material da parede. Com o UV de 0 a 1 do three, a textura inteira
+// se esticava na sala toda, e o pixel do teto ficava 5 a 10 vezes maior que o da parede
+export function planoMetros(w: number, h: number, ux = 0, uy = 0) {
+  const geo = new THREE.PlaneGeometry(w, h);
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (ux + uv.getX(i) * w) / ST, (uy + uv.getY(i) * h) / ST);
+  return geo;
+}
 export function stoneBox(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const p = geo.attributes.position as THREE.BufferAttribute;
   const uv = geo.attributes.uv as THREE.BufferAttribute;
   const n = geo.attributes.normal as THREE.BufferAttribute;
+  // (§333) as pedras pintadas em 4,8 m por textura (textures.ts, `span`) com uma repetição por ladrilho de 1,2 m: a conta em metros é a delas
+  const mt = (mat as THREE.MeshLambertMaterial).map;
+  const sp = mt?.userData.span as number | undefined;
+  const ST1 = sp && Math.abs(mt!.repeat.x * sp - 1) < 1e-6 ? ST / 2 : ST;
   for (let i = 0; i < p.count; i++) {
     const px = p.getX(i) + x;
     const py = p.getY(i) + y;
     const pz = p.getZ(i) + z;
-    if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, (n.getX(i) > 0 ? -pz : pz) / ST, py / ST);
-    else if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, px / ST, -pz / ST);
-    else uv.setXY(i, (n.getZ(i) > 0 ? px : -px) / ST, py / ST);
+    if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, (n.getX(i) > 0 ? -pz : pz) / ST1, py / ST1);
+    else if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, px / ST1, -pz / ST1);
+    else uv.setXY(i, (n.getZ(i) > 0 ? px : -px) / ST1, py / ST1);
   }
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);

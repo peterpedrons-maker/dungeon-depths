@@ -84,7 +84,7 @@ export function installable(): boolean {
   const touch = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
   if (!touch) return false;
   const q = new URLSearchParams(location.search);
-  if (['admin', 'bench', 'demo', 'lab', 'vitrine', 'ir'].some((k) => q.has(k))) return false; // (as telas de teste e as pré-visualizações)
+  if (['bench', 'demo', 'lab', 'vitrine', 'ir'].some((k) => q.has(k))) return false; // (as telas de teste e as pré-visualizações)
   return true;
 }
 

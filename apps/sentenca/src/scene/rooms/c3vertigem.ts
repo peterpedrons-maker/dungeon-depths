@@ -13,7 +13,7 @@
 // A ARTE é básica e legível (o `cenografo` faz a fina): cantaria do capítulo, a rocha da fenda, as correntes das placas no teto.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST, stoneBox } from '../arch';
+import { floorPlane, ST, stoneBox, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
@@ -66,7 +66,7 @@ export function buildC3Vertigem(ctx: Ctx): Room {
   kit.add(floorPlane(X0, F.xa, Z0, Z1, 0, M.floor, 2 * ST));
   kit.add(floorPlane(F.xb, X1, Z0, Z1, 0, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), M.wall);
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);

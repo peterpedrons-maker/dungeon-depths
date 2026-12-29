@@ -53,6 +53,10 @@
    pedra fina (antes a tábua inteira rolava junto com a lista: duas barras e o Voltar sumindo embaixo em janela baixa ou estreita) */
 .board-w { display: flex; flex-direction: column; overflow: hidden; }
 .board-w > h2, .board-w > .tabs, .board-w > .row-btns { flex: none; }
+/* (§331) as configurações têm UM tamanho só: a janela e as abas não se mexem ao trocar de aba (a altura é a da lista de oito linhas; a dos
+   controles, que é maior, rola) */
+.board-w.settings { height: calc(490px * var(--ui)); }
+.settings .opt:not(.padmap) { min-height: calc(var(--kp) * 27); box-sizing: border-box; } /* (a linha de barra com a altura da linha de escolhas) */
 .board-w > .opts-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .opts-wrap > .opts, .board-w > .slots, .board-w > .credits-t { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a534e transparent; }
 .board-w .more.above {
@@ -165,6 +169,8 @@
   .title-list { gap: 0; }
 }
 /* a pausa: a tábua estreita e em pé, como no computador; sem altura para o cabeçalho, ele sai (o jogo parado atrás já diz) */
+/* (celular pequeno deitado, com a barra do navegador: seis linhas de 44 não cabem; as linhas apertam e o «Continuar» nunca sai da tela) */
+@media (max-height: 300px) { .title-list > button { min-height: 0; height: min(44px, calc((100vh - 24px) / 6)); height: min(44px, calc((100dvh - 24px) / 6)); flex: none; } }
 @media (max-height: 520px) { .pause > .board-s { width: max-content; min-width: calc(300px * var(--ui)); } }
 @media (max-height: 375px) { .pause > .board-s > :not(.title-list) { display: none; } }
 .logo { display: flex; line-height: 0; }
@@ -179,30 +185,48 @@
 .slot { display: flex; flex-direction: column; align-items: stretch; gap: var(--kp); padding: calc(var(--kp) * 6) calc(var(--kp) * 7) calc(var(--kp) * 6) calc(var(--kp) * 6);
   text-align: left; min-width: 0; color: var(--ink); text-shadow: none; }
 .slot:not(.kit) { background: #e3bb84; }
-/* a miniatura colada com dois pedaços de fita */
-.slot-thumb { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: #0b0912;
-  border: var(--kp) solid #2a1a10; margin-bottom: calc(var(--kp) * 2); }
-.slot-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
-.slot-thumb::before, .slot-thumb::after { content: ''; position: absolute; top: calc(var(--kp) * -4); width: calc(var(--kp) * 16); height: calc(var(--kp) * 7);
+/* a foto do lugar, colada com dois pedaços de fita: 192 x 108 pixels sempre em número inteiro (cortada dos lados, nunca esticada) */
+.slot { --ck: var(--kp); transition: transform 0.12s steps(3), filter 0.12s steps(3); }
+.slot-thumb { position: relative; height: calc(var(--ck) * 108); display: flex; align-items: center; justify-content: center; background: #0b0912;
+  border: var(--kp) solid #2a1a10; margin-bottom: calc(var(--kp) * 3); }
+.slot-foto { position: absolute; inset: 0; overflow: hidden; }
+.slot-foto img { position: absolute; left: 50%; top: 0; width: calc(var(--ck) * 192); height: calc(var(--ck) * 108); margin-left: calc(var(--ck) * -96); image-rendering: pixelated; display: block; }
+.slot-thumb::before, .slot-thumb::after { content: ''; position: absolute; z-index: 2; top: calc(var(--kp) * -4); width: calc(var(--kp) * 16); height: calc(var(--kp) * 7);
   background: var(--kit-tape) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .slot-thumb::before { left: calc(var(--kp) * -5); }
 .slot-thumb::after { right: calc(var(--kp) * -5); top: calc(var(--kp) * -3); }
 .slot-thumb span { font-size: var(--fm); color: rgba(90, 64, 44, 0.75); }
-/* espaço vazio: o lugar da miniatura riscado a lápis, sem fita */
-.empty .slot-thumb { background: transparent; border: var(--kp) dashed rgba(90, 70, 52, 0.45); }
+/* o número do espaço e as gemas: duas plaquinhas de pedra nos cantos de baixo da foto */
+.slot-n, .slot-g { position: absolute; bottom: calc(var(--kp) * 2); display: flex; align-items: center; gap: calc(var(--kp) * 2); font-style: normal; font-size: var(--fm); line-height: 1; color: var(--marfim);
+  padding: calc(var(--kp) * 2) calc(var(--kp) * 3); background: rgba(11, 9, 18, 0.86); border: var(--kp) solid; border-color: #6a6470 #2c2834 #2c2834 #6a6470; text-shadow: var(--kp) var(--kp) 0 #05040a; }
+.slot-n { left: calc(var(--kp) * 2); }
+@media (min-height: 521px) { .slot-g > * { width: calc(var(--kh) * 16) !important; height: calc(var(--kh) * 16) !important; } }
+.slot-g { right: calc(var(--kp) * 2); color: var(--gold); }
+/* espaço vazio: o lugar da foto riscado a lápis, sem fita */
+.empty .slot-thumb { background: transparent; border: var(--kp) dashed rgba(90, 70, 52, 0.45); flex: 1; }
 .empty .slot-thumb::before, .empty .slot-thumb::after { display: none; }
-.slot b { font-size: var(--fm); font-weight: normal; color: var(--ink); padding-bottom: var(--kp); border-bottom: var(--kp) solid rgba(122, 80, 48, 0.35); }
+.empty .slot { flex: 1; }
+.slot b { font-size: var(--fm); font-weight: normal; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .last .slot b { color: var(--rubric); }
-.slot ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs); line-height: 1.5; min-height: 6em; color: var(--ink2); }
-.slot li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slot .gems { display: flex; align-items: center; gap: 6px; }
-.slot .dim { color: rgba(106, 68, 40, 0.75); }
+.slot small { font-size: var(--fs); line-height: 1.4; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* as seis faces do dado: a que já se tem é a plaquinha dela; a que falta, só o buraco */
+.slot-faces { display: flex; justify-content: space-between; margin-top: calc(var(--kp) * 3); padding-top: calc(var(--kp) * 3); border-top: var(--kp) solid rgba(122, 80, 48, 0.35); }
+.slot-faces > * { --cp: var(--kh, 1px); width: calc(var(--cp) * 32); height: calc(var(--cp) * 32); display: block; box-sizing: border-box; image-rendering: pixelated; }
+.slot-faces > i { transform: scale(0.75); background: rgba(74, 46, 26, 0.32); border: var(--kp) solid; border-color: rgba(60, 34, 18, 0.55) rgba(255, 236, 196, 0.5) rgba(255, 236, 196, 0.5) rgba(60, 34, 18, 0.55); }
+/* a folha escolhida (com o mouse, ou o botão dela pelo teclado e pelo controle) sobe um pouco e clareia */
+.slot-col:not(.empty):has(.plq:focus-visible) .slot { transform: translateY(calc(var(--kp) * -2)); filter: brightness(1.08); }
+@media (hover: hover) { .slot-col:hover .slot[style*='pointer'] { transform: translateY(calc(var(--kp) * -2)); filter: brightness(1.08); } }
 .slot-btns { display: flex; gap: calc(var(--kp) * 2); }
 .slot-btns .plq { flex: 1; padding-left: calc(var(--kp) * 4); padding-right: calc(var(--kp) * 5); }
-@media (min-height: 521px) { .slot ul, .slot li { font-size: var(--fm); line-height: 1.35; } .slot ul { min-height: 5.4em; } }
+@media (min-height: 521px) { .slot small { font-size: var(--fm); line-height: 1.25; } .slot b { font-size: calc(var(--fm) * 1.5); } }
 @media (max-height: 520px) {
-  .slot ul { min-height: 0; line-height: 1.3; }
-  .slot-thumb { aspect-ratio: 16 / 7; }
+  .slot { --ck: calc(var(--kp) / 2); padding-top: calc(var(--kp) * 5); padding-bottom: calc(var(--kp) * 5); }
+  .slot-col:nth-child(n) { margin-top: 0; }
+  .slot-thumb { height: calc(var(--ck) * 84); margin-bottom: calc(var(--kp) * 2); }
+  .slot-foto img { top: calc(var(--ck) * -12); }
+  .slot-n, .slot-g { font-size: var(--fs); }
+  .slot-faces { margin-top: calc(var(--kp) * 2); padding-top: calc(var(--kp) * 2); }
+  .slot-faces > * { --cp: 0.5px; } /* (telas de celular têm 2 ou 3 pixels por ponto: meio ponto é um pixel inteiro) */
   .slot-btns .plq { font-size: var(--fs); }
 }
 
@@ -241,7 +265,7 @@
 }
 .opt-h { margin: calc(var(--kp) * 6) var(--kp) 0; padding-bottom: calc(var(--kp) * 2); font-size: var(--fm); color: var(--gold-old); text-shadow: var(--kp) var(--kp) 0 #05040a;
   border-bottom: var(--kp) solid rgba(5, 4, 10, 0.7); box-shadow: 0 var(--kp) 0 rgba(150, 140, 128, 0.12); }
-.opt-note { margin: calc(var(--kp) * 3) var(--kp) var(--kp); font-size: var(--fs); color: #b9ad94; }
+.opt-note { margin: calc(var(--kp) * 3) calc(var(--kp) * 8) calc(var(--kp) * 3); font-size: var(--fm); line-height: 1.3; color: #9c937f; }
 /* o sulco das escolhas: a pedra cavada */
 .choice { display: flex; gap: var(--kp); flex-wrap: wrap; justify-content: flex-end; padding: var(--kp); background: #0e0b12;
   border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; }
@@ -277,8 +301,8 @@
 .adj-w { position: absolute; top: 50%; left: calc(var(--kp) + (100% - var(--kp) * 2) * var(--t)); width: calc(var(--kp) * 9); height: calc(var(--kp) * 11);
   margin: calc(var(--kp) * -7) 0 0 calc(var(--kp) * -4.5); background: var(--kit-weight) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none;
   filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.8)); }
-.adj-v { min-width: 4.5em; text-align: left; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
-@media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { min-width: 3em; } }
+.adj-v { width: 2.6em; text-align: right; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+@media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { width: 2.4em; } }
 /* tecla de pedra (remapear) */
 .keycap { min-width: 7em; font: inherit; font-size: var(--fm); color: var(--marfim); cursor: pointer; outline: none; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
   padding: calc(var(--kp) * 3) calc(var(--kp) * 8) calc(var(--kp) * 6); }

@@ -1,6 +1,6 @@
 // A ENTRADA (DESIGN.md §168). No navegador (não no app instalado), a página de cima é só uma MOLDURA com o jogo num iframe que ocupa tudo:
 // o jogo recarrega a página para começar e continuar (save.ts `play`), e recarregar a página de cima tiraria a tela cheia; recarregando só o
-// iframe, ela fica (src/fullscreen.ts). Sem moldura: dentro do iframe, no app instalado, no ?admin=1, no ?bench=1, nos testes automáticos e
+// iframe, ela fica (src/fullscreen.ts). Sem moldura: dentro do iframe, no app instalado, no ?bench=1, nos testes automáticos e
 // onde não há tela cheia (iPhone).
 import { DEMO } from './demo';
 import { installCapture } from './install';
@@ -35,7 +35,6 @@ const q = new URLSearchParams(location.search);
 const d = document as Document & { webkitFullscreenEnabled?: boolean };
 const shell =
   window.top === window.self &&
-  !q.has('admin') &&
   !q.has('bench') &&
   !q.has('semmoldura') &&
   !navigator.webdriver &&

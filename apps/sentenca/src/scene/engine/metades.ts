@@ -11,7 +11,7 @@
 import type * as THREE from 'three';
 import { METADES, metadeDe, mundo, SALAS } from './constants';
 import { setWorld, type World } from '../../story/worldmap';
-import { reports } from '../../story/relatorios';
+import { aviso } from '../../story/avisos';
 import type { Room } from '../types';
 
 export interface MetadesCtx {
@@ -87,7 +87,7 @@ export function createMetades(cx: MetadesCtx) {
           r.skip?.();
         } catch (e) {
           console.error('[metades] a sala não pulou:', r.name, e); // i18n-ok
-          reports.error(e, `metades: pular ${r.name}`); // i18n-ok (vai para os relatórios do ?admin)
+          aviso(`metades: pular ${r.name}`, e); // i18n-ok
         }
       }
       return true;

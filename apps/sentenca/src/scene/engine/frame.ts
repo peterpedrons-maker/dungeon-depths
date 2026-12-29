@@ -6,10 +6,7 @@ import type { DieState, AltarPhase, Room } from '../types';
 import { T, tx, type Text } from '../../i18n';
 import { conto } from '../../story/conto';
 import { ui } from '../../story/ui';
-import { players } from '../../story/players';
-import { reports } from '../../story/relatorios';
 import { diary, diaryStore } from '../../story/diary';
-import { stats } from '../../story/stats';
 import { CAP2 } from '../plan';
 import { progress, type Flag } from '../../story/progress';
 import { roomTitle } from '../../story/roomnames';
@@ -369,7 +366,6 @@ export function createFrame(cx: FrameCtx) {
       } catch {
         /* sem armazenamento: tudo bem */
       }
-      reports.error(e, where); // (DESIGN.md §148: e vai ao Pedro, no jogo publicado)
       caption(T('Algo falhou (o jogo seguiu)', 'Something failed (the game went on)', 'Algo falló (el juego siguió)'), `${where}: ${msg}`.slice(0, 90), '#c89a90');
     }
   };
@@ -397,7 +393,6 @@ export function createFrame(cx: FrameCtx) {
     const out = (what: string) => {
       cineStats.aborted.push(what);
       console.warn(`[guarda das cenas] ${what} passou do tempo máximo e foi encerrada`);
-      reports.stuck(what); // (DESIGN.md §148)
     };
     try {
       if (gemFx.overdue()) {
@@ -424,8 +419,6 @@ export function createFrame(cx: FrameCtx) {
   };
   const loop = (now: number) => {
     cx.raf = requestAnimationFrame(loop);
-    // (DESIGN.md §148) os relatórios automáticos: congelou (um quadro de mais de 1 s) e lento (a mediana de 10 s); só contas, nada alocado
-    reports.frameTick(now, cx.mode === 'play' && !cx.booting);
     const f0 = performance.now();
     try {
       cx.trocaPasso(); // (§234: a troca de metade anda um passo por quadro, durante a viagem)
@@ -536,7 +529,6 @@ export function createFrame(cx: FrameCtx) {
       if (cx.mode === 'load') loadBackTick(ldt);
     } else if (!paused) {
       cx.playTime += dt;
-      players.tick(dt); // (o tempo jogando de verdade, para a tela de administrador, §108)
       cx.saveIn -= dt;
       if (cx.saveIn <= 0) saveGame(undefined, true);
       const dOpen = ui.diaryOpen();
@@ -553,8 +545,6 @@ export function createFrame(cx: FrameCtx) {
       cx.saveIn = Math.min(cx.saveIn, 0.25); // entrou numa sala: salva
       const pa = performance.now();
       diary.visitRoom(rooms[ri].name);
-      stats.room(rooms[ri].name); // (até onde as pessoas chegam; uma vez por sala neste aparelho)
-      players.room(rooms[ri].name);
       if (PROBE) pf.visit = performance.now() - pa;
       const pb = performance.now();
       applyActive();

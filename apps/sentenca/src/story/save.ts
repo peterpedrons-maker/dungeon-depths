@@ -96,6 +96,15 @@ export function readMeta(slot: number): SlotMeta | null {
     return null;
   }
 }
+// os marcos de um espaço (para a folha dele na tela de carregar: as faces do dado que já tem)
+export function readFlags(slot: number): Record<string, true> {
+  try {
+    return JSON.parse(ls.get(keyOf(slot, 'progress')) ?? '{}').flags ?? {};
+  } catch {
+    return {};
+  }
+}
+
 // um espaço está ocupado se tem resumo ou progresso
 export const occupied = (slot: number) => readMeta(slot) !== null || ls.get(keyOf(slot, 'progress')) !== null;
 

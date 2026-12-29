@@ -1,7 +1,7 @@
 // O CARREGAMENTO (DESIGN.md §80, §105, §144): begin, as telas de carregamento (abertura e Novo jogo), o aquecimento da placa de vídeo
 // (materiais e texturas pagos antes de o jogo começar) e as texturas das salas longe saindo da placa (VRAM, celular).
 // Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
-import { reports } from '../../story/relatorios';
+import { aviso } from '../../story/avisos';
 import { bootGuard } from '../../story/bootguard';
 import * as THREE from 'three';
 import type { Text } from '../../i18n';
@@ -23,8 +23,6 @@ import type { Room } from '../types';
 import { makeGemScene } from '../gemscene';
 import { loading } from '../../story/loading';
 import { makeLoadArt } from '../../ui/loadart';
-import { stats } from '../../story/stats';
-import { players } from '../../story/players';
 import type { AosPoucos } from './aospoucos';
 import type { SceneOptions } from './api';
 
@@ -181,7 +179,7 @@ export function createBoot(cx: BootCtx) {
         cx.rooms[i].skip?.();
       } catch (e) {
         console.error('[salvo] a sala não pulou:', cx.rooms[i].name, e); // i18n-ok
-        reports.error(e, `salvo: pular ${cx.rooms[i].name}`); // i18n-ok (vai para os relatórios do ?admin)
+        aviso(`salvo: pular ${cx.rooms[i].name}`, e); // i18n-ok
       }
     };
     if (m) {
@@ -227,7 +225,7 @@ export function createBoot(cx: BootCtx) {
     } catch (e) {
       // (Pedro, 16/12) a última rede: se mesmo assim o salvo não carregar, o jogo abre no começo da sala salva (ou na 1ª), nunca parado
       console.error('[salvo] não carregou; o jogo segue do começo da sala:', e); // i18n-ok
-      reports.error(e, 'salvo: carregar'); // i18n-ok
+      aviso('salvo: carregar', e); // i18n-ok
       const k = m && m.room >= 0 && m.room < cx.rooms.length ? m.room : 0;
       cx.spawnIn(k);
       cx.announced.add(k);
@@ -289,8 +287,6 @@ export function createBoot(cx: BootCtx) {
       cx.dieCine = 0;
       cx.titleDieHome();
     }
-    stats.event(g.intro ? 'novo-jogo' : 'continuou'); // (as estatísticas do Pedro, DESIGN.md §107)
-    if (g.intro) players.newGame(); // (os jogadores no Supabase, §108)
     if (g.intro) {
       const acorda = () => {
         cx.veil = 0;
@@ -465,7 +461,7 @@ export function createBoot(cx: BootCtx) {
         vramStats.woke++;
         vramStats.sleepMB -= (z.w * z.h * 4) / 1048576;
       })
-      .catch((err) => reports.error(err, 'salas longe: acordar imagem')) // i18n-ok
+      .catch((err) => aviso('salas longe: acordar imagem', err)) // i18n-ok
       .finally(done);
   };
   const boxGap = (a: THREE.Box3, b: THREE.Box3) => {
@@ -963,7 +959,7 @@ export function createBoot(cx: BootCtx) {
     ritmo = r;
   };
   let guardT = 0;
-  if (bootGuard.safe) reports.stuck(`a abertura anterior não terminou (${bootGuard.fails} seguida(s)); esta abre em modo seguro`); // i18n-ok
+  if (bootGuard.safe) aviso(`a abertura anterior não terminou (${bootGuard.fails} seguida(s)); esta abre em modo seguro`); // i18n-ok
   const readyTick = (dt: number) => {
     readyT += dt;
     // (story/bootguard.ts) a abertura deu certo: 20 s jogando, ou 20 s na tela inicial já pronta

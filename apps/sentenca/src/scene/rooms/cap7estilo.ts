@@ -9,6 +9,7 @@
 // (A sala do Juiz como PERSONAGEM, ?vitrine=juiz, juiz.ts, usa a concha, a pedra e a trilha daqui.)
 // O CAMINHO DO OLHO: a trilha leva ao disco de luz; o feixe desce do alto do quadro até ele; atrás, as duas marcas, uma acesa.
 import * as THREE from 'three';
+import { MEIO } from '../pedra';
 import { Kit } from '../kit';
 import { makeBurnLine } from '../burnline';
 import { pxTex, rng, usePalette } from '../fundo';
@@ -24,14 +25,24 @@ const MARK = 9; // (o painel; o desenho do símbolo ocupa ~4 m dele: as marcas f
 
 // a pedra lisa: quase sem textura (um ruído muito fraco, para o pontilhado ter onde pegar)
 export function smoothTexture(seed: number, base: number) {
-  const N = 64;
+  const N = MEIO ? 128 : 256; // (§333: a régua da cantaria, 107 px por metro; no celular, metade)
   const c = document.createElement('canvas');
   c.width = c.height = N;
   const g = c.getContext('2d')!;
   const img = g.createImageData(N, N);
   const r = rng(seed);
+  // o mesmo ruído de antes, metade em manchas macias (a cada 4 cm) e metade no pixel
+  const G = 64;
+  const m = Float32Array.from({ length: G * G }, () => r());
+  const mancha = (x: number, y: number) => {
+    const u = (x / N) * G;
+    const v = (y / N) * G;
+    const [a, b] = [Math.floor(u), Math.floor(v)];
+    const at = (p: number, q: number) => m[(q % G) * G + (p % G)];
+    return (at(a, b) * (1 - u + a) + at(a + 1, b) * (u - a)) * (1 - v + b) + (at(a, b + 1) * (1 - u + a) + at(a + 1, b + 1) * (u - a)) * (v - b);
+  };
   for (let i = 0; i < N * N; i++) {
-    const k = base * (0.97 + r() * 0.05);
+    const k = base * (0.97 + (mancha(i % N, Math.floor(i / N)) * 0.5 + r() * 0.5) * 0.05);
     img.data[i * 4] = k;
     img.data[i * 4 + 1] = k;
     img.data[i * 4 + 2] = k * 1.02;

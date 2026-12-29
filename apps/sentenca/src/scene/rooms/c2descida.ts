@@ -21,7 +21,7 @@
 // dá o tranco; `conferir` mede se alguma entra em alguma coisa), a roda, a tocha e os pontos de pó solto nas bordas.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
-import { drip, floorPlane, masonry, reliefMat, ST } from '../arch';
+import { drip, floorPlane, masonry, reliefMat, ST, planoMetros } from '../arch';
 import { wedge } from './shell';
 import { Batch, chainGeometry, perMeter, pesoMats, ringBolt, seep, tideLine, wetPatch } from '../peso';
 import { makeHangingChains } from '../chains';
@@ -167,7 +167,7 @@ export function buildC2Descida(ctx: Ctx): Room {
   boxes.push(box3(X0, MID - 0.06, Z0, X0 + 0.12, MID + 0.16, Z1), box3(X1 - 0.12, MID - 0.06, Z0, X1, MID + 0.16, Z1), box3(X0, MID - 0.06, Z0, X1, MID + 0.16, Z0 + 0.12), box3(X0, MID - 0.06, Z1 - 0.12, X1, MID + 0.16, Z1));
   // o teto, no escuro (lajes da cantaria)
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), perMeter(M1.wall));
+    const c = new THREE.Mesh(planoMetros(X1 - X0, Z1 - Z0), M1.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set(0, HT, (Z0 + Z1) / 2);
     kit.add(c);

@@ -25,7 +25,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, DH, doorFrame, DW, entryFrame, Kit, type Emitter } from '../kit';
-import { floorPlane, ST, stoneBox } from '../arch';
+import { floorPlane, ST, stoneBox, planoMetros } from '../arch';
 import { Batch } from '../peso';
 import { tallyTexture } from '../textures';
 import { planDoors, planPlace } from '../plan';
@@ -178,7 +178,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   {
     // o teto (cantaria), com o vão da torre no canto sudoeste
     const ceil = (x0: number, x1: number, z0: number, z1: number) => {
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.wall);
+      const c = new THREE.Mesh(planoMetros(x1 - x0, z1 - z0, x0, z0), M.wall);
       c.rotation.x = Math.PI / 2;
       c.position.set((x0 + x1) / 2, H, (z0 + z1) / 2);
       kit.add(c, false);

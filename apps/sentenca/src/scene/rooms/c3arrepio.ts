@@ -23,8 +23,8 @@ import * as THREE from 'three';
 import { conquistas } from '../../story/conquistas';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
 import { argolaNaPorta } from '../argola';
-import { floorPlane, ST } from '../arch';
-import { Batch, perMeter } from '../peso';
+import { floorPlane, ST, planoMetros } from '../arch';
+import { Batch } from '../peso';
 import { makeBrazier } from '../brazier';
 import { ecoWalker, makeEco, type EcoOpts, type EcoPose } from '../ecos';
 import { lerPontos } from '../gizPontos';
@@ -174,7 +174,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   // ══ O CHÃO, O TETO E AS PAREDES ══
   kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.floor, 2 * ST));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 0.6, Z1 - Z0), perMeter(M.wall.clone()));
+    const c = new THREE.Mesh(planoMetros(X1 - X0 + 0.6, Z1 - Z0), M.wall);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2 - 0.3, H, (Z0 + Z1) / 2);
     kit.add(c, false);
