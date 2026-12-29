@@ -1,5 +1,5 @@
 import { fsEnabled, setWantFull, standalone } from '../fullscreen';
-import { PLAYTEST, sairDoJogo, STEAM } from '../instalado';
+import { abreLoja, PLAYTEST, sairDoJogo, STEAM, temLoja } from '../instalado';
 import { R as RELATO, RelatoTela } from './Relato';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
@@ -429,6 +429,9 @@ const M = {
   conquistas: T('Conquistas', 'Achievements', 'Logros'),
   achNotice: T('Notificações de conquistas', 'Achievement notifications', 'Notificaciones de logros'),
   credits: T('Créditos', 'Credits', 'Créditos'),
+  desejos: T('Lista de desejos', 'Wishlist', 'Lista de deseados'), // (só na demo da Steam: leva à página do jogo completo)
+  desejosMais: T('Adicionar à lista de desejos', 'Add to your wishlist', 'Añadir a la lista de deseados'),
+  maisSeis: T('O jogo completo tem mais seis capítulos.', 'The full game has six more chapters.', 'El juego completo tiene seis capítulos más.'),
   quit: T('Sair do jogo', 'Quit game', 'Salir del juego'),
   cont: T('Continuar', 'Continue', 'Continuar'),
   newGame: T('Novo jogo', 'New game', 'Nueva partida'),
@@ -1246,6 +1249,11 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
                 {tx(RELATO.abre)}
               </Rune>
             )}
+            {DEMO && temLoja() && (
+              <Rune onClick={abreLoja} snd={snd} onFocus={focusLook(null)}>
+                {tx(M.desejos)}
+              </Rune>
+            )}
             <Rune onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
               {tx(M.credits)}
             </Rune>
@@ -1311,6 +1319,14 @@ export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, kee
     <div ref={board} className="board board-s board-q-b done-b">
       <Heading name="fim-demo">{title}</Heading>
       <p className="board-sub">{text}</p>
+      {DEMO && <p className="board-sub">{tx(M.maisSeis)}</p>}
+      {DEMO && temLoja() && (
+        <div className="row-btns">
+          <Plaque onClick={abreLoja} snd={snd} k="fim-desejos">
+            {tx(M.desejosMais)}
+          </Plaque>
+        </div>
+      )}
       {keep && (
         <div className="row-btns">
           <Plaque onClick={keep.go} snd={snd} k="fim-segue">

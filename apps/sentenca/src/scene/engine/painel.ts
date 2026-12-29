@@ -140,7 +140,7 @@ export function createPainel(cx: PainelCtx) {
     }
     return true;
   };
-  const sockOwn = new Map<Room, Map<object, THREE.Object3D[]>>();
+  const sockOwn = new WeakMap<Room, Map<object, THREE.Object3D[]>>();
   const ownOf = (r: Room, sk: object) => {
     let m = sockOwn.get(r);
     if (!m) {

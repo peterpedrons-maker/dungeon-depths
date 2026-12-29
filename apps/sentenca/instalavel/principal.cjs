@@ -86,6 +86,19 @@ app.whenReady().then(() => {
   ipcMain.on('conquista', (_e, id) => {
     if (steam && /^S\d\d$/.test(id) && !steam.achievement.isActivated(id)) steam.achievement.activate(id);
   });
+  // (só na demo) a página do jogo completo na Steam. No Windows, pelo programa da Steam (abre sempre); no Linux e no Steam Deck, por cima do jogo
+  const LOJA = (!app.isPackaged && Number(process.env.SENTENCA_LOJA)) || Number(PK.loja) || 0;
+  ipcMain.on('loja:tem', (e) => (e.returnValue = LOJA > 0));
+  ipcMain.on('loja', () => {
+    if (!LOJA) return;
+    if (steam && process.platform === 'linux')
+      try {
+        return steam.overlay.activateToStore(LOJA, 0);
+      } catch {
+        /* sem a janela da Steam por cima: pelo programa dela */
+      }
+    shell.openExternal(steam ? `steam://store/${LOJA}` : `https://store.steampowered.com/app/${LOJA}/`).catch(() => {});
+  });
   ipcMain.on('tela', (_e, cheia) => w.setFullScreen(!!cheia));
   ipcMain.on('tela:qual', (e) => (e.returnValue = w.isFullScreen()));
   // (só no playtest) «Relatar um problema»: o endereço do canal vai dentro do cofre, e só o correio.cjs fala com ele

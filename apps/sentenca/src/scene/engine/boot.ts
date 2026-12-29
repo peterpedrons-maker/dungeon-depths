@@ -799,7 +799,7 @@ export function createBoot(cx: BootCtx) {
   let ritmo: 'para' | 'devagar' | 'livre' = 'devagar'; // (a interface diz: a abertura da editora não pode engasgar; App.tsx)
   let tPasso = performance.now(); // o último passo dado
   const quadros: THREE.Object3D[] = [];
-  const naPlaca = new Set<THREE.Object3D>(); // (o que já foi desenhado uma vez, no quadro da primeira leva)
+  const naPlaca = new WeakSet<THREE.Object3D>(); // (o que já foi desenhado uma vez, no quadro da primeira leva)
   if (fase === 'salas') cx.rooms.forEach((r) => naPlaca.add(r.group));
   const materiaisDe = (g: THREE.Object3D) => {
     const prevRt = cx.renderer.getRenderTarget();

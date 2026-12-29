@@ -32,7 +32,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103; **o jogo instalável §334**, **relatar um problema (playtest) §335**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
+| publicação e estatísticas | §89, §103; **o jogo instalável §334**, **relatar um problema (playtest) §335**; **a bateria do jogo ligado e a memória §336**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -14520,3 +14520,26 @@ nem o código dela (`__PLAYTEST__`, no `vite.config.ts`; o `verify_instalavel.mj
   sozinho depois, de minuto em minuto ou na próxima vez que o jogo abrir. No máximo 20 por dia e 30 à espera; ninguém é chamado no canal, escreva o jogador o que escrever (`allowed_mentions`).
 - **O endereço do canal é segredo:** vem de `SENTENCA_CORREIO` na hora de montar, vai dentro do cofre, e a página não o alcança. Nunca num arquivo do projeto (o `verify_correio.mjs` procura). Como todo
   segredo que viaja com um programa, alguém muito dedicado o acharia: por isso ele só serve para escrever num canal privado, e troca-se no Discord em um minuto se alguém abusar.
+
+## 336. A bateria do jogo ligado, o vazamento dos corredores e o fim da demo (29/12)
+
+`tools/bateria_salvos.mjs` (as 112 salas) e `tools/bateria_jogo.mjs` (o jogo ligado), a bateria pedida no `ROTEIRO.md` para antes do lançamento:
+
+- **Salvar, fechar e continuar em todas as 112 salas:** 110 voltam exatamente onde estavam. As outras duas não perdem nada: na Vertigem, quem salva pisando na soleira vê o nome da sala vizinha até dar
+  um passo (o corredor entre as duas pertence à de trás); no Abismo, quem salva em cima da calha volta à boca dela, a 1,8 m (não há chão ali para ficar de pé). Ficam assim.
+- **O vazamento (corrigido):** a cada troca de metade do mundo, as salas saíam da placa de vídeo e os **corredores não** (cada um tem as suas pedras de 512 × 512, com o relevo). Duas idas e voltas deixavam
+  651 texturas sem dono, uns 700 MB. `soltaDaPlaca` (`engine/world.ts`) agora serve às salas e aos corredores, e alcança também as texturas postas direto no programa (`onBeforeCompile`: o chão
+  espelhado do capítulo 5). Depois: 77 texturas miúdas, 6 MB. O esqueleto dos corpos e as peças repetidas também se soltam ali.
+- **As salas presas (corrigido):** o mapa das lousas com zoom (`sockOwn`, `engine/painel.ts`) guardava cada sala por onde se passou, e A Lacuna velha ficava inteira na memória a cada volta, com os
+  desenhos das frases dela. Virou um `WeakMap`: a sala sai, a entrada sai junto. O mesmo com a lista do que o
+  carregamento já desenhou (`naPlaca`, `engine/boot.ts`). Regra: o que o motor guardar **por sala** é por número ou em `WeakMap`, nunca num `Map` com a sala como chave.
+- **O resultado, numa sessão só com voltas pelas duas metades** (`bateria_jogo.mjs memoria`): o que se perdia por volta caiu de 121 texturas para umas 5, e a memória do jogo de +14 MB para +5 MB,
+  ainda a baixar. As vistas de cinco salas antes e depois de uma ida e volta são iguais.
+- **Idioma, qualidade, sombras, pixel, tamanho da letra, campo de visão, contraste e tamanho da janela** trocados no meio do jogo, nas duas metades: o mesmo lugar, a mesma face, nenhum erro.
+- **O controle, sozinho** (sem teclado nem mouse): andar, olhar, virar a face, arremessar, chamar o dado, pausar, os menus e as abas, o caderno; e a pilha que acaba no meio de um passo não deixa o
+  jogador andando.
+- **As telas** (a inicial, as cinco abas, as conquistas, os espaços) em 11 resoluções, de 960 × 540 a 3840 × 2160, com 1280 × 800 (Steam Deck), 1024 × 768 e 2560 × 1080, nos três idiomas: nada cortado,
+  nenhuma letra menor que 9 pixels.
+
+**O fim da demo leva ao jogo completo:** a tela de agradecimento ganhou «O jogo completo tem mais seis capítulos.» e o botão «Adicionar à lista de desejos», que também está na tela inicial da demo. Abre a
+página do jogo na Steam; só aparece quando a demo é montada com o número do jogo (`steamAppId` em `instalavel/package.json`, que o `monta.mjs --demo` passa como `loja`).

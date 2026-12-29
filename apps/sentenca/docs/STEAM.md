@@ -65,7 +65,8 @@ do jogo à vista ajuda.
 3. **As 39 conquistas**: o jogo já as chama (`window.steamConquista`) e a janela já as passa à Steam (**FEITO**; só se prova com o número do jogo). Cada uma com nome, descrição e ícone: prontos (`loja/conquistas/`).
 4. **O teclado na tela** para as anotações no controle: o jogo já tem um; no Deck, nenhuma letra menor que 9 pixels a 1280 × 800.
 5. **O que o jogo manda pela internet: nada** (feito na v452, 28/12; `DESIGN.md` §330; `tools/verify_semrede.mjs`).
-6. **A bateria de testes** do `ROTEIRO.md`, a instalação num computador limpo e 5 minutos jogados pela própria Steam (exigência).
+6. **A bateria de testes** do `ROTEIRO.md` (**FEITA em 29/12**, menos o Windows de verdade e uma placa de vídeo de verdade: `DESIGN.md` §336), a instalação num computador limpo e 5 minutos jogados pela própria Steam (exigência).
+   **A demo instalável (FEITA, 29/12):** abre, joga, salva, reabre e termina com o botão da lista de desejos; espera o número do jogo e o dela.
 7. **O beta fechado**: o Steam Playtest serve para isso e não atrapalha o Next Fest.
    **As três versões (pergunta do Pedro, 29/12):** o **jogo completo** (o `.exe` mandado a ele: só para ele e para a venda), a **demo** (`monta.mjs --demo`: só o capítulo 1, pública, passa pela
    revisão da Valve, número próprio na Steam) e o **playtest** (número próprio, de graça, ele escolhe quantos entram e fecha quando quiser; não mexe na lista de desejos nem recebe avaliação do jogo).

@@ -36,6 +36,7 @@ interface MapaCru {
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface WorldCtx {
+  readonly renderer: THREE.WebGLRenderer;
   readonly curRoom: number;
   readonly lutFor: (ch: number) => THREE.Data3DTexture;
   readonly makeCtx: (idx: number) => Ctx;
@@ -232,6 +233,26 @@ export function createWorld(cx: WorldCtx) {
     if ((room.chapter === 6 || room.chapter === 7) && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
     autosDa(room, i);
   };
+  // tira da placa de vídeo as geometrias e as texturas de um pedaço do mundo (uma sala, um corredor)
+  const soltaDaPlaca = (g0: THREE.Object3D) => {
+    const geos = new Set<THREE.BufferGeometry>();
+    const texs = new Set<THREE.Texture>();
+    g0.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry) geos.add(m.geometry);
+      (o as THREE.SkinnedMesh).skeleton?.dispose(); // (o corpo de quem anda: a textura dos ossos)
+      if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
+      const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+      for (const mt of mats) {
+        for (const v of Object.values(mt as unknown as Record<string, unknown>)) if ((v as THREE.Texture)?.isTexture) texs.add(v as THREE.Texture);
+        // (os dela e os que o jogo pôs no programa ao montá-lo, `onBeforeCompile`: o chão espelhado do capítulo 5)
+        for (const u of [(mt as THREE.ShaderMaterial).uniforms, (cx.renderer.properties.get(mt) as { uniforms?: Record<string, THREE.IUniform> }).uniforms])
+          if (u) for (const k in u) if ((u[k]?.value as THREE.Texture)?.isTexture) texs.add(u[k].value as THREE.Texture);
+      }
+    });
+    geos.forEach((g) => g.dispose());
+    texs.forEach((t) => !(t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && t.dispose());
+  };
   // DESMONTAR UMA SALA: sai da cena, solta o que é dela e deixa o fantasma no lugar
   const desmontaSala = (i: number) => {
     const r = cx.rooms[i];
@@ -244,20 +265,7 @@ export function createWorld(cx: WorldCtx) {
     // (as salas nunca soltaram nada: o `dispose` delas é vazio) a memória da PLACA DE VÍDEO: as geometrias e as texturas da sala saem da placa.
     // Os MATERIAIS ficam (soltá-los faria a placa remontar os programas de quem os divide com a metade montada: um tranco). O que é dividido
     // com uma sala montada volta para a placa sozinho na próxima vez que for desenhado (a viagem esquenta isso antes de chegar)
-    const geos = new Set<THREE.BufferGeometry>();
-    const texs = new Set<THREE.Texture>();
-    r.group.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.geometry) geos.add(m.geometry);
-      const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
-      for (const mt of mats) {
-        for (const v of Object.values(mt as unknown as Record<string, unknown>)) if ((v as THREE.Texture)?.isTexture) texs.add(v as THREE.Texture);
-        const u = (mt as THREE.ShaderMaterial).uniforms;
-        if (u) for (const k in u) if ((u[k]?.value as THREE.Texture)?.isTexture) texs.add(u[k].value as THREE.Texture);
-      }
-    });
-    geos.forEach((g) => g.dispose());
-    texs.forEach((t) => !(t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && t.dispose());
+    soltaDaPlaca(r.group);
     // e a memória do COMPUTADOR (28/12): bastava uma lista do jogo guardar UMA peça da sala velha para a sala inteira ficar presa, pela ligação de
     // cada peça com a de cima; a cada viagem sobravam salas inteiras. Desfeita a árvore, o que alguém ainda segurar é só a própria peça
     const pecas: THREE.Object3D[] = [];
@@ -275,6 +283,7 @@ export function createWorld(cx: WorldCtx) {
     connectors.forEach((c) => {
       cx.scene.remove(c.group);
       c.dispose();
+      soltaDaPlaca(c.group); // (o `dispose` deles também é vazio: a cada troca de metade ficavam na placa as pedras de todos os corredores, 29/12)
     });
     connectors.length = 0;
     portals.length = 0;

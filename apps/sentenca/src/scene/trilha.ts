@@ -425,6 +425,5 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
       pinta();
     },
   };
-  if (import.meta.env.DEV) ((globalThis as unknown as { __trilhas?: Trilha[] }).__trilhas ??= []).push(trilha); // (testes: ver o fogo sem resolver a sala)
   return trilha;
 }
