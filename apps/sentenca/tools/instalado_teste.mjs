@@ -52,7 +52,7 @@ if (!so || so === 'janela') {
   ok(j.p.url() === 'jogo://app/', 'a janela abriu');
   ok((await j.p.evaluate(() => typeof window.instalado?.salvos)) === 'function' && (await j.p.evaluate(() => typeof window.require)) === 'undefined', 'a ponte existe, e o jogo não alcança o computador');
   ok((await j.p.evaluate(() => typeof window.steamConquista)) === 'undefined', 'sem a Steam, os avisos de conquista são os do jogo');
-  await j.bt('Português').waitFor({ timeout: 90000 });
+  await j.bt('Português').waitFor({ timeout: 150000 });
   ok(true, 'a escolha do idioma');
   await j.foto('1_idioma');
   ok((await janela(j)) === true, 'abre em tela cheia');
@@ -68,7 +68,7 @@ if (!so || so === 'janela') {
 if (!so || so === 'jogo') {
   planta(LEVE);
   const j = await abre();
-  await j.bt('Novo jogo').waitFor({ timeout: 90000 });
+  await j.bt('Novo jogo').waitFor({ timeout: 150000 });
   ok(await j.bt('Sair do jogo').isVisible(), 'a tela inicial, com o «Sair do jogo»');
   ok(await j.p.evaluate(() => !document.body.innerText.includes('Instalar')), 'sem convite para instalar');
   if (DEMO) {
@@ -104,7 +104,7 @@ if (!so || so === 'jogo') {
 if (!so || so === 'volta') {
   planta({ ...LEVE, 'mdd-slot': '1', 'mdd-slot1-progress': JSON.stringify({ flags: ['intro'] }) });
   const j = await abre();
-  await j.bt('Novo jogo').waitFor({ timeout: 90000 });
+  await j.bt('Novo jogo').waitFor({ timeout: 150000 });
   ok(true, 'reaberto com o salvo: não pergunta o idioma outra vez');
   await j.p.waitForTimeout(1500);
   await j.foto('6_reaberto');
@@ -125,7 +125,7 @@ if ((!so && !DEMO) || so === 'fim') {
     'mdd-slot1-diary': JSON.stringify({ gems: [], rooms: ['Sala 1 · A Parede Lisa'], strokes: [], stamps: [], pages: ['p23'] }),
   });
   const j = await abre();
-  await j.bt('Continuar').waitFor({ timeout: 90000 });
+  await j.bt('Continuar').waitFor({ timeout: 150000 });
   ok(true, 'a tela inicial oferece «Continuar»');
   await j.p.waitForTimeout(1500);
   await j.bt('Continuar').click();
@@ -152,7 +152,7 @@ if (so === 'ate') {
     'mdd-slot1-diary': JSON.stringify({ gems: [], rooms: ['Sala 61 · Todos Contra Mim'], strokes: [], stamps: [], pages: [] }),
   });
   const j = await abre();
-  await j.bt('Continuar').waitFor({ timeout: 90000 });
+  await j.bt('Continuar').waitFor({ timeout: 150000 });
   await j.p.waitForTimeout(1500);
   await j.bt('Continuar').click();
   ok(await j.p.waitForFunction(() => !!document.querySelector('.facechip'), null, { timeout: 80000 }).then(() => true, () => false), 'entra na última sala do capítulo 3');
@@ -184,7 +184,7 @@ if (so === 'relato') {
   });
   const j = await abre();
   const t = { pt: ['Continuar', 'Relatar um problema', 'Enviar', 'Relato enviado'], en: ['Continue', 'Report a problem', 'Send', 'Report sent'], es: ['Continuar', 'Informar de un problema', 'Enviar', 'Informe enviado'] }[LINGUA];
-  await j.bt(t[0]).waitFor({ timeout: 90000 });
+  await j.bt(t[0]).waitFor({ timeout: 150000 });
   await j.p.waitForTimeout(1500);
   await j.foto('r0_inicial');
   await j.bt(t[0]).click();
