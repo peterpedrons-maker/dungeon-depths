@@ -14612,6 +14612,14 @@ face de cada luz com sombra**. Na Lousa, isso era mais de metade do trabalho do 
    se monta. Ela desenha numa folha de memória (`loadtrab.antes.ts`), porque os canvas do navegador esperavam pela placa de vídeo, que é justamente quem está ocupada. No celular, ou se a linha falhar em
    20 s, fica a tela de antes, pintada pelo motor.
 
+6. **Nada se monta à porta de uma sala.** Um programa da placa montado no meio do jogo é o pior engasgo num PC com Windows. Ficam todos prontos no carregamento: os da sombra (`modelos()` em
+   `engine/sombras.ts`: uma peça mínima de cada tipo; atenção, com e sem normal são programas diferentes, e o three aproveita o anterior quando duas peças simples vêm seguidas), os do recorte das salas brancas
+   (`silhueta.ts`, `aquece`) e o braseiro frio de Letra Miúda, que ficava cinza só ao entrar. Os finais continuam a preparar-se diante da parede lisa, aos poucos (`engine/finais.ts`).
+
+**O resultado, na máquina daqui** (só o processador, sem placa de vídeo): A Lousa de 46 para 17 ms por quadro, O Pano de 56 para 27; a passagem da 2ª para a 3ª sala com o pior quadro em 25 ms; nas 112 passagens,
+os quadros parados de 150 a 900 ms desapareceram (os piores que restam, perto do Escrivão e da água, ficam por volta de 60 a 100 ms aqui, espalhados). A viagem do elevador entre as duas metades ainda monta o mundo
+enquanto anda. **Num PC de verdade, só o `?bench=1` do Pedro o diz.**
+
 **As opções novas** (Configurações → Gráficos): Luzes, Oclusão de ambiente, Bloom e Relevo das texturas cada um por si (a «Qualidade gráfica» é a soma deles, e diz «Personalizada» quando não bate com nenhuma;
 `PRESETS` em `story/config.ts`); **Limite de FPS** de 30 a 240, com 100, ou o do monitor; **Mostrar FPS**. O limite conta de hora marcada: antes, 60 num monitor de 100 Hz dava 50. Quando o limite é o próprio do
 monitor, não se limita nada (pular um quadro de vez em quando seria um engasgo).

@@ -623,6 +623,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
   };
 
   let aquece = false;
+  let ensaio = false;
   let acomoda = 0; // (§341: os quadros de acomodar que ainda faltam, com o jogador a andar)
   const animate = (dt: number, t: number, pose: ScribePose) => {
     anima(dt, t, pose);
@@ -631,7 +632,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       if (chegou === 1) acomoda = 24;
       else if (acomoda > 0 && !rig.pano.falta) {
         const quieta = { ...pose, walk: 0 };
-        for (let i = 0; i < 2 && acomoda > 0; i++, acomoda--) anima(1 / 60, t, quieta);
+        for (let i = 0; i < 2 && acomoda > 0; i++, acomoda--) {
+          ensaio = i === 0 && acomoda > 1; // (só a última destas se escreve na malha)
+          anima(1 / 60, t, quieta);
+        }
+        ensaio = false;
       }
       return;
     }
@@ -1034,7 +1039,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         maoLivre.value = 1 - THREE.MathUtils.clamp(Math.max(M.palma.x, M.reach.x, M.grip.x, M.hold.x), 0, 1);
         const leve = visto.livre() && !pose.direto;
         if (leve ? chegou === 1 : chegou < 4) rig.pano.reset(); // (enquanto a pose se ajeita, o pano nasce assentado nela)
-        rig.pano.step(dt, t, corpoP, leve ? (escondido ? 10 : 25) : 100, !escondido);
+        rig.pano.step(dt, t, corpoP, leve ? (escondido ? 10 : 25) : 100, !leve || (!escondido && !ensaio));
         if (showKey) chaveNoPano(rig.pano, sc);
       }
     } else {

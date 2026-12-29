@@ -1239,7 +1239,7 @@ export class Pano {
   }
   private yawP = 0;
 
-  // (`vez`, §341: com o jogador a andar, o pano assenta aos poucos, tantos passos por quadro, em vez dos cem de uma vez; `seVe`: escreve-se já em cada quadro)
+  // (`vez`, §341: com o jogador a andar, o pano assenta aos poucos, tantos passos por quadro, em vez dos cem de uma vez; sem `seVe`, a conta anda mas nada se escreve na malha, e a primeira escrita a seguir vem inteira, sem alisar)
   step(dt: number, t: number, c: CorpoDoPano, vez = 100, seVe = true) {
     const e = c.group.matrixWorld.elements;
     const sc = Math.hypot(e[0], e[1], e[2]) || 1;
@@ -1276,7 +1276,6 @@ export class Pano {
       const n = Math.min(vez, this.falta);
       this.assenta(n, chao, c);
       this.falta -= n;
-      if (this.falta > 0 && !seVe) return;
     }
     // (o passo é sempre o mesmo, 1/240 s, em qualquer aparelho: a 30, 60 ou 144 quadros o pano faz a mesma conta)
     if (dt > 1e-5 && !this.falta) {
@@ -1286,15 +1285,18 @@ export class Pano {
       this.sobra = n < 24 ? Math.max(0, this.sobra + dt - n * PASSO) : 0;
       for (const f of this.folhas) f.adianta();
     }
+    if (!seVe) return void (this.cru = true);
+    const inteiro = nasceu || this.cru;
+    this.cru = false;
     // (com `colo` a saia segue a conta com calma, nas coordenadas dele: aberto, o joelho empurra o pano que o repouso puxa, e um ponto ali fervia)
-    this.calma = c.colo && !nasceu ? 1 - Math.exp(-2 * dt) : 1;
+    this.calma = c.colo && !inteiro ? 1 - Math.exp(-2 * dt) : 1;
     for (let l = 0; l < 2; l++) {
       // (as mangas também, enquanto a mão descansa; ela anda, a manga vai junto na hora)
       const { bN, b0 } = this.ante[l];
       const v = dt > 1e-5 ? Math.hypot(bN[0] - b0[0], bN[1] - b0[1], bN[2] - b0[2]) / dt : 0;
-      this.calmaM[l] = nasceu ? 1 : 1 - Math.exp(-(5 + (c.colo ? 100 : 400) * Math.max(0, v - 0.03)) * dt);
+      this.calmaM[l] = inteiro ? 1 : 1 - Math.exp(-(5 + (c.colo ? 100 : 400) * Math.max(0, v - 0.03)) * dt);
     }
-    this.escreve(c, is, nasceu ? 1 : 1 - Math.exp(-6 * dt), nasceu ? 1 : 1 - Math.exp((3 * this.colo - 6) * dt));
+    this.escreve(c, is, inteiro ? 1 : 1 - Math.exp(-6 * dt), inteiro ? 1 : 1 - Math.exp((3 * this.colo - 6) * dt));
   }
   private calma = 1;
   private calmaM = [1, 1];
@@ -1302,6 +1304,7 @@ export class Pano {
   private conta = 0;
   // ao aparecer: um segundo de pano caindo, com o corpo parado (ninguém o vê montar)
   falta = 0;
+  private cru = false;
   private assenta(n: number, chao: number, c: CorpoDoPano) {
     this.passos(n, PASSO, 0, chao, c, 0, 0);
     if (n >= this.falta) for (const f of this.folhas) f.v.fill(0);
