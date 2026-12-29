@@ -23,8 +23,8 @@ import { BoatoBubble } from './ui/BoatoBubble';
 import { DialogueBox } from './ui/DialogueBox';
 import { QuizPanel } from './ui/QuizPanel';
 import { EscolhaPanel } from './ui/EscolhaPanel';
-import { escolha } from './story/escolha';
-import { quiz } from './story/quiz';
+import { escolha, escolhaStore } from './story/escolha';
+import { quiz, quizStore } from './story/quiz';
 import { WordGlyph } from './ui/Glyph';
 import { useUiScale } from './ui/scale';
 import { Credits, DemoEnd, LanguagePick, PauseMenu, SaveIndicator, TitleScreen, useHudKey, type TitleApi } from './ui/Menus';
@@ -37,6 +37,10 @@ import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
 import { Plate } from './ui/Plate';
 import { KeyHint, PadGlyph, usePad } from './ui/PadGlyph';
+import { MouseGlyph } from './ui/MouseGlyph';
+import { poeCursor } from './ui/cursor';
+import { mao, maoStore } from './story/mao';
+import { preparoStore } from './story/preparo';
 import { PadKeyboard } from './ui/PadKeyboard';
 import type { PadIcon } from './ui/padicons';
 import { Bench } from './ui/Bench';
@@ -83,7 +87,11 @@ const A = {
   painelVoltar: T('Voltar', 'Back', 'Volver'),
   noted: T('Anotado no caderno.', 'Noted in the notebook.', 'Anotado en el cuaderno.'),
   // (as teclas são as que o jogador escolheu: {W} as de andar, {R} correr, {G} posicionar, {E} agir, {J} o caderno)
-  hintPc1: T('{W} anda · clique arremessa · {G} posiciona', '{W} moves · click throws · {G} places', '{W} mueve · clic arroja · {G} coloca'),
+  hintPc1: T('{W} anda · {R} corre · mouse olha', '{W} moves · {R} runs · mouse looks', '{W} mueve · {R} corre · ratón mira'),
+  maoArremessa: T('Arremesse o dado', 'Throw the die', 'Arroja el dado'),
+  maoRecolhe: T('Outra vez, e ele volta', 'Again, and it comes back', 'Otra vez, y vuelve'),
+  maoPosiciona: T('Ponha o dado onde a mira aponta', 'Set the die down where you aim', 'Deja el dado donde apunta la mira'),
+  preparo: T('Preparando os gráficos...', 'Preparing the graphics...', 'Preparando los gráficos...'),
   hintPc2: T('1-6 trocam a face · {E} interage · {J} caderno', '1-6 change the face · {E} interacts · {J} notebook', '1-6 cambian la cara · {E} interactúa · {J} cuaderno'),
   hintT1: T('esquerda: andar · direita: olhar', 'left: walk · right: look', 'izquierda: andar · derecha: mirar'),
   hintT2: T('botões: arremessar, posicionar, girar', 'buttons: throw, place, turn', 'botones: arrojar, colocar, girar'),
@@ -195,6 +203,7 @@ const mark = (k: string) => {
   }
 };
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): sem tela inicial, sem interface do jogo, nada gravado
+poeCursor();
 const BENCH = !DEMO && Q.has('bench');
 // (?cap3=1&ir=...: o link de teste do capítulo 3 entra direto no lugar, sem a tela inicial; DESIGN.md §191, engine/ir.ts)
 // (?ir=juizprova: a sala de prova do Juiz, DESIGN.md §210, também entra direto)
@@ -287,6 +296,10 @@ export default function App() {
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
   const dface = useStore(dieFaceStore); // (§219) o recolher que deixa o eco e o passo do tutorial guiado do Eco
+  const passoMao = useStore(maoStore);
+  const preparando = useStore(preparoStore); // (§339)
+  const quizOn = useStore(quizStore) !== null;
+  const escolhaOn = useStore(escolhaStore) !== null;
   const onPad = usePad(); // (§222) o controle é o último aparelho usado: as dicas mostram os botões dele
   // o diário só existe depois que o jogador acha o caderno (no Poço, desde §183; antes, na sala 2); a demonstração e a sala de teste já começam com ele
   // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
@@ -326,6 +339,11 @@ export default function App() {
     sound('uiopen', 0.7);
     if (document.pointerLockElement) document.exitPointerLock();
   }, [sound]);
+  // (§340) o caderno e a lousa-painel soltam o mouse; ao fecharem (com o Esc também), ele volta para o jogo sozinho
+  const prendeMouse = () => window.setTimeout(() => ui.menu() === null && !ui.diaryOpen() && !quiz.active() && !escolha.active() && !completeRef.current && sceneRef.current?.lock(), 0);
+  useEffect(() => {
+    if (uis.bookOut) return () => void prendeMouse();
+  }, [uis.bookOut]);
   const resume = () => {
     ui.setMenu(null);
     sceneRef.current?.lock(); // (no PC, captura o mouse de novo: estamos dentro do clique)
@@ -352,7 +370,7 @@ export default function App() {
   }, [toggleDiary]);
 
   // a dica de controles some 9 s depois de aparecer (só conta o tempo em que ela está visível)
-  const hintShown = inv.die && hint && !speaking && !toast && !caption && !uis.bookOut && uis.menu === null;
+  const hintShown = inv.die && hint && (!passoMao || (coarse && !onPad)) && !speaking && !toast && !caption && !uis.bookOut && uis.menu === null;
   useEffect(() => {
     if (!hintShown) return;
     const t = window.setTimeout(() => setHint(false), 9000);
@@ -457,12 +475,14 @@ export default function App() {
       onPainel: (on, dica) => {
         setPainel(on);
         setPainelDica(on ? (dica ?? null) : null);
+        if (!on) prendeMouse();
       },
       onFireAim: setFireAim,
       onInventory: (i) => {
         setInv(i);
         // ganhou o dado: mostra de novo as dicas de controle
         if (i.die) {
+          mao.comeca();
           setHint(true);
         }
       },
@@ -513,9 +533,18 @@ export default function App() {
       setClickAsk(false);
       return;
     }
-    const t = window.setTimeout(() => setClickAsk(true), 900);
+    const t = window.setTimeout(() => setClickAsk(true), 2600);
     return () => window.clearTimeout(t);
   }, [clickWant]);
+  // (§340) O CURSOR só existe onde há o que apontar: menus, caderno aberto, lousa-painel, perguntas, cartão de fim. Jogando, em cena, nos filmes ou com o controle, nunca
+  const cursor =
+    !onPad &&
+    (BENCH || look === 'denied' || inMenu || booting || splashOn || noticeOn || langAsk || gfxFail || painel || quizOn || escolhaOn || !!complete || (diaryOpen && !uis.bookCall)) && !prologoOn && !final;
+  useEffect(() => {
+    document.documentElement.dataset.mouse = cursor ? 'on' : 'off';
+  }, [cursor]);
+  // (§340) a aula dos botões do mouse (story/mao.ts): só com o dado na mão e nada por cima
+  const aulaMao = passoMao && (!coarse || onPad) && inv.die && tool === 'die' && !inMenu && !cine && !uis.bars && !uis.bookOut && !uis.bookCall && !speaking && !diaryOpen && !complete && !painel && !caption && !introSkip ? passoMao : null;
   // (§219) recolher agora deixa o eco: o dado parado lá fora numa sala que ecoa e o DE NOVO na mão
   const ecoRecall = dieOut && dface.ecoRest && dface.face === 1;
   // (§219) o passo do tutorial guiado do Eco: nunca por cima de cena, conversa, caderno, menu, legenda da sala ou da lousa-painel
@@ -615,6 +644,19 @@ export default function App() {
         </Plate>
       )}
 
+      {preparando && (
+        <Plate name="preparo" className="hint prepara" role="status">
+          {tx(A.preparo)}
+        </Plate>
+      )}
+      {aulaMao && (
+        <Plate key={aulaMao} name="aula-mao" className="eco-tut" role="status">
+          <span className="eco-tut-line">
+            {onPad ? <PadGlyph b={aulaMao === 'posiciona' ? 'lt' : 'rt'} /> : <MouseGlyph lado={aulaMao === 'posiciona' ? 'dir' : 'esq'} />}
+            <span>{tx(aulaMao === 'arremessa' ? A.maoArremessa : aulaMao === 'recolhe' ? A.maoRecolhe : A.maoPosiciona)}</span>
+          </span>
+        </Plate>
+      )}
       {/* (DESIGN.md §219) O TUTORIAL GUIADO DO ECO: um passo de cada vez, grande, no alto (a mira fica livre); a tecla no PC, o botão no celular */}
       {ecoTut && (
         <Plate key={ecoTut} name="tutorial" className="eco-tut" role="status">
@@ -626,7 +668,7 @@ export default function App() {
           <small className="hint-touch">{tx(ecoTut === 'a' ? A.tutATouch : ecoTut === 'b' ? A.tutBTouch : A.tutCTouch)}</small>
         </Plate>
       )}
-      {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
+      {introSkip && !prologoOn && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
       {/* NADA FIXO NO PC (INTERFACE.md §4). No celular, só a pausa; o diário ganha um botão depois do caderno. No PC o botão do diário só aparece
           no momento em que o caderno é achado (a tela escurece e ele pulsa) */}
       {!inMenu && !complete && (

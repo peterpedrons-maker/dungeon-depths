@@ -529,7 +529,7 @@ export function createPainel(cx: PainelCtx) {
   };
   const hover = (x: number, y: number) => {
     if (!cur || cx.coarse) return;
-    cx.canvas.style.cursor = pick(x, y) ? 'pointer' : '';
+    cx.canvas.style.cursor = pick(x, y) ? 'var(--cur-mao, pointer)' : '';
   };
 
   // Esc sai do painel (antes de a pausa ouvir: fase de captura)

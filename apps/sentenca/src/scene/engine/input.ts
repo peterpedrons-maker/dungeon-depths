@@ -72,6 +72,7 @@ export function createInput(cx: InputCtx) {
     if (!k) return;
     keys.add(k);
     if (e.repeat) return;
+    if (olharSolto()) requestLock(); // (§340: o Esc que fecha um menu não dá ao navegador o direito de prender o mouse; a primeira tecla de jogo dá)
     if (cx.painel.painelAny()) {
       // (§184) na lousa-painel: as faces trocam; E sai; o resto (arremessar, posicionar, o giz) espera
       if (/^[1-6]$/.test(k)) cx.hasDie && cx.selectFace(Number(k));
@@ -175,6 +176,8 @@ export function createInput(cx: InputCtx) {
     const ownRelease = cx.painel.painelAny() || cx.quizPh !== 'idle' || cx.dieCineTarget > 0.5 || cx.intro !== null || cx.burn !== null;
     if (!locked() && cx.mode === 'play' && !ui.diaryOpen() && !cx.book.isOut() && !ui.blocked() && !cx.complete && !ownRelease) cx.opts.onPause?.();
   };
+  // (§340) de volta ao jogo com o mouse ainda solto (o navegador só deixa prender de novo depois de uma tecla ou de um clique): ele já olha em volta, sem cursor
+  const olharSolto = () => everLocked && !locked() && !lockFailed && cx.mode === 'play' && ui.menu() === null && !ui.blocked() && !cx.book.isOut() && cx.quizPh === 'idle' && !cx.painel.painelAny() && !cx.complete;
   const requestLock = () => {
     if (locked() || lockFailed || window.matchMedia('(pointer: coarse)').matches) return;
     askLock(false);
@@ -302,7 +305,7 @@ export function createInput(cx: InputCtx) {
     }
     if (cx.lookLocked() && e.pointerId !== cx.brush.id) {
       // cena (abertura, o dado falando, o caderno achado): o olhar não se mexe
-    } else if (e.pointerType === 'mouse' && locked()) {
+    } else if (e.pointerType === 'mouse' && (locked() || (lookId === -1 && olharSolto()))) {
       cx.yaw -= e.movementX * 0.0022 * cx.sensMouse;
       cx.pitch = cx.clamp(cx.pitch - e.movementY * 0.0022 * cx.sensMouse * cx.invY, -1.2, 1.5);
     } else if (e.pointerId === lookId) {

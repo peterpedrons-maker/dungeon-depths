@@ -233,6 +233,7 @@ export interface FrameCtx {
   restTimer: number;
   readonly roomAt: (p: THREE.Vector3, feet?: number) => number;
   readonly tapado: () => boolean;
+  readonly segura: () => boolean; // (§339) os materiais do que está à vista ainda se montam: fica a última imagem
   readonly rooms: Room[];
   readonly roomSkippable: () => boolean;
   readonly rostoP: number[];
@@ -1147,10 +1148,14 @@ export function createFrame(cx: FrameCtx) {
     const tex0 = renderer.info.memory.textures;
     const tapado = cx.tapado();
     if (!tapado) rooms[cx.curRoom]?.antesDoQuadro?.(renderer);
+    const segura = !tapado && cx.segura();
     renderer.setRenderTarget(rt);
     renderer.setClearColor(cx.fogColor, 1);
-    renderer.clear();
-    if (tapado) {
+    if (!segura) renderer.clear();
+    if (segura) {
+      // (§339) a última imagem do mundo continua no alvo; as sombras pedidas ficam para o primeiro desenho
+      shadowOwed = true;
+    } else if (tapado) {
       // (§317) atrás da tela de carregamento, com o mundo ainda a montar-se: o véu é preto e o mundo não se vê; pintar tudo a cada quadro só atrasava a montagem
       renderer.setClearColor(0x000000, 1);
       renderer.clear();

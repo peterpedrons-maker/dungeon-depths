@@ -109,19 +109,19 @@
 /* PALAVRA TALHADA (estela da tela inicial, pausa, idioma): sem caixa; marfim talhado; acesa quando escolhida */
 .rune { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%;
   min-height: max(44px, calc(var(--fm) + var(--kp) * 12)); padding: 0 calc(var(--kp) * 8) var(--kp); margin: 0; border: 0; background: transparent;
-  font: inherit; font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); white-space: nowrap; cursor: pointer; outline: none;
+  font: inherit; font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); white-space: nowrap; cursor: var(--cur-mao, pointer); outline: none;
   -webkit-tap-highlight-color: transparent; }
 .rune-gold { color: #e6c27a; }
 .rune:focus { color: var(--gold); text-shadow: var(--lit); }
 .rune:focus .groove::after, .plq:focus .groove::after, .chip.on .groove::after, .tab.on .groove::after { transform: scaleX(1); }
 .rune:focus .groove::before, .plq:focus .groove::before { left: calc(100% - var(--kp) * 2); opacity: 1; animation: flame-tip 0.5s steps(2) 0.32s infinite; }
 .rune:active .gt { transform: translateY(var(--kp)); }
-.rune:disabled { color: #7d7466; opacity: 0.55; cursor: default; }
+.rune:disabled { color: #7d7466; opacity: 0.55; cursor: var(--cur-seta, default); }
 .rune:disabled .groove { opacity: 0.5; }
 
 /* TECLA de pedra (botão). Sem o kit, a plaquinha de antes (borda de CSS) */
 .plq { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: calc(220px * var(--ui)); padding: calc(6px * var(--ui)) 18px; box-sizing: border-box;
-  font: inherit; font-size: var(--fm); color: var(--chalk); cursor: pointer; text-shadow: 2px 2px 0 #05040a; outline: none; white-space: nowrap;
+  font: inherit; font-size: var(--fm); color: var(--chalk); cursor: var(--cur-mao, pointer); text-shadow: 2px 2px 0 #05040a; outline: none; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   background: #26212c; border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
   box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
@@ -130,7 +130,7 @@
   color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
 .plq.kit:focus { color: var(--gold); text-shadow: var(--lit); }
 .plq.kit:active:not(:disabled) .gt { transform: translateY(var(--kp)); }
-.plq:disabled { opacity: 0.38; cursor: default; }
+.plq:disabled { opacity: 0.38; cursor: var(--cur-seta, default); }
 .plq-gold { color: var(--gold); }
 .plq.kit.plq-gold { color: #e6c27a; }
 /* a que apaga: o fogo do sulco é brasa vermelha, a palavra cor de brasa */
@@ -237,7 +237,7 @@
 .settings { text-align: left; --slab: #25202b; --b: calc(3 * var(--px, 1px)); --b2: var(--kp); --dot: calc(var(--kp) * 3); }
 .tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--kp) * 2); justify-content: center; padding: 0 calc(var(--kp) * 4); position: relative; z-index: 1;
   margin-bottom: calc(var(--kp) * -2); }
-.tab { position: relative; display: inline-flex; align-items: center; gap: calc(var(--kp) * 3); font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none;
+.tab { position: relative; display: inline-flex; align-items: center; gap: calc(var(--kp) * 3); font: inherit; font-size: var(--fm); color: #a89f8f; cursor: var(--cur-mao, pointer); outline: none;
   padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 6) calc(var(--kp) * 7); min-height: 44px; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
   -webkit-tap-highlight-color: transparent; }
 .tab:not(.kit) { background: #17141b; }
@@ -269,7 +269,7 @@
 /* o sulco das escolhas: a pedra cavada */
 .choice { display: flex; gap: var(--kp); flex-wrap: wrap; justify-content: flex-end; padding: var(--kp); background: #0e0b12;
   border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; }
-.chip { position: relative; font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none; text-shadow: var(--kp) var(--kp) 0 #05040a;
+.chip { position: relative; font: inherit; font-size: var(--fm); color: #a89f8f; cursor: var(--cur-mao, pointer); outline: none; text-shadow: var(--kp) var(--kp) 0 #05040a;
   padding: calc(var(--kp) * 2) calc(var(--kp) * 7) calc(var(--kp) * 4) calc(var(--kp) * 6); border: 0; -webkit-tap-highlight-color: transparent; }
 .chip:not(.on) { background-image: none !important; background-color: transparent; }
 .chip .groove { opacity: 0; }
@@ -279,19 +279,19 @@
 .chip.on { color: var(--gold); text-shadow: var(--lit); }
 .chip.on .groove { opacity: 1; }
 .chip.on:not(.kit) { background: #2e2733; }
-.chip:disabled { opacity: 0.4; cursor: default; }
+.chip:disabled { opacity: 0.4; cursor: var(--cur-seta, default); }
 @media (pointer: coarse) { .chip { min-height: 44px; } }
 /* ajuste: as duas teclas pequenas e, entre elas, o sulco com o fogo até o peso; o número em seguida */
 .adj { display: flex; align-items: center; gap: calc(var(--kp) * 3); outline: none; padding: var(--kp); border: var(--kp) solid transparent; }
 .adj:focus-visible { border-color: rgba(201, 163, 90, 0.5); }
-.adj-b { position: relative; flex: none; width: calc(var(--kp) * 14); height: calc(var(--kp) * 14); padding: 0; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+.adj-b { position: relative; flex: none; width: calc(var(--kp) * 14); height: calc(var(--kp) * 14); padding: 0; cursor: var(--cur-mao, pointer); border: 0; -webkit-tap-highlight-color: transparent; }
 .adj-b:not(.kit) { background: #2a2530; }
 @media (pointer: coarse) { .adj-b { width: 44px; height: 44px; } }
 .adj-b:active { transform: translateY(var(--kp)); }
 .adj-b::after { content: ''; position: absolute; left: 50%; top: 45%; width: 0; height: 0; border: calc(var(--kp) * 3) solid transparent; transform: translate(-50%, -50%); }
 .adj-b.l::after { border-right-color: var(--marfim); margin-left: calc(var(--kp) * -1.5); }
 .adj-b.r::after { border-left-color: var(--marfim); margin-left: calc(var(--kp) * 1.5); }
-.adj-track { position: relative; flex: none; width: calc(var(--kp) * 62); height: calc(var(--kp) * 7); box-sizing: border-box; cursor: pointer; touch-action: none;
+.adj-track { position: relative; flex: none; width: calc(var(--kp) * 62); height: calc(var(--kp) * 7); box-sizing: border-box; cursor: var(--cur-mao, pointer); touch-action: none;
   background: #0e0b12; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a;
   background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n))); }
 @media (pointer: coarse) { .adj-track { height: 44px; background-clip: content-box; padding: calc((44px - var(--kp) * 7) / 2) 0; border-width: 0; } .adj-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--kp) * 7); margin-top: calc(var(--kp) * -3.5); box-sizing: border-box; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; pointer-events: none; } }
@@ -306,7 +306,7 @@
 .adj-v { width: 2.6em; text-align: right; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
 @media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { width: 2.4em; } }
 /* tecla de pedra (remapear) */
-.keycap { min-width: 7em; font: inherit; font-size: var(--fm); color: var(--marfim); cursor: pointer; outline: none; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
+.keycap { min-width: 7em; font: inherit; font-size: var(--fm); color: var(--marfim); cursor: var(--cur-mao, pointer); outline: none; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
   padding: calc(var(--kp) * 3) calc(var(--kp) * 8) calc(var(--kp) * 6); }
 .keycap:not(.kit) { background: #2a2530; }
 .keycap:focus { color: var(--gold); text-shadow: var(--lit); }
@@ -349,7 +349,7 @@
 
 /* botão de pausa (celular: o ÚNICO fixo na tela) e o do diário (só depois do caderno) */
 .hudbtns { position: absolute; right: 10px; top: 10px; display: flex; gap: 8px; }
-.hudbtns button { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+.hudbtns button { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: var(--cur-mao, pointer); position: relative;
   -webkit-tap-highlight-color: transparent; background: var(--st-face); border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
   box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
 .hudbtns button:active { transform: translate(1px, 1px); }
@@ -405,15 +405,15 @@
 @keyframes whitein { 0% { opacity: 1; background: #f4f2ff; } 45% { opacity: 1; background: #0b0912; } 100% { opacity: 0; background: #0b0912; } }
 
 /* A ABERTURA DA EDITORA (Pedra-Sabão) e a TELA DE CARREGAMENTO (DESIGN.md §80) */
-.splash { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 70; background: #0b0912; image-rendering: pixelated; cursor: default; }
+.splash { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 70; background: #0b0912; image-rendering: pixelated; cursor: var(--cur-seta, default); }
 .loadscr { position: absolute; inset: 0; z-index: 45; }
-.loadscr.asked { cursor: pointer; }
+.loadscr.asked { cursor: var(--cur-mao, pointer); }
 .loadgo { position: absolute; transform: translate(-50%, 0); font-size: var(--fl); font-weight: normal; color: #ffd36b; white-space: nowrap;
   text-shadow: 2px 2px 0 #000; animation: blink 1.4s steps(2) infinite; pointer-events: none; }
 
 /* PULAR A INTRODUÇÃO (DESIGN.md §92): plaquinha de pedra no alto, à direita; segurar enche a faixa de ouro */
 .skipintro { position: absolute; right: 12px; top: 12px; z-index: 46; display: flex; align-items: center; gap: calc(8px * var(--ui, 1));
-  padding: 2px 12px 2px 6px; font-size: var(--fs); color: #cfc6b4; text-shadow: 2px 2px 0 #05040a; cursor: pointer; opacity: 0.78;
+  padding: 2px 12px 2px 6px; font-size: var(--fs); color: #cfc6b4; text-shadow: 2px 2px 0 #05040a; cursor: var(--cur-mao, pointer); opacity: 0.78;
   user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent;
   background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
   border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.7); }
@@ -458,7 +458,7 @@
 
 /* O AVISO DE SALVAMENTO AUTOMÁTICO (DESIGN.md §115): o escuro, o dado salvando e duas linhas na fonte do jogo */
 .autosave { position: absolute; inset: 0; z-index: 69; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: calc(10px * var(--ui, 1)); padding: 0 8vw; text-align: center; background: #0b0912; color: #efe6d0; cursor: default;
+  gap: calc(10px * var(--ui, 1)); padding: 0 8vw; text-align: center; background: #0b0912; color: #efe6d0; cursor: var(--cur-seta, default);
   animation: autosavein 0.5s steps(5) both; }
 .autosave.out { animation: autosaveout 0.45s steps(5) forwards; }
 .autosave canvas { filter: drop-shadow(3px 3px 0 rgba(5, 4, 10, 0.9)); margin-bottom: calc(6px * var(--ui, 1)); }
@@ -514,7 +514,7 @@
 .cq-n { font-size: var(--fm); color: #b9ad94; }
 .cq-ico { display: block; flex: none; width: var(--cq); height: var(--cq); background: url('/conquistas.png') 0 0 / 1000% 800% no-repeat; image-rendering: pixelated; }
 .cq-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--cq) + 6px), 1fr)); justify-items: center; gap: calc(var(--kp) * 3) var(--kp); padding: calc(var(--kp) * 3) 0; }
-.cq-casa { padding: 0; border: 0; background: none; cursor: pointer; outline: none; line-height: 0; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 0 var(--kp) transparent; }
+.cq-casa { padding: 0; border: 0; background: none; cursor: var(--cur-mao, pointer); outline: none; line-height: 0; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 0 var(--kp) transparent; }
 .cq-casa.on { box-shadow: 0 0 0 var(--kp) #05040a, 0 0 0 calc(var(--kp) * 2.5) #fff2c8; }
 .cq-det { flex: none; display: flex; align-items: center; gap: calc(var(--kp) * 7); text-align: left; padding: calc(var(--kp) * 5) calc(var(--kp) * 5) 0; min-height: calc(var(--cq) * 1.45); }
 .cq-det .grande { width: calc(var(--cq) * 1.45); height: calc(var(--cq) * 1.45); }
@@ -536,4 +536,4 @@
 /* a tela quebrou (src/ui/Quebrou.tsx): sem o kit, que pode ser o que quebrou */
 .quebrou { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 8vw; text-align: center; background: #0b0912; color: #efe6d0; font-size: 18px; }
 .quebrou b { font-weight: normal; font-size: 26px; color: #ffd36b; }
-.quebrou button { font: inherit; color: #ffd36b; background: #25202b; border: 2px solid #8a6a30; padding: 10px 26px; min-height: 44px; cursor: pointer; }
+.quebrou button { font: inherit; color: #ffd36b; background: #25202b; border: 2px solid #8a6a30; padding: 10px 26px; min-height: 44px; cursor: var(--cur-mao, pointer); }

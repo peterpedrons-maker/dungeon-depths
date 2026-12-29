@@ -14577,3 +14577,22 @@ recomendado é o nível mais alto que chega lá.
 No celular nada muda, nem no PC em 100%.
 
 **Confere:** `instalado_teste.mjs --so resolucao` (tela de 1920 × 1080 com gerenciador de janelas).
+
+## 339. A qualidade muda sem travar a imagem, e o teste de desempenho espera por isso (v458, 29/12, pedido do Pedro)
+Pedro, com uma RX 7700 XT: «o jogo de fato estava travando durante o teste no meu PC». **A causa provada aqui:** o número de luzes e o tipo de sombra entram no programa de cada
+material; ao mudar a qualidade, todos se remontavam no quadro seguinte, um a um, com o jogo parado (medido: 19 programas e 2,8 s parado de Alta para Média, na placa simulada daqui; no
+Windows a montagem é bem mais lenta). O teste troca de nível quatro vezes, e o travamento caía dentro da medida. **Agora** (`remonta` em `engine/boot.ts`): o que está à vista se monta em
+paralelo com a última imagem segura na tela e o aviso «Preparando os gráficos...» (`story/preparo.ts`); as outras salas, depois, uma a uma, com o jogo andando. As luzes novas já nascem
+acesas (na pausa o tempo não anda, e a imagem ficava escura). O teste espera a preparação acabar, diz quanto levou, e a medida começa no primeiro quadro inteiro depois do aquecimento.
+**O que falta saber:** os quadros por segundo no PC dele, com o teste novo. O quadro mais carregado medido aqui é o de O Arquivo Alto a olhar para a Biblioteca, ~1400 desenhos; se o relatório
+ficar abaixo de 60, é por ali que se começa.
+
+## 340. O Esc, os botões do mouse e o cursor (v458, 29/12, pedido do Pedro)
+1. **Acordar com o dado na mão:** «Segure para pular a introdução» valia por baixo do filme do prólogo, e o Espaço que avança o filme pulava também a abertura, escondido. Agora só vale depois
+   do filme (`introSkippable`, `App.tsx`).
+2. **Esc:** abre a pausa e, de novo, fecha e volta ao jogo; no caderno e na lousa-painel fecha só o que está aberto, e o mouse volta sozinho. No navegador, depois de um Esc, só uma tecla ou um
+   clique dá o direito de prender o mouse: até lá ele já olha em volta, sem cursor (`olharSolto`), e a primeira tecla de andar prende. O aviso «Clique para jogar» espera 2,6 s.
+3. **A aula do mouse** (`story/mao.ts`, `ui/MouseGlyph.tsx`): logo que ele ganha o dado, uma placa de cada vez com o desenho do mouse e o botão em brasa: arremessar (esquerdo), chamar de
+   volta (esquerdo), posicionar (direito). Cada uma só some quando ele faz. No controle, os gatilhos; no toque não aparece. Ensina a mão, não o puzzle. Quem já acendeu o primeiro fogo não a vê.
+4. **O cursor do jogo** (`ui/cursor.ts`): uma lasca de osso com a ponta em brasa; em cima do que se clica, em ouro. **Só existe onde há o que apontar** (menus, caderno, lousa-painel,
+   perguntas, cartão de fim): `data-mouse` na raiz, decidido num lugar só (`App.tsx`). Jogando, em cena, nos filmes ou com o controle, nunca.

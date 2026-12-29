@@ -208,6 +208,7 @@ export interface installDebugHooksCtx {
   stickX: number; // (trailer) o analógico, como o do celular
   stickY: number;
   warmState: 'no' | 'going' | 'done';
+  readonly segura: () => boolean;
   readonly wellWorld: () => THREE.Vector3;
   readonly worldDie: THREE.Group<THREE.Object3DEventMap>;
   readonly worldModel: THREE.Group<THREE.Object3DEventMap>;
@@ -482,6 +483,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (testes) o rosto desenhado com um olhar qualquer (folha de expressões)
       rosto: (look: Record<string, number | boolean>) => dieRostoCanvas(3, FACES[2].color, false, 0, { ex: 0, ey: 0, by: 0, closed: false, ...look }).face.toDataURL(),
       lifeLook: () => ({ ...cx.life.out.look }),
+      remonta: () => cx.segura(), // (testes, §339) os materiais à vista se montando
       boot: () => ({ mode: cx.mode, veil: +cx.veil.toFixed(2), drawn: cx.drawn, ready: cx.readySent, models: loading.models(), audio: +cx.sfx.progress.toFixed(2), live: cx.sfx.unlocked, resto: cx.restoDoMundo(), room: cx.curRoom }),
       glyphFire: (ri: number) => (cx.rooms[ri]?.inscriptions ?? []).map((ins) => ins.panels.filter((p) => p.id).map((p) => `${p.id}:${(p.fire ?? 0).toFixed(2)}`).join(' ')),
       sketchAge: (v: number | null) => { (globalThis as Record<string, unknown>).__skAge = v === null ? undefined : v; },

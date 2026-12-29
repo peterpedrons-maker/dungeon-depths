@@ -59,7 +59,7 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
   gap: 10px; background: rgba(11, 9, 18, 0.72); text-align: center; }
 .done > h1 { margin: 0; font-size: var(--fl); text-shadow: 3px 3px 0 #05040a; }
 .done > p { margin: 0; opacity: 0.8; }
-.done button:not(.kit) { margin-top: 8px; padding: 8px 18px; font: inherit;  color: #efe6d0; cursor: pointer;
+.done button:not(.kit) { margin-top: 8px; padding: 8px 18px; font: inherit;  color: #efe6d0; cursor: var(--cur-mao, pointer);
   background: #1a1624; border: 3px solid #5be7ff; box-shadow: 3px 3px 0 #05040a; }
 
 @media (max-height: 520px) {
@@ -74,7 +74,7 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
 .touchbtns { display: none; position: absolute; right: 14px; bottom: 14px; flex-direction: column; align-items: flex-end; gap: 8px; }
 @media (pointer: coarse) { .touchbtns { display: flex; } }
 .touchbtns button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 96px; height: 84px; padding: 0 0 2px;
-  font: inherit; color: #efe6d0; text-shadow: 2px 2px 0 #05040a; cursor: pointer; touch-action: none;
+  font: inherit; color: #efe6d0; text-shadow: 2px 2px 0 #05040a; cursor: var(--cur-mao, pointer); touch-action: none;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; box-sizing: border-box;
   background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
   border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 3px 3px 0 rgba(5, 4, 10, 0.75); }
@@ -106,7 +106,7 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
 .soapbtns { display: none; position: absolute; left: 14px; bottom: 14px; grid-template-columns: 56px 56px; gap: 8px; }
 @media (pointer: coarse) { .soapbtns { display: grid; } }
 .soapbtns button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 56px; height: 46px; padding: 0;
-  font: inherit;  color: #e9f0e6; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  font: inherit;  color: #e9f0e6; cursor: var(--cur-mao, pointer); touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent; background: rgba(26, 22, 36, 0.78); border: 3px solid rgba(169, 189, 178, 0.6); box-shadow: 3px 3px 0 #05040a; }
 .soapbtns button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #05040a; background: rgba(58, 51, 80, 0.9); }
 .soapbtns .ico { font-size: var(--fl); line-height: 1; }
@@ -129,3 +129,8 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
 .clicktoplay b { font-size: var(--fl); color: #ffd36b; animation: blink 1.4s steps(2) infinite; }
 .clicktoplay span { font-size: var(--fm); opacity: 0.85; }
 @keyframes blink { 50% { opacity: 0.55; } }
+
+/* (DESIGN.md §340) o cursor do jogo; e nenhum cursor quando não há nada para apontar (jogando, em cena, com o controle): o App põe data-mouse='off' */
+:root, button, input, textarea, select, a { cursor: var(--cur-seta, default); }
+:root[data-mouse='off'], :root[data-mouse='off'] * { cursor: none !important; }
+.prepara { position: absolute; left: 0; right: 0; bottom: 7%; margin: 0 auto; width: fit-content; z-index: 60; pointer-events: none; }

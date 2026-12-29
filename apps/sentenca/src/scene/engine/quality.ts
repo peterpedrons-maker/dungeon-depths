@@ -39,6 +39,7 @@ export interface QualityCtx {
   readonly sfx: Sfx;
   readonly shadowCfg: { n: number; size: number; pcf: boolean; radius: number; room: number; perFrame: number; ao: number };
   shadowsOn: boolean;
+  readonly remonta: () => void;
 }
 
 export function createQuality(cx: QualityCtx) {
@@ -131,7 +132,11 @@ export function createQuality(cx: QualityCtx) {
     postMat.uniforms.uBloom.value = c.quality === 'baixa' ? 0 : 1;
     uMarcha.value = c.quality === 'baixa' ? 0 : 1; // (a fundura da pedra, §266)
     postMat.uniforms.uGlowK.value = c.reduceFlash ? 0.08 : 0.16;
-    if ((BUDGET[c.quality] ?? BUDGET.alta) !== cx.budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== cx.shadowCfg) buildLightPools(c.quality, c.shadows);
+    let luzesNovas = false;
+    if ((BUDGET[c.quality] ?? BUDGET.alta) !== cx.budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== cx.shadowCfg) {
+      buildLightPools(c.quality, c.shadows);
+      luzesNovas = true;
+    }
     postMat.uniforms.uAO.value = COARSE && c.quality !== 'alta' ? 0 : cx.shadowCfg.ao; // (no celular, a oclusão de ambiente só na qualidade alta, §144)
     // a luz principal da sala (a fresta, a chama do nicho): com sombra nas sombras médias e altas, num mapa do tamanho escolhido
     cx.shadowsOn = cx.shadowCfg.room > 0;
@@ -158,6 +163,7 @@ export function createQuality(cx: QualityCtx) {
     dbg.bob = !c.reduceMotion;
     dbg.flicker = !c.reduceMotion; // (reduzir movimento: a luz das chamas também para de oscilar)
     resize();
+    if (luzesNovas) cx.remonta(); // (§339) os materiais todos dependem do número de luzes e de sombras: montados por trás, sem travar a imagem (no fim, com a luz das salas já como vai ficar)
   };
   const unsubConfig = configStore.subscribe(applyConfig);
   return { soapBase, dynTick, resize, applyConfig, unsubConfig };

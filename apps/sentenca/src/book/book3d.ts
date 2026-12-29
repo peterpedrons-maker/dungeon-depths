@@ -906,7 +906,7 @@ export function createDiaryBook(env: BookEnv) {
       view.hover = id;
       refresh();
     }
-    env.dom.style.cursor = id ? 'pointer' : '';
+    env.dom.style.cursor = id ? 'var(--cur-mao, pointer)' : '';
   };
   const onDown = (e: PointerEvent) => {
     if (!ui.diaryOpen() || inHud(e)) return;

@@ -103,9 +103,10 @@ interface Diag {
   repetidas: number; // tentativas que não valeram
   tela: number; // quadros por segundo da tela parada (o teto da medida)
   erro?: string;
+  preparo?: number[]; // segundos que a placa levou para se preparar, por nível
 }
 const diz = (n: number, d: Diag) =>
-  `Parte ${n}: ${d.salas} de 5 salas, ${d.medidas} medidas de ${LEVELS.length * 5}, ritmo da tela ${fmt(d.tela)}${d.escondida ? `, página escondida em ${d.escondida}` : ''}${d.repetidas ? `, ${d.repetidas} repetidas` : ''}${d.erro ? `, ERRO: ${d.erro}` : ''}`;
+  `Parte ${n}: ${d.salas} de 5 salas, ${d.medidas} medidas de ${LEVELS.length * 5}, ritmo da tela ${fmt(d.tela)}${d.escondida ? `, página escondida em ${d.escondida}` : ''}${d.repetidas ? `, ${d.repetidas} repetidas` : ''}${d.preparo ? `, preparar cada nível: ${d.preparo.map((v) => fmt(v, 1)).join(' / ')} s` : ''}${d.erro ? `, ERRO: ${d.erro}` : ''}`;
 const lePrimeira = (): { load: number; r: LevelResult[]; d?: Diag } | null => {
   try {
     return PARTE === 2 ? JSON.parse(sessionStorage.getItem(GUARDA) || 'null') : null;
@@ -270,6 +271,12 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
     try {
       for (const lv of LEVELS) {
         configStore.set((c) => ({ ...c, ...lv.cfg, fpsCap: 0, fov: 95, reduceMotion: false, brightness: 0 }));
+        // (§339) a placa remonta todos os materiais quando o número de luzes muda: espera acabar, com a tela a dizer, em vez de medir isso como se fosse o jogo
+        setStep({ level: lv.name, room: 'preparando', k, n: total });
+        const tp = performance.now();
+        await new Promise((r) => setTimeout(r, 60));
+        while (!sc.benchReady() && performance.now() - tp < 90000 && !cancel.current) await new Promise((r) => setTimeout(r, 100));
+        (dg.preparo ??= []).push(Math.round((performance.now() - tp) / 100) / 10);
         const shots: Shot[] = [];
         for (let ri = 0; ri < rooms.length; ri++) {
           const r = rooms[ri];
@@ -323,7 +330,6 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
   // aplicativo, a tela apagou), a medida não vale e a sala é medida de novo. Só a página se dizer escondida não basta: há navegador que diz isso e
   // continua desenhando, e um quadro lento de verdade é resultado, não erro
   const measure = async (sc: SceneApi, room: number, label: string, warm: number): Promise<Shot | null> => {
-    const dur = warm + MEASURE;
     const dg = diag.current;
     const dts: number[] = [];
     let some = false; // a página sumiu durante a medida
@@ -332,15 +338,17 @@ export function Bench({ api, ready }: { api: React.MutableRefObject<SceneApi | n
     if (document.hidden) dg.escondida++;
     const t0 = await nextFrame();
     let last = t0;
+    let m0 = 0; // quando a medida começou: o primeiro quadro INTEIRO depois do aquecimento (§339: um quadro longo que começa nele é a sala se preparando, não o jogo)
     for (;;) {
       if (cancel.current) break;
       const now = await nextFrame();
       const e = (now - t0) / 1000;
-      const u = Math.min(1, e / dur);
+      const u = Math.min(1, e / (warm + MEASURE));
       sc.benchView({ room, yaw: u * Math.PI * 2, pitch: 0.05 + 0.09 * Math.sin(u * Math.PI * 4) });
-      if (e > warm) dts.push(now - last);
+      if (m0) dts.push(now - last);
+      else if (e > warm) m0 = now;
       last = now;
-      if (e >= dur) break;
+      if (m0 && now - m0 >= MEASURE * 1000) break;
     }
     document.removeEventListener('visibilitychange', onVis);
     if (cancel.current) return null;

@@ -54,6 +54,7 @@ export function createLights(cx: LightsCtx) {
   // o próprio pedaço da sala; as mais perto ganham SOMBRA de verdade (mapa pequeno, filtro duro, combina com o pixel); as longe ficam com um
   // brilho barato na parede (o kit apaga esse brilho quando a luz de verdade chega: `Emitter.lit`). Quantas luzes e sombras: a qualidade escolhe.
   // O número de luzes só muda quando a qualidade muda (assim os shaders não recompilam ao trocar de sala).
+  let recem = false; // (§339) as luzes acabaram de ser trocadas: as chamas as pegam já acesas (na pausa o tempo não anda, e a imagem ficava escura)
   let POOL = cx.budget.pool;
   let SHADOW_POOL = cx.shadowCfg.n;
   const buildLightPools = (q: string, sh: string) => {
@@ -69,6 +70,7 @@ export function createLights(cx: LightsCtx) {
         if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true;
       });
     }
+    recem = true;
     for (const sl of [...cx.slots, ...cx.sslots]) {
       cx.scene.remove(sl.light);
       sl.light.dispose();
@@ -106,8 +108,10 @@ export function createLights(cx: LightsCtx) {
       lightTick = 0;
       for (const sl of [...cx.slots, ...cx.sslots]) (sl.em = null), (sl.w = 0), (sl.leaving = false);
     }
-    if (lightTick <= 0) {
+    if (lightTick <= 0 || recem) {
       lightTick = 0.1;
+      const jaAcesa = lv?.ja || recem ? 1 : 0;
+      recem = false;
       const cand: { e: Emitter; room: number; score: number }[] = [];
       if (!lv?.so)
         cx.activeRooms.forEach((i) => {
@@ -135,7 +139,7 @@ export function createLights(cx: LightsCtx) {
         if (free) {
           free.em = c.e;
           free.room = c.room;
-          free.w = lv?.ja ? 1 : 0;
+          free.w = jaAcesa;
           free.leaving = false;
           free.fresh = true;
         }
@@ -152,7 +156,7 @@ export function createLights(cx: LightsCtx) {
         if (free) {
           free.em = c.e;
           free.room = c.room;
-          free.w = lv?.ja ? 1 : 0;
+          free.w = jaAcesa;
           free.leaving = false;
         }
       }

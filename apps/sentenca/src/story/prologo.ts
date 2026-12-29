@@ -36,6 +36,7 @@ export const prologo = {
     som?.ev('prepara');
     return true;
   },
+  tocando: () => prologoStore.get() !== null,
   // o som do prólogo (null = sem motor de som)
   som(): ProSom | null {
     return prologoStore.get()?.som ?? null;

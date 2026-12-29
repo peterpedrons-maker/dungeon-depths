@@ -4,6 +4,7 @@
 import { aviso } from '../../story/avisos';
 import { bootGuard } from '../../story/bootguard';
 import * as THREE from 'three';
+import { preparoStore } from '../../story/preparo';
 import type { Text } from '../../i18n';
 import { roomTitle } from '../../story/roomnames';
 import { Sfx } from '../audio';
@@ -815,6 +816,57 @@ export function createBoot(cx: BootCtx) {
       cx.renderer.setRenderTarget(prevRt);
     }
   };
+  // A QUALIDADE MUDOU NO MEIO (DESIGN.md §339, 29/12): o número de luzes e o tipo da sombra entram no programa de cada material, então mudar um deles remonta TODOS. Isso
+  // acontecia no quadro seguinte, um material de cada vez, com o jogo parado (segundos no Windows; e o teste de desempenho troca quatro vezes: era ele que travava).
+  // Agora: primeiro o que está à vista, em paralelo, com a última imagem segura na tela; depois as outras salas, uma de cada vez, com o jogo andando
+  let remontaN = 0;
+  let segura = false; // o que está à vista ainda se monta: o mundo não é redesenhado (a última imagem fica)
+  let remontando = false; // alguma sala ainda por montar
+  const montaMateriais = (gs: THREE.Object3D[]) => {
+    const prevRt = cx.renderer.getRenderTarget();
+    cx.renderer.setRenderTarget(cx.rt);
+    try {
+      return Promise.all(gs.map((g) => showAll(g, () => cx.renderer.compileAsync(g, cx.camera, cx.scene)).catch(() => undefined)));
+    } catch {
+      return Promise.resolve([]); // (se falhar, cada material se monta quando aparecer, como antes)
+    } finally {
+      cx.renderer.setRenderTarget(prevRt);
+    }
+  };
+  const remonta = () => {
+    if (cx.warmState === 'no') return; // (ainda não montou nada: a montagem de sempre já sai com a qualidade nova)
+    const n = ++remontaN;
+    const vale = () => n === remontaN;
+    remontando = true;
+    if (cx.warmState === 'going') {
+      window.setTimeout(() => vale() && remonta(), 150); // (a montagem da chegada acaba primeiro)
+      return;
+    }
+    segura = true;
+    preparoStore.set(true);
+    const salas = new Set(cx.rooms.map((r) => r.group as THREE.Object3D));
+    const perto = [...cx.scene.children.filter((o) => !salas.has(o) && !(o as THREE.Light).isLight), ...[...cx.activeRooms].map((i) => cx.rooms[i].group)];
+    const solta = () => {
+      if (!vale() || !segura) return;
+      segura = false;
+      preparoStore.set(false);
+    };
+    window.setTimeout(solta, 45000); // (a rede: a imagem nunca fica presa)
+    void (async () => {
+      await montaMateriais(perto);
+      solta();
+      const ja = new Set(perto);
+      const ordem = cx.rooms.map((_, i) => i).sort((a, b) => Math.abs(a - cx.curRoom) - Math.abs(b - cx.curRoom));
+      for (const i of ordem) {
+        if (!vale()) return;
+        const g = cx.rooms[i].group;
+        if (ja.has(g)) continue;
+        await montaMateriais([g]);
+        await new Promise((r) => window.setTimeout(r, 0));
+      }
+      if (vale()) remontando = false;
+    })();
+  };
   // UM QUADRO DE UMA SALA (a camada 3 é só dela): as malhas sobem para a placa e as sombras montam os materiais delas
   const showTodos = (gs: THREE.Object3D[], fn: () => void): void => (gs.length ? showAll(gs[0], () => showTodos(gs.slice(1), fn)) : fn());
   const quadroDe = (gs: THREE.Object3D[]) => {
@@ -1040,6 +1092,6 @@ export function createBoot(cx: BootCtx) {
     return { dx: (tg.x - dd.x) * 2, dy: -(tg.y - dd.y) * 2 };
   };
   const loadStoreReady = () => barShown >= 0.999;
-  return { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, emRitmo, resto: () => ({ fase, quanto: +quantoResto().toFixed(2), jobs, espera }), VRAM, vramStats, readyTick, loadBackTick, loadTarget };
+  return { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, remonta, segura: () => segura, remontando: () => remontando, emRitmo, resto: () => ({ fase, quanto: +quantoResto().toFixed(2), jobs, espera }), VRAM, vramStats, readyTick, loadBackTick, loadTarget };
 
 }

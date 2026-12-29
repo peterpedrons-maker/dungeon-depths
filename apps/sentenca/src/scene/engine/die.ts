@@ -4,6 +4,7 @@
 //    olhar dirigido;
 //  · createDieThrow: arremessar, a mira de posicionar (aimPoint), posicionar, a ação (E / AGIR) e escolher a face.
 import * as THREE from 'three';
+import { mao } from '../../story/mao';
 import { conquistas } from '../../story/conquistas';
 import type { BoxT } from './kinds';
 import type { makePuffs } from '../puffs';
@@ -187,6 +188,7 @@ export function createDie(cx: DieCtx) {
     if (worldDie.position.y < cx.feetY - 14) conquistas.fez('abismo'); // (caiu no abismo ou na fenda)
     animFrom.copy(worldDie.position);
     cx.animT = 0;
+    mao.fez('recolhe');
     cx.dieState = 'returning';
     sfx.play('recall', naoLarga() ? 0.3 : 1);
   };
@@ -265,6 +267,7 @@ export function createDieThrow(cx: DieThrowCtx) {
   } = cx;
   const throwDie = () => {
     if (cx.dieState !== 'hand' || busy()) return;
+    mao.fez('arremessa');
     cx.thrownFace = cx.face;
     cx.dieThrown = true;
     updateMats();
@@ -403,6 +406,7 @@ export function createDieThrow(cx: DieThrowCtx) {
   // com o ponto da casa tocada: o mesmo caminho de hoje
   const placeDieAt = (a: { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D | null }) => {
     if (cx.dieState !== 'hand' || busy()) return;
+    mao.fez('posiciona');
     cx.thrownFace = cx.face;
     cx.dieThrown = false;
     updateMats();

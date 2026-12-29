@@ -107,7 +107,7 @@ export function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement |
     const kd = (e: KeyboardEvent) => {
       const k = e.key;
       if (k === 'Escape') {
-        if (performance.now() - opened < 450) return; // (o Esc que soltou o mouse e abriu a pausa não a fecha de novo)
+        if (performance.now() - opened < 250) return; // (o Esc que soltou o mouse e abriu a pausa não a fecha de novo)
         e.preventDefault();
         if (back.current) {
           snd('uiclose');
@@ -589,7 +589,7 @@ function SlotLeaf({ s, purpose, onAsk, onNew, snd }: { s: number; purpose: 'load
   const agir = () => (purpose === 'load' ? onAsk({ slot: s, step: 'load' }) : occ ? onAsk({ slot: s, step: 'new' }) : onNew(s));
   return (
     <div className={`slot-col${occ ? '' : ' empty'}${last ? ' last' : ''}`}>
-      <div ref={leaf} className="slot" onClick={pode ? agir : undefined} style={pode ? { cursor: 'pointer' } : undefined}>
+      <div ref={leaf} className="slot" onClick={pode ? agir : undefined} style={pode ? { cursor: 'var(--cur-mao, pointer)' } : undefined}>
         <div className="slot-thumb">
           {m?.thumb ? <div className="slot-foto"><img src={m.thumb} alt="" /></div> : !occ && <span>{tx(purpose === 'new' ? M.newGame : M.empty)}</span>}
           <i className="slot-n">{s}</i>

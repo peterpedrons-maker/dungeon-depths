@@ -25,6 +25,7 @@ import { createDiaryBook } from '../book/book3d';
 import { diary } from '../story/diary';
 import { dialogue } from '../story/dialogue';
 import { ui } from '../story/ui';
+import { prologo } from '../story/prologo';
 import { MAX_STAGE, progress, type Flag } from '../story/progress';
 import { chatter } from '../story/chatter';
 import { quiz, type QuizDef } from '../story/quiz';
@@ -85,7 +86,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get finais() { return finais; }, get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return () => finais.luzes() ?? viagem.luzes(); },
-    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get viajando() { return viagem.ativa; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
+    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get remonta() { return remonta; }, get segura() { return segura; }, get remontando() { return remontando; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get viajando() { return viagem.ativa; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
@@ -1310,8 +1311,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let roomSkip: { room: number; f: () => void } | null = null;
   const roomSkippable = () => mode === 'play' && !!roomSkip && roomSkip.room === curRoom;
   const INTRO_GLYPHS = ['voce', 'viver', 'perg', 'eu', 'dar', 'dado', 'ler', 'cair', 'ajudar', 'condenado', 'boato', 'acender', 'brasa'];
+  // (29/12, Pedro: «ele já acorda com o dado na mão») nunca por baixo do filme do prólogo: o Espaço que avança o filme pulava a abertura escondido, e ele acordava já com o dado
   // (até o dado estar na mão, e também enquanto ele explica, no centro da tela, logo depois de ser pego: a explicação é parte da abertura)
-  const introSkippable = () => mode === 'play' && curRoom === 0 && !LAB && !VITRINE && !complete && !progress.has('fogo') && (!hasDie || dieCineTarget > 0.5);
+  const introSkippable = () => mode === 'play' && !prologo.tocando() && curRoom === 0 && !LAB && !VITRINE && !complete && !progress.has('fogo') && (!hasDie || dieCineTarget > 0.5);
   // (§222) segurar o A do controle pula como o Espaço: a abertura, a passagem ou a cena da sala
   const skippable = () => introSkippable() || passageSkippable() || roomSkippable();
   const skipIntro = () => {
@@ -1512,7 +1514,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let warmState: 'no' | 'going' | 'done' = 'no';
   let warmT0 = 0;
   let vramRoom = -1;
-  const { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, emRitmo, resto: restoDoMundo, VRAM, vramStats, readyTick, loadBackTick, loadTarget } = createBoot(cx);
+  const { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, remonta, segura, remontando, emRitmo, resto: restoDoMundo, VRAM, vramStats, readyTick, loadBackTick, loadTarget } = createBoot(cx);
   // (§234, a troca de metade) a fila das texturas é da metade montada: esvazia ao sair, e a placa esquenta de novo ao chegar (o `readyTick`
   // vê o `warmState` em 'no' e refaz a lista: as salas perto do jogador primeiro)
   const filaDaPlaca = (esquenta: boolean) => {
@@ -1797,7 +1799,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       benchCam = { yaw: y0 + v.yaw, pitch: v.pitch };
     },
     benchRes: () => ({ w: rt.width, h: rt.height }),
-    benchReady: () => warmState === 'done' && (texQueue.length === 0 || performance.now() - warmT0 > 25000),
+    benchReady: () => warmState === 'done' && !remontando() && (texQueue.length === 0 || performance.now() - warmT0 > 25000),
     dispose() {
       painel.dispose();
       padDispose(); // (§222: o controle deixa de mandar no jogo)
