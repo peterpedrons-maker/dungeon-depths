@@ -3,6 +3,8 @@
 // some do pacote. Este arquivo não importa nada do jogo.
 declare const __INSTALADO__: boolean; // (vite.config.ts: o modo `steam`, e a demo montada com SENTENCA_INSTALADO=1)
 export const STEAM = __INSTALADO__;
+declare const __PLAYTEST__: boolean;
+export const PLAYTEST = __PLAYTEST__; // (a versão de teste, com «Relatar um problema»: src/story/relato.ts)
 
 interface Ponte {
   salvos(): Record<string, string>;
@@ -12,6 +14,7 @@ interface Ponte {
   telaCheia(): boolean;
   aoMudarTela(f: (cheia: boolean) => void): void;
   aoFalhar?(f: (sim: boolean) => void): void;
+  relata?(r: unknown): Promise<'foi' | 'guardado' | 'cheio' | 'falhou'>;
   idioma(): string;
   sair(): void;
 }
@@ -66,6 +69,7 @@ export const janela = {
 // o computador não conseguiu escrever o arquivo do salvo (disco cheio, arquivo preso): a tela avisa até ele conseguir
 export const aoFalharSalvo = (f: (sim: boolean) => void) => ponte()?.aoFalhar?.(f);
 export const idiomaDaSteam = () => ponte()?.idioma() ?? '';
+export const relataPelaJanela = async (r: unknown) => (await ponte()?.relata?.(r)) ?? ('falhou' as const);
 export function sairDoJogo() {
   ponte()?.gravaAgora();
   ponte()?.sair();

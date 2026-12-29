@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-const FORA = path.resolve(import.meta.dirname, process.argv.includes('--demo') ? '../instalavel/fora-demo' : '../instalavel/fora');
+const FORA = path.resolve(import.meta.dirname, process.argv.includes('--playtest') ? '../instalavel/fora-playtest' : process.argv.includes('--demo') ? '../instalavel/fora-demo' : '../instalavel/fora');
 if (!existsSync(path.join(FORA, 'jogo.dat'))) {
   if (process.argv.includes('--ja')) throw new Error('sem jogo.dat');
   console.log('OK: nenhum pacote montado aqui (instalavel/monta.mjs); nada a conferir.');
@@ -18,7 +18,8 @@ const cofre = createRequire(import.meta.url)('../instalavel/cofre.cjs');
 const caixa = cofre.abre(path.join(FORA, 'jogo.dat'));
 const lista = caixa.lista();
 const texto = lista.filter((p) => /\.(js|css|html|json|txt|md)$/.test(p)).map((p) => [p, caixa.le(p).dados.toString('utf8')]);
-const acha = (re) => texto.flatMap(([p, t]) => [...t.matchAll(re)].slice(0, 3).map((m) => `${p} «${t.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ')}»`));
+const PLAYTEST = process.argv.includes('--playtest');
+const acha = (re) => texto.filter(([p]) => !(PLAYTEST && p === 'correio.json')).flatMap(([p, t]) => [...t.matchAll(re)].slice(0, 3).map((m) => `${p} «${t.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ')}»`));
 
 // DENTRO DO COFRE
 ok(lista.includes('index.html') && lista.some((p) => /^assets\/.*\.js$/.test(p)) && lista.some((p) => p.endsWith('.glb')), `o jogo inteiro está lá (${lista.length} arquivos)`);
@@ -40,9 +41,13 @@ const lex = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../src/st
 const pares = lex.filter((w) => w.pt && w.en && acha(new RegExp(`id:.${w.id}.[^{}]{0,40}pt:.${w.pt.replace(/[^\p{L} ]/gu, '.')}`, 'gu')).length);
 ok(!pares.length, 'o dicionário vai sem as traduções', pares.map((w) => w.id));
 
+const relata = acha(/Relatar um problema/g).length > 0;
+ok(PLAYTEST ? relata : !relata && !lista.includes('correio.json'), PLAYTEST ? 'o playtest tem o «Relatar um problema»' : 'nada do «Relatar um problema» nem do endereço dele (isso é só do playtest)');
+if (PLAYTEST && !lista.includes('correio.json')) console.log('! sem o endereço do canal: os relatos ficam no computador de quem joga');
+
 // FORA DO COFRE: o que se vê abrindo a pasta
-const ve = [path.join(FORA, 'app'), ...readdirSync(FORA).filter((d) => /^Sentenca(Demo)?-/.test(d)).map((d) => path.join(FORA, d))];
-const PROIBIDO = ['jogo://app/assets', 'boato', 'Escrivão', 'condenado', 'solucao', 'PUZZLES', 'Contáveis', 'CONFIRMADO'];
+const ve = [path.join(FORA, 'app'), ...readdirSync(FORA).filter((d) => /^Sentenca(Demo|Playtest)?-/.test(d)).map((d) => path.join(FORA, d))];
+const PROIBIDO = ['jogo://app/assets', 'boato', 'Escrivão', 'condenado', 'solucao', 'PUZZLES', 'Contáveis', 'CONFIRMADO', 'discord'];
 for (const d of ve) {
   const n = path.basename(d);
   const fs_ = readdirSync(d, { recursive: true }).map(String).filter((f) => statSync(path.join(d, f)).isFile());
@@ -56,8 +61,8 @@ for (const d of ve) {
     if (/§|STEAM\.md|^\s*\/\/ [A-ZÀ-Ú]/m.test(b.toString('utf8')) && !f.endsWith('jogo.dat')) sujo.push(`${f}: nota de trabalho`);
   }
   ok(!sujo.length, `${n}: nada legível nos arquivos nossos`, sujo.join(', '));
-  if (/^Sentenca(Demo)?-/.test(n)) ok(fs_.includes('LICENCAS.txt') && fs_.includes('LICENSES.chromium.html') && /FluidR3_GM[\s\S]*Amarveer[\s\S]*Kigha[\s\S]*three/.test(readFileSync(path.join(d, 'LICENCAS.txt'), 'utf8')), `${n}: as licenças estão lá`);
-  if (/^Sentenca(Demo)?-/.test(n)) ok(fs_.some((f) => f.endsWith('jogo.dat')) && fs_.some((f) => f.endsWith('app.asar')) && fs_.some((f) => /steamworksjs.*\.node$/.test(f)), `${n}: o jogo, a janela e a ponte da Steam estão lá`);
+  if (/^Sentenca(Demo|Playtest)?-/.test(n)) ok(fs_.includes('LICENCAS.txt') && fs_.includes('LICENSES.chromium.html') && /FluidR3_GM[\s\S]*Amarveer[\s\S]*Kigha[\s\S]*three/.test(readFileSync(path.join(d, 'LICENCAS.txt'), 'utf8')), `${n}: as licenças estão lá`);
+  if (/^Sentenca(Demo|Playtest)?-/.test(n)) ok(fs_.some((f) => f.endsWith('jogo.dat')) && fs_.some((f) => f.endsWith('app.asar')) && fs_.some((f) => /steamworksjs.*\.node$/.test(f)), `${n}: o jogo, a janela e a ponte da Steam estão lá`);
 }
 console.log(erros ? `${erros} FALHA(S)` : 'TUDO CERTO');
 process.exit(erros ? 1 : 0);
