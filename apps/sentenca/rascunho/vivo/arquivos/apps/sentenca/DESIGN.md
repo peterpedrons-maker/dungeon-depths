@@ -14529,7 +14529,10 @@ nem o código dela (`__PLAYTEST__`, no `vite.config.ts`; o `verify_instalavel.mj
   um passo (o corredor entre as duas pertence à de trás); no Abismo, quem salva em cima da calha volta à boca dela, a 1,8 m (não há chão ali para ficar de pé). Ficam assim.
 - **O vazamento (corrigido):** a cada troca de metade do mundo, as salas saíam da placa de vídeo e os **corredores não** (cada um tem as suas pedras de 512 × 512, com o relevo). Duas idas e voltas deixavam
   651 texturas sem dono, uns 700 MB. `soltaDaPlaca` (`engine/world.ts`) agora serve às salas e aos corredores, e alcança também as texturas postas direto no programa (`onBeforeCompile`: o chão
-  espelhado do capítulo 5). Depois: 77 texturas miúdas, 6 MB.
+  espelhado do capítulo 5). Depois: 77 texturas miúdas, 6 MB. O esqueleto dos corpos e as peças repetidas também se soltam ali.
+- **As salas presas (corrigido):** o mapa das lousas com zoom (`sockOwn`, `engine/painel.ts`) guardava cada sala por onde se passou, e A Lacuna velha ficava inteira na memória a cada volta, com os
+  desenhos das frases dela. Virou um `WeakMap`: a sala sai, a entrada sai junto. O mesmo com a lista do que o
+  carregamento já desenhou (`naPlaca`, `engine/boot.ts`). Regra: o que o motor guardar **por sala** é por número ou em `WeakMap`, nunca num `Map` com a sala como chave.
 - **Idioma, qualidade, sombras, pixel, tamanho da letra, campo de visão, contraste e tamanho da janela** trocados no meio do jogo, nas duas metades: o mesmo lugar, a mesma face, nenhum erro.
 - **O controle, sozinho** (sem teclado nem mouse): andar, olhar, virar a face, arremessar, chamar o dado, pausar, os menus e as abas, o caderno; e a pilha que acaba no meio de um passo não deixa o
   jogador andando.
