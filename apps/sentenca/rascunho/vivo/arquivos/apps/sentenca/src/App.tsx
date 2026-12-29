@@ -80,12 +80,12 @@ const A = {
   noted: T('Anotado no caderno.', 'Noted in the notebook.', 'Anotado en el cuaderno.'),
   // (as teclas são as que o jogador escolheu: {W} as de andar, {R} correr, {G} posicionar, {E} agir, {J} o caderno)
   hintPc1: T('{W} anda · clique arremessa · {G} posiciona', '{W} moves · click throws · {G} places', '{W} mueve · clic arroja · {G} coloca'),
-  hintPc2: T('1-6 trocam a face · {E} age · {J} caderno', '1-6 change the face · {E} acts · {J} notebook', '1-6 cambian la cara · {E} actúa · {J} cuaderno'),
+  hintPc2: T('1-6 trocam a face · {E} interage · {J} caderno', '1-6 change the face · {E} interacts · {J} notebook', '1-6 cambian la cara · {E} interactúa · {J} cuaderno'),
   hintT1: T('esquerda: andar · direita: olhar', 'left: walk · right: look', 'izquierda: andar · derecha: mirar'),
   hintT2: T('botões: arremessar, posicionar, girar', 'buttons: throw, place, turn', 'botones: arrojar, colocar, girar'),
-  hintPc2One: T('{E} age · {J} caderno', '{E} acts · {J} notebook', '{E} actúa · {J} cuaderno'),
+  hintPc2One: T('{E} interage · {J} caderno', '{E} interacts · {J} notebook', '{E} interactúa · {J} cuaderno'),
   hintT2One: T('botões: arremessar, posicionar', 'buttons: throw, place', 'botones: arrojar, colocar'),
-  act: T('AGIR', 'ACT', 'ACTUAR'),
+  act: T('INTERAGIR', 'INTERACT', 'INTERACTUAR'),
   turnDie: T('Girar o dado', 'Turn the die', 'Girar el dado'),
   turn: T('GIRAR', 'TURN', 'GIRAR'),
   placeDie: T('Posicionar o dado onde a mira aponta', 'Place the die where the crosshair points', 'Colocar el dado donde apunta la mira'),
@@ -105,7 +105,7 @@ const A = {
   look: T('OLHAR', 'LOOK', 'MIRAR'),
   clickPlay: T('Clique para jogar', 'Click to play', 'Haz clic para jugar'),
   clickHelp: T('{W} anda · {R} corre · mouse olha · Esc solta o mouse', '{W} moves · {R} runs · mouse looks · Esc frees the mouse', '{W} mueve · {R} corre · ratón mira · Esc suelta el ratón'),
-  demoEnd: T('Fim da demonstração', 'End of the demo', 'Fin de la demostración'),
+  demoEnd: T('Fim da demo', 'End of the demo', 'Fin de la demo'),
   demoThanks: T('Obrigado por jogar a demo de SENTENÇA', 'Thank you for playing the SENTENÇA demo', 'Gracias por jugar la demo de SENTENÇA'), // (a VERSÃO DEMO, DESIGN.md §224; o nome do jogo não se traduz)
   contTitle: T('Continua no capítulo cinco', 'To be continued in chapter five', 'Continúa en el capítulo cinco'), // (o último capítulo que existe; DESIGN.md §280)
   contTitle6: T('Continua no capítulo seis', 'To be continued in chapter six', 'Continúa en el capítulo seis'), // (o mesmo, no alto do elevador de pedra: docs/cap5/puzzles.md §16)
@@ -114,7 +114,7 @@ const A = {
   gemFound: T('Você achou todas as gemas escondidas.', 'You found every hidden gem.', 'Encontraste todas las gemas escondidas.'), // (só quando achou todas as do capítulo; narrador, DESIGN.md §161)
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
   credits: T('Créditos', 'Credits', 'Créditos'),
-  toTitle: T('Voltar à tela inicial', 'Back to the title screen', 'Volver a la pantalla de inicio'),
+  toTitle: T('Voltar ao menu principal', 'Main menu', 'Volver al menú principal'),
   // (DESIGN.md §219) o TUTORIAL GUIADO do Eco, na Vertigem, até o 1º eco (um passo de cada vez; o motor escolhe o passo pelo estado do dado)
   tutA: T('Ponha o dado de Peso numa placa', 'Place the Weight die on a plate', 'Pon el dado de Peso en una placa'),
   tutB: T('Gire o dado até o Eco', 'Turn the die to Echo', 'Gira el dado hasta el Eco'),
@@ -133,7 +133,7 @@ const A = {
   padThrow: T('arremessar', 'throw', 'arrojar'),
   padPlace: T('posicionar', 'place', 'colocar'),
   padFace: T('girar a face', 'turn the face', 'girar la cara'),
-  padAct: T('agir', 'act', 'actuar'),
+  padAct: T('interagir', 'interact', 'interactuar'),
   padBook: T('caderno', 'notebook', 'cuaderno'),
   painelPadPick: T('escolher', 'choose', 'elegir'),
   painelPadTap: T('tocar', 'touch', 'tocar'),

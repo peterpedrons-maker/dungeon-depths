@@ -2,7 +2,10 @@ import { fsEnabled, setWantFull, standalone } from '../fullscreen';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
+import { SLOTS, occupied, readFlags, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
+import { chapter } from '../story/chapters';
+import { facesDe } from '../story/progress';
+import { chipImage } from './facechip';
 import { ACTION_LABEL, DEFAULT_KEYS, config, configStore, keyName, type Action, type Config } from '../story/config';
 import { useStore } from '../story/store';
 import { T, tx, useLang, LANGS, type Lang, type Tx } from '../i18n';
@@ -155,7 +158,7 @@ export function useScrollCue(board: React.RefObject<HTMLElement | null>) {
     const el = board.current?.querySelector<HTMLElement>(':scope > .opts-wrap > .opts, :scope > .slots, :scope > .credits-t');
     if (!el) return;
     const upd = () => {
-      const below = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+      const below = el.scrollTop + el.clientHeight < el.scrollHeight - 8; // (a entrada das folhas mexe uns 4 px: não é lista escondida)
       el.classList.toggle('more', below);
       el.classList.toggle('above', el.scrollTop > 2);
       board.current?.classList.toggle('more-below', below); // os três pontinhos acima do Voltar
@@ -164,6 +167,7 @@ export function useScrollCue(board: React.RefObject<HTMLElement | null>) {
     el.addEventListener('scroll', upd, { passive: true });
     const ro = new ResizeObserver(upd);
     ro.observe(el);
+    for (const k of el.children) ro.observe(k); // (a pedra pintada chega depois e muda a altura do que está dentro)
     const mo = new MutationObserver(upd); // (trocar de aba troca o conteúdo)
     mo.observe(el, { childList: true, subtree: true });
     return () => {
@@ -320,40 +324,39 @@ const M = {
   cancel: T('Cancelar', 'Cancel', 'Cancelar'),
   back: T('Voltar', 'Back', 'Volver'),
   start: T('O começo', 'The beginning', 'El comienzo'),
-  newPick: T('Novo jogo: escolha um espaço', 'New game: choose a slot', 'Nuevo juego: elige un espacio'),
-  load: T('Carregar', 'Load', 'Cargar'),
+  newPick: T('Novo jogo: escolha um espaço', 'New game: choose a slot', 'Nueva partida: elige una ranura'),
+  load: T('Carregar jogo', 'Load game', 'Cargar partida'),
+  loadBt: T('Carregar', 'Load', 'Cargar'), // (o botão do espaço)
   empty: T('Vazio', 'Empty', 'Vacío'),
-  slot: T('Espaço', 'Slot', 'Espacio'),
+  slot: T('Espaço', 'Slot', 'Ranura'),
   chapter: T('Capítulo', 'Chapter', 'Capítulo'),
-  gem: T('gema', 'gem', 'gema'),
-  gems: T('gemas', 'gems', 'gemas'),
-  noGame: T('Nenhum jogo aqui', 'No game here', 'Ningún juego aquí'),
   erase: T('Apagar', 'Delete', 'Borrar'),
-  useThis: T('Usar este', 'Use this one', 'Usar este'),
+  useThis: T('Usar este espaço', 'Use this slot', 'Usar esta ranura'),
   startHere: T('Começar aqui', 'Start here', 'Empezar aquí'),
-  askNew: T('Apagar este jogo e começar outro?', 'Delete this game and start another?', '¿Borrar este juego y empezar otro?'),
+  askLoad: T('Carregar este jogo?', 'Load this game?', '¿Cargar esta partida?'),
+  askNew: T('Apagar este jogo e começar outro?', 'Delete this game and start a new one?', '¿Borrar esta partida y empezar otra?'),
   eraseStart: T('Apagar e começar', 'Delete and start', 'Borrar y empezar'),
-  askErase: T('Apagar este jogo?', 'Delete this game?', '¿Borrar este juego?'),
+  askErase: T('Apagar este jogo?', 'Delete this game?', '¿Borrar esta partida?'),
   sure: T('Tem certeza? Não dá para desfazer.', 'Are you sure? This cannot be undone.', '¿Seguro? No se puede deshacer.'),
-  sureSub: T('O progresso, o caderno e o mapa deste espaço somem.', 'The progress, the notebook and the map of this slot will be gone.', 'El progreso, el cuaderno y el mapa de este espacio desaparecen.'),
+  sureSub: T('O progresso, o caderno e o mapa deste espaço serão apagados.', 'The progress, notebook and map in this slot will be deleted.', 'Se borrarán el progreso, el cuaderno y el mapa de esta ranura.'),
   yesErase: T('Sim, apagar', 'Yes, delete', 'Sí, borrar'),
   less: T('Menos', 'Less', 'Menos'),
   more: T('Mais', 'More', 'Más'),
   yes: T('Sim', 'Yes', 'Sí'),
   no: T('Não', 'No', 'No'),
   tAudio: T('Áudio', 'Audio', 'Audio'),
-  tImage: T('Imagem', 'Video', 'Imagen'),
+  tImage: T('Gráficos', 'Graphics', 'Gráficos'),
   tControls: T('Controles', 'Controls', 'Controles'),
   tAccess: T('Acessibilidade', 'Accessibility', 'Accesibilidad'),
   tLang: T('Idioma', 'Language', 'Idioma'),
   settings: T('Configurações', 'Settings', 'Ajustes'),
   volMaster: T('Volume geral', 'Master volume', 'Volumen general'),
   music: T('Música', 'Music', 'Música'),
-  sfx: T('Efeitos', 'Effects', 'Efectos'),
+  sfx: T('Efeitos sonoros', 'Sound effects', 'Efectos de sonido'),
   screenMode: T('Modo de tela', 'Display mode', 'Modo de pantalla'),
   window: T('Janela', 'Window', 'Ventana'),
   full: T('Tela cheia', 'Fullscreen', 'Pantalla completa'),
-  quality: T('Qualidade', 'Quality', 'Calidad'),
+  quality: T('Qualidade gráfica', 'Graphics quality', 'Calidad gráfica'),
   low: T('Baixa', 'Low', 'Baja'),
   mid: T('Média', 'Medium', 'Media'),
   high: T('Alta', 'High', 'Alta'),
@@ -363,62 +366,61 @@ const M = {
   sMid: T('Médias', 'Medium', 'Medias'),
   sHigh: T('Altas', 'High', 'Altas'),
   pixel: T('Tamanho do pixel', 'Pixel size', 'Tamaño del píxel'),
-  fine: T('Fino', 'Fine', 'Fino'),
+  fine: T('Pequeno', 'Small', 'Pequeño'),
   pMid: T('Médio', 'Medium', 'Medio'),
-  coarse: T('Grosso', 'Coarse', 'Grueso'),
+  coarse: T('Grande', 'Large', 'Grande'),
   bright: T('Brilho', 'Brightness', 'Brillo'),
-  fov: T('Campo de visão', 'Field of view', 'Campo de visión'),
-  deg: T('graus', 'degrees', 'grados'),
-  fps: T('Limitar quadros', 'Frame limit', 'Limitar fotogramas'),
-  noLimit: T('Sem limite', 'No limit', 'Sin límite'),
-  perS: T('por s', 'per s', 'por s'),
+  fov: T('Campo de visão (FOV)', 'Field of view (FOV)', 'Campo de visión (FOV)'),
+  fps: T('Limite de FPS', 'FPS limit', 'Límite de FPS'),
+  noLimit: T('Sem limite', 'Unlimited', 'Sin límite'),
+  // (o começo da aba dos controles)
+  mouseH: T('Mouse', 'Mouse', 'Ratón'),
   mouse: T('Sensibilidade do mouse', 'Mouse sensitivity', 'Sensibilidad del ratón'),
   touch: T('Sensibilidade do toque', 'Touch sensitivity', 'Sensibilidad táctil'),
-  invert: T('Inverter o eixo Y', 'Invert Y axis', 'Invertir el eje Y'),
+  invert: T('Inverter eixo Y', 'Invert Y-axis', 'Invertir eje Y'),
   vibration: T('Vibração', 'Vibration', 'Vibración'),
-  keys: T('Teclas', 'Keys', 'Teclas'),
+  keys: T('Teclado', 'Keyboard', 'Teclado'),
   // (DESIGN.md §222) o controle
   pad: T('Controle', 'Controller', 'Mando'),
   padSens: T('Sensibilidade do analógico', 'Stick sensitivity', 'Sensibilidad del stick'),
-  padInvert: T('Inverter o eixo Y do analógico', 'Invert the stick Y axis', 'Invertir el eje Y del stick'),
+  padInvert: T('Inverter eixo Y do analógico', 'Invert stick Y-axis', 'Invertir eje Y del stick'),
   padVibration: T('Vibração do controle', 'Controller vibration', 'Vibración del mando'),
-  padNote: T('Os botões (a posição vale para Xbox e PlayStation: A é o botão de baixo, o ✕):', 'The buttons (by position, for Xbox and PlayStation: A is the bottom button, ✕):', 'Los botones (por posición, para Xbox y PlayStation: A es el botón de abajo, el ✕):'),
-  pmWalk: T('Andar (apertar: correr)', 'Walk (click: run)', 'Andar (pulsar: correr)'),
+  padNote: T('Botões do controle (A = ✕ no PlayStation):', 'Controller buttons (A = ✕ on PlayStation):', 'Botones del mando (A = ✕ en PlayStation):'),
+  pmWalk: T('Andar (apertar: correr)', 'Move (press: run)', 'Moverse (pulsar: correr)'),
   pmLook: T('Olhar', 'Look', 'Mirar'),
-  pmAct: T('Agir / passar a fala', 'Act / next line', 'Actuar / pasar el diálogo'),
-  pmThrow: T('Arremessar ou recolher o dado (giz: desenhar)', 'Throw or recall the die (chalk: draw)', 'Lanzar o recoger el dado (tiza: dibujar)'),
+  pmAct: T('Interagir / avançar a fala', 'Interact / next line', 'Interactuar / avanzar el diálogo'),
+  pmThrow: T('Arremessar ou recolher o dado (giz: desenhar)', 'Throw or recall the die (chalk: draw)', 'Arrojar o recoger el dado (tiza: dibujar)'),
   pmPlace: T('Posicionar o dado (giz: apagar)', 'Place the die (chalk: erase)', 'Colocar el dado (tiza: borrar)'),
-  pmTurn: T('Girar a face', 'Turn the face', 'Girar la cara'),
-  pmSwap: T('Dado ou giz', 'Die or chalk', 'Dado o tiza'),
+  pmTurn: T('Trocar a face do dado', 'Change the die face', 'Cambiar la cara del dado'),
+  pmSwap: T('Alternar entre dado e giz', 'Switch between die and chalk', 'Alternar entre dado y tiza'),
   pmBook: T('Abrir o caderno', 'Open the notebook', 'Abrir el cuaderno'),
   pmPause: T('Pausa', 'Pause', 'Pausa'),
   pmBack: T('Voltar / sair da lousa', 'Back / leave the board', 'Volver / salir de la pizarra'),
-  pmMenus: T('Menus, caderno e lousas: escolher', 'Menus, notebook and boards: choose', 'Menús, cuaderno y pizarras: elegir'),
+  pmMenus: T('Navegar em menus, caderno e lousas', 'Navigate menus, notebook and boards', 'Navegar por menús, cuaderno y pizarras'),
   pressKey: T('Aperte uma tecla', 'Press a key', 'Pulsa una tecla'),
-  resetKeys: T('Voltar às teclas padrão', 'Restore default keys', 'Restaurar las teclas'),
+  resetKeys: T('Restaurar teclas padrão', 'Restore default keys', 'Restaurar teclas predeterminadas'),
   uiSize: T('Tamanho da interface', 'Interface size', 'Tamaño de la interfaz'),
   textSpeed: T('Velocidade do texto', 'Text speed', 'Velocidad del texto'),
   slow: T('Lenta', 'Slow', 'Lenta'),
   normal: T('Normal', 'Normal', 'Normal'),
   fast: T('Rápida', 'Fast', 'Rápida'),
-  flash: T('Reduzir tremores e clarões', 'Reduce shaking and flashes', 'Reducir temblores y destellos'),
-  motion: T('Reduzir o movimento da câmera', 'Reduce camera motion', 'Reducir el movimiento de la cámara'),
-  contrast: T('Alto contraste nos glifos', 'High-contrast glyphs', 'Alto contraste en los glifos'),
+  flash: T('Reduzir tremor de tela e clarões', 'Reduce screen shake and flashes', 'Reducir temblor de pantalla y destellos'),
+  motion: T('Reduzir movimento da câmera', 'Reduce camera motion', 'Reducir movimiento de la cámara'),
+  contrast: T('Alto contraste nos símbolos', 'High-contrast symbols', 'Alto contraste en los símbolos'),
   cross: T('Mira sempre visível', 'Always show crosshair', 'Mira siempre visible'),
-  glyphNotes: T('Minhas anotações embaixo dos símbolos', 'My notes under the symbols', 'Mis apuntes debajo de los símbolos'),
-  langNote: T('O idioma muda o caderno, os pensamentos e a interface. Os glifos não mudam.', 'The language changes the notebook, the thoughts and the interface. The glyphs do not change.', 'El idioma cambia el cuaderno, los pensamientos y la interfaz. Los glifos no cambian.'),
+  glyphNotes: T('Mostrar anotações sob os símbolos', 'Show notes under symbols', 'Mostrar apuntes bajo los símbolos'),
+  langNote: T('Muda os textos do jogo. Os símbolos das paredes são os mesmos em todos os idiomas.', 'Changes the game text. The symbols on the walls are the same in every language.', 'Cambia los textos del juego. Los símbolos de las paredes son los mismos en todos los idiomas.'),
   conquistas: T('Conquistas', 'Achievements', 'Logros'),
-  achNotice: T('Avisar conquistas', 'Achievement notices', 'Avisar logros'),
+  achNotice: T('Notificações de conquistas', 'Achievement notifications', 'Notificaciones de logros'),
   credits: T('Créditos', 'Credits', 'Créditos'),
   cont: T('Continuar', 'Continue', 'Continuar'),
-  newGame: T('Novo jogo', 'New game', 'Nuevo juego'),
-  pause: T('Pausa', 'Pause', 'Pausa'),
+  newGame: T('Novo jogo', 'New game', 'Nueva partida'),
+  pause: T('Jogo pausado', 'Paused', 'Juego en pausa'),
   notebook: T('Caderno', 'Notebook', 'Cuaderno'),
-  resetRoom: T('Reiniciar a sala', 'Restart the room', 'Reiniciar la sala'),
-  toTitle: T('Voltar à tela inicial', 'Back to the title screen', 'Volver a la pantalla de inicio'),
-  askTitle: T('Voltar à tela inicial?', 'Back to the title screen?', '¿Volver a la pantalla de inicio?'),
-  saved: T('O jogo é salvo antes.', 'The game is saved first.', 'El juego se guarda antes.'),
-  stay: T('Ficar', 'Stay', 'Quedarse'),
+  resetRoom: T('Reiniciar a sala', 'Restart room', 'Reiniciar la sala'),
+  toTitle: T('Voltar ao menu principal', 'Main menu', 'Volver al menú principal'),
+  askTitle: T('Voltar ao menu principal?', 'Return to the main menu?', '¿Volver al menú principal?'),
+  saved: T('Seu progresso será salvo.', 'Your progress will be saved.', 'Tu progreso se guardará.'),
   // (§226) instalar o jogo, no celular (o nome SENTENÇA não se traduz)
   instTitle: T('Instalar o jogo', 'Install the game', 'Instalar el juego'),
   instWhy: T(
@@ -440,7 +442,7 @@ const M = {
   cInst: T('Instrumentos', 'Instruments', 'Instrumentos'),
   cInstSrc: T('Amostras reais do soundfont FluidR3_GM (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM (CC BY 3.0)'),
   cInstList: T('violoncelo, contrabaixo, cordas, coro, vozes, harpa, celesta, glockenspiel, flauta, garrafa soprada, cravo, tímpano e sinos tubulares', 'cello, double bass, strings, choir, voices, harp, celesta, glockenspiel, flute, blown bottle, harpsichord, timpani and tubular bells', 'violonchelo, contrabajo, cuerdas, coro, voces, arpa, celesta, glockenspiel, flauta, botella soplada, clavecín, timbales y campanas tubulares'),
-  cSfx: T('Efeitos', 'Sound effects', 'Efectos'),
+  cSfx: T('Efeitos sonoros', 'Sound effects', 'Efectos de sonido'),
   cSteps: T('passos', 'footsteps', 'pasos'),
   cBall: T('bola rolando', 'rolling ball', 'bola rodando'),
   cDrops: T('gotas', 'drops', 'gotas'),
@@ -461,7 +463,7 @@ const M = {
 };
 
 // ── tábua de confirmação: uma pedra pequena; o "sim" que apaga acende em brasa, não em ouro ──
-function Confirm({ text, sub, yes, no = tx(M.cancel), onYes, onNo, snd }: { text: string; sub?: string; yes: string; no?: string; onYes: () => void; onNo: () => void; snd: UiSound }) {
+function Confirm({ text, sub, yes, tone = 'danger', no = tx(M.cancel), onYes, onNo, snd }: { text: string; sub?: string; yes: string; tone?: 'danger' | 'gold'; no?: string; onYes: () => void; onNo: () => void; snd: UiSound }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
   const board = useBoard('board', 'confirmar', ref);
@@ -475,7 +477,7 @@ function Confirm({ text, sub, yes, no = tx(M.cancel), onYes, onNo, snd }: { text
           <Plaque onClick={onNo} snd={snd} k="nao">
             {no}
           </Plaque>
-          <Plaque onClick={onYes} tone="danger" snd={snd} k="sim">
+          <Plaque onClick={onYes} tone={tone} snd={snd} k="sim">
             {yes}
           </Plaque>
         </div>
@@ -548,61 +550,59 @@ export function InstallInvite({ auto, onClose, snd }: { auto: boolean; onClose: 
 }
 
 // ── espaços de jogo ──
-const fmtTime = (s: number) => {
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  return h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
-};
-const fmtDate = (ms: number) => {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-};
-const roomLabel = (m: SlotMeta | null) => (m ? roomTitle(m.roomName).replace(/\s*·\s*/, ' - ') : tx(M.start));
+const roomLabel = (m: SlotMeta | null) => (m ? roomTitle(m.roomName).replace(/^[^·]*·\s*/, '') : tx(M.start));
 
-// cada espaço é uma FOLHA do caderno (papel = o que é do jogador): a miniatura colada com dois pedaços de fita, o nome do espaço escrito à
-// tinta (o último usado em vermelho, a rubrica do caderno) e, embaixo da folha, na pedra, as teclas
-function SlotLeaf({ s, purpose, onPlay, onAsk, onNew, snd }: { s: number; purpose: 'load' | 'new'; onPlay: (slot: number) => void; onAsk: (a: { slot: number; step: 'new' | 'erase1' }) => void; onNew: (slot: number) => void; snd: UiSound }) {
+// cada espaço é uma FOLHA do caderno (DESIGN.md §332): a foto grande de onde ele parou, colada com fita, o número numa plaquinha de pedra e as
+// gemas noutra; embaixo, o NOME do capítulo como título, a sala e as SEIS FACES do dado, que se acendem conforme se ganham (as que faltam são
+// só o buraco: nada conta o que vem). Sem hora nem data (pedido do Pedro, 29/12). A folha inteira é o botão; o último usado, na tinta vermelha
+// qual jogo é, na pergunta de confirmar: «Espaço 1: A Medida»
+const onde = (slot: number) => `${tx(M.slot)} ${slot}: ${tx(chapter(readMeta(slot)?.chapter ?? 1).title)}`;
+
+function SlotLeaf({ s, purpose, onAsk, onNew, snd }: { s: number; purpose: 'load' | 'new'; onAsk: (a: { slot: number; step: 'new' | 'load' | 'erase1' }) => void; onNew: (slot: number) => void; snd: UiSound }) {
   const leaf = useSlab<HTMLDivElement>('paper', `espaco${s}`);
   const occ = occupied(s);
   const m = readMeta(s);
   const last = s === saves.active() && occ;
+  const cap = m?.chapter ?? 1;
+  const pode = purpose === 'new' || occ;
+  const agir = () => (purpose === 'load' ? onAsk({ slot: s, step: 'load' }) : occ ? onAsk({ slot: s, step: 'new' }) : onNew(s));
   return (
     <div className={`slot-col${occ ? '' : ' empty'}${last ? ' last' : ''}`}>
-      <div ref={leaf} className="slot">
-        <div className="slot-thumb">{m?.thumb ? <img src={m.thumb} alt="" /> : <span>{occ ? '' : tx(M.empty)}</span>}</div>
-        <b>
-          {tx(M.slot)} {s}
-        </b>
-        {occ ? (
-          <ul>
-            <li>{roomLabel(m)}</li>
-            <li>
-              {tx(M.chapter)} {m?.chapter ?? 1} - {fmtTime(m?.time ?? 0)}
-            </li>
-            <li className="gems">
-              <PixelIcon name="gema" size={16} /> {m?.gems ?? 0} {m?.gems === 1 ? tx(M.gem) : tx(M.gems)}
-            </li>
-            <li className="dim">{m ? fmtDate(m.at) : ''}</li>
-          </ul>
-        ) : (
-          <ul>
-            <li className="dim">{tx(M.noGame)}</li>
-          </ul>
+      <div ref={leaf} className="slot" onClick={pode ? agir : undefined} style={pode ? { cursor: 'pointer' } : undefined}>
+        <div className="slot-thumb">
+          {m?.thumb ? <div className="slot-foto"><img src={m.thumb} alt="" /></div> : !occ && <span>{tx(purpose === 'new' ? M.newGame : M.empty)}</span>}
+          <i className="slot-n">{s}</i>
+          {!!m?.gems && (
+            <i className="slot-g">
+              <PixelIcon name="gema" size={16} /> {m.gems}
+            </i>
+          )}
+        </div>
+        {occ && (
+          <>
+            <small>
+              {tx(M.chapter)} {cap}
+            </small>
+            <b>{tx(chapter(cap).title)}</b>
+            <small className="slot-sala">{roomLabel(m)}</small>
+            <div className="slot-faces">
+              {facesDe(readFlags(s)).map(({ n, tem }) => (tem ? <img key={n} src={chipImage(n, true)} alt="" /> : <i key={n} />))}
+            </div>
+          </>
         )}
       </div>
       <div className="slot-btns">
         {purpose === 'load' ? (
           <>
-            <Plaque small tone="gold" disabled={!occ} onClick={() => onPlay(s)} snd={snd} k={`carregar${s}`}>
-              {tx(M.load)}
+            <Plaque small tone="gold" disabled={!occ} onClick={agir} snd={snd} k={`carregar${s}`}>
+              {tx(M.loadBt)}
             </Plaque>
             <Plaque small tone="plain" disabled={!occ} onClick={() => onAsk({ slot: s, step: 'erase1' })} snd={snd} k={`del${s}`}>
               {tx(M.erase)}
             </Plaque>
           </>
         ) : (
-          <Plaque small tone="gold" onClick={() => (occ ? onAsk({ slot: s, step: 'new' }) : onNew(s))} snd={snd} k={`usar${s}`}>
+          <Plaque small tone="gold" onClick={agir} snd={snd} k={`usar${s}`}>
             {occ ? tx(M.useThis) : tx(M.startHere)}
           </Plaque>
         )}
@@ -616,7 +616,7 @@ function Slots({ purpose, onBack, onPlay, onNew, snd }: { purpose: 'load' | 'new
   const ref = useRef<HTMLDivElement>(null);
   const board = useBoard('board', 'espacos', ref);
   const [, force] = useState(0);
-  const [ask, setAsk] = useState<{ slot: number; step: 'new' | 'erase1' | 'erase2' } | null>(null);
+  const [ask, setAsk] = useState<{ slot: number; step: 'new' | 'load' | 'erase1' | 'erase2' } | null>(null);
   useMenuKeys(!ask, ref, onBack, snd);
   useScrollCue(ref);
   useEffect(() => snd('uiflip'), [snd]); // as folhas saem do caderno
@@ -627,7 +627,7 @@ function Slots({ purpose, onBack, onPlay, onNew, snd }: { purpose: 'load' | 'new
         <Heading name="espacos">{purpose === 'new' ? tx(M.newPick) : tx(M.load)}</Heading>
         <div className="slots">
           {slots.map((s) => (
-            <SlotLeaf key={s} s={s} purpose={purpose} onPlay={onPlay} onAsk={setAsk} onNew={onNew} snd={snd} />
+            <SlotLeaf key={s} s={s} purpose={purpose} onAsk={setAsk} onNew={onNew} snd={snd} />
           ))}
         </div>
         <div className="row-btns">
@@ -636,8 +636,9 @@ function Slots({ purpose, onBack, onPlay, onNew, snd }: { purpose: 'load' | 'new
           </Plaque>
         </div>
       </div>
-      {ask?.step === 'new' && <Confirm text={tx(M.askNew)} sub={`${tx(M.slot)} ${ask.slot}`} yes={tx(M.eraseStart)} onYes={() => onNew(ask.slot)} onNo={() => setAsk(null)} snd={snd} />}
-      {ask?.step === 'erase1' && <Confirm text={tx(M.askErase)} sub={`${tx(M.slot)} ${ask.slot}: ${roomLabel(readMeta(ask.slot))}`} yes={tx(M.erase)} onYes={() => setAsk({ slot: ask.slot, step: 'erase2' })} onNo={() => setAsk(null)} snd={snd} />}
+      {ask?.step === 'new' && <Confirm text={tx(M.askNew)} sub={onde(ask.slot)} yes={tx(M.eraseStart)} onYes={() => onNew(ask.slot)} onNo={() => setAsk(null)} snd={snd} />}
+      {ask?.step === 'load' && <Confirm text={tx(M.askLoad)} sub={onde(ask.slot)} yes={tx(M.loadBt)} tone="gold" onYes={() => onPlay(ask.slot)} onNo={() => setAsk(null)} snd={snd} />}
+      {ask?.step === 'erase1' && <Confirm text={tx(M.askErase)} sub={onde(ask.slot)} yes={tx(M.erase)} onYes={() => setAsk({ slot: ask.slot, step: 'erase2' })} onNo={() => setAsk(null)} snd={snd} />}
       {ask?.step === 'erase2' && (
         <Confirm
           text={tx(M.sure)}
@@ -927,14 +928,14 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                   snd={snd}
                 />
                 <Adjust label={tx(M.bright)} value={c.brightness} min={-5} max={5} fmt={(v) => (v > 0 ? `+${v}` : String(v))} onChange={set('brightness')} snd={snd} />
-                <Adjust label={tx(M.fov)} value={c.fov} min={75} max={115} step={5} fmt={(v) => `${v} ${tx(M.deg)}`} onChange={set('fov')} snd={snd} />
+                <Adjust label={tx(M.fov)} value={c.fov} min={75} max={115} step={5} fmt={(v) => `${v}°`} onChange={set('fov')} snd={snd} />
                 <Choice
                   label={tx(M.fps)}
                   value={c.fpsCap}
                   options={[
                     { v: 0, label: tx(M.noLimit) },
-                    { v: 60, label: `60 ${tx(M.perS)}` },
-                    { v: 30, label: `30 ${tx(M.perS)}` },
+                    { v: 60, label: '60 FPS' },
+                    { v: 30, label: '30 FPS' },
                   ]}
                   onChange={set('fpsCap')}
                   snd={snd}
@@ -943,30 +944,11 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
             )}
             {tab === 'controles' && (
               <>
+                {!coarse && <p className="opt-h">{tx(M.mouseH)}</p>}
                 {!coarse && <Adjust label={tx(M.mouse)} value={c.mouseSens} min={1} max={10} onChange={set('mouseSens')} snd={snd} />}
-                <Adjust label={tx(M.touch)} value={c.touchSens} min={1} max={10} onChange={set('touchSens')} snd={snd} />
+                {(coarse || navigator.maxTouchPoints > 0) && <Adjust label={tx(M.touch)} value={c.touchSens} min={1} max={10} onChange={set('touchSens')} snd={snd} />}
                 <Choice label={tx(M.invert)} value={c.invertY} options={yesNo()} onChange={set('invertY')} snd={snd} />
                 {coarse && <Choice label={tx(M.vibration)} value={c.vibration} options={yesNo()} onChange={set('vibration')} snd={snd} />}
-                {/* (DESIGN.md §222) o CONTROLE: no PC sempre; no celular, quando um controle já apareceu */}
-                {(!coarse || padSeen) && (
-                  <>
-                    <p className="opt-h">{tx(M.pad)}</p>
-                    <Adjust label={tx(M.padSens)} value={c.padSens} min={1} max={10} onChange={set('padSens')} snd={snd} />
-                    <Choice label={tx(M.padInvert)} value={c.padInvertY} options={yesNo()} onChange={set('padInvertY')} snd={snd} />
-                    <Choice label={tx(M.padVibration)} value={c.padVibration} options={yesNo()} onChange={set('padVibration')} snd={snd} />
-                    <p className="opt-note">{tx(M.padNote)}</p>
-                    {PAD_MAP.map(([icons, label]) => (
-                      <div key={label.pt} className="opt padmap">
-                        <span className="opt-l">{tx(label)}</span>
-                        <span className="padmap-b">
-                          {icons.map((b) => (
-                            <PadGlyph key={b} b={b} />
-                          ))}
-                        </span>
-                      </div>
-                    ))}
-                  </>
-                )}
                 {!coarse && (
                   <>
                     <p className="opt-h">{tx(M.keys)}</p>
@@ -988,6 +970,26 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                         {tx(M.resetKeys)}
                       </Plaque>
                     </div>
+                  </>
+                )}
+                {/* (DESIGN.md §222) o CONTROLE: no PC sempre; no celular, quando um controle já apareceu */}
+                {(!coarse || padSeen) && (
+                  <>
+                    <p className="opt-h">{tx(M.pad)}</p>
+                    <Adjust label={tx(M.padSens)} value={c.padSens} min={1} max={10} onChange={set('padSens')} snd={snd} />
+                    <Choice label={tx(M.padInvert)} value={c.padInvertY} options={yesNo()} onChange={set('padInvertY')} snd={snd} />
+                    <Choice label={tx(M.padVibration)} value={c.padVibration} options={yesNo()} onChange={set('padVibration')} snd={snd} />
+                    <p className="opt-note">{tx(M.padNote)}</p>
+                    {PAD_MAP.map(([icons, label]) => (
+                      <div key={label.pt} className="opt padmap">
+                        <span className="opt-l">{tx(label)}</span>
+                        <span className="padmap-b">
+                          {icons.map((b) => (
+                            <PadGlyph key={b} b={b} />
+                          ))}
+                        </span>
+                      </div>
+                    ))}
                   </>
                 )}
               </>
@@ -1345,7 +1347,7 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
       </div>
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
       {sub === 'conquistas' && <ConquistasLista onBack={() => setSub('main')} snd={snd} />}
-      {sub === 'askTitle' && <Confirm text={tx(M.askTitle)} sub={tx(M.saved)} yes={tx(M.back)} no={tx(M.stay)} onYes={onTitle} onNo={() => setSub('main')} snd={snd} />}
+      {sub === 'askTitle' && <Confirm text={tx(M.askTitle)} sub={tx(M.saved)} yes={tx(M.back)} onYes={onTitle} onNo={() => setSub('main')} snd={snd} />}
     </div>
   );
 }

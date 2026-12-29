@@ -24,15 +24,15 @@ export const DEFAULT_KEYS: Record<Action, string> = {
   reiniciar: 'r',
 };
 export const ACTION_LABEL: Record<Action, Tx> = {
-  frente: T('Andar para a frente', 'Move forward', 'Avanzar'),
+  frente: T('Andar para frente', 'Move forward', 'Avanzar'),
   tras: T('Andar para trás', 'Move back', 'Retroceder'),
   esquerda: T('Andar para a esquerda', 'Move left', 'Moverse a la izquierda'),
   direita: T('Andar para a direita', 'Move right', 'Moverse a la derecha'),
   correr: T('Correr', 'Run', 'Correr'),
-  agir: T('Agir / recolher o dado', 'Act / recall the die', 'Actuar / recoger el dado'),
+  agir: T('Interagir / recolher o dado', 'Interact / recall the die', 'Interactuar / recoger el dado'),
   posicionar: T('Posicionar o dado', 'Place the die', 'Colocar el dado'),
   diario: T('Abrir o caderno', 'Open the notebook', 'Abrir el cuaderno'),
-  reiniciar: T('Reiniciar a sala', 'Restart the room', 'Reiniciar la sala'),
+  reiniciar: T('Reiniciar a sala', 'Restart room', 'Reiniciar la sala'),
 };
 
 export interface Config {
