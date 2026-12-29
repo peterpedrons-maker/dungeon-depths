@@ -4,6 +4,7 @@
 // - (Pedro, 28/12) a LISTA fica na tela inicial e na pausa (src/ui/Conquistas.tsx), e uma conquista nova avisa no canto da tela, num momento calmo. Na versão
 //   instalável quem avisa é a Steam (a ponte `window.steamConquista(id)`), e o aviso do jogo se cala para não vir dois.
 // - Os links de teste não ganham nada: `liga()` só é chamado num jogo que grava (scene.ts).
+import { PARCIAL } from '../demo';
 import { guarda } from './guarda';
 import MAPA from '../scene/mapa_metades.json';
 import { FECHA, REGRAS, type Feito, type Vivido } from './conquistasRegra';
@@ -35,6 +36,7 @@ const le = (): Guardado => {
 let G = le();
 const nua = (s: string) => s.replace(/^Sala \d+ · /, ''); // i18n-ok (o nome da sala é a chave dela)
 const salasTodas = (MAPA as unknown as { salas: { n?: string }[] }[]).flatMap((m) => m.salas.map((r) => r.n ?? '')).filter(Boolean);
+if (PARCIAL) salasTodas.push('—'); // (a demo e o playtest: «todas as salas» só no jogo inteiro)
 const folhasTodas = HER_PAGES.map((p) => p.id);
 
 let ligada = false;

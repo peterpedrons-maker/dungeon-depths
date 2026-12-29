@@ -19,6 +19,7 @@ import { C7_FINS, C7_LINHAS, C7_PAREDE } from './c7textos';
 import { HISTORIA4, HISTORIA4_PAREDE, HISTORIA4_TITULO, HISTORIA5, HISTORIA5_TITULO } from './c6contador';
 import { C6_LIMIAR, C6_PASSOS, C6_VARAL } from './c6textos';
 import type { Flag } from './progress';
+declare const __ATE__: number; // (o playtest: só até este capítulo; ../demo.ts)
 
 export interface ConvPart {
   id: string; // (salvo no aparelho: não mudar) também o nome do arquivo do quadro
@@ -76,6 +77,8 @@ export const CONVERSAS: Conv[] = [
     depois: 'A Placa',
     parts: [{ id: 'trib-a', sala: 'O Tribunal dos Rumores', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['igual']] }],
   },
+  ...(__ATE__ >= 2
+    ? ([
   // ── capítulo 2 ──
   {
     id: 'giz',
@@ -96,6 +99,10 @@ export const CONVERSAS: Conv[] = [
     depois: 'A Varanda',
     parts: [{ id: 'eco-a', sala: 'A Balança Grande', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['denovo']] }],
   },
+      ] as Conv[])
+    : []),
+  ...(__ATE__ >= 3
+    ? ([
   // ── capítulo 3 ──
   {
     id: 'cinzas',
@@ -116,6 +123,10 @@ export const CONVERSAS: Conv[] = [
     depois: false, // (o fim do capítulo 3: ainda não há sala depois dela)
     parts: [{ id: 'troca-a', sala: 'Todos Contra Mim', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['trocar']] }],
   },
+      ] as Conv[])
+    : []),
+  ...(__ATE__ >= 4
+    ? ([
   // ── capítulo 4: o Escrivão pede o dado e o devolve, ou espera (rooms/semnomeCena.ts): as falas dele nos dois caminhos; a palavra que escapa não se guarda ──
   {
     id: 'semnome',
@@ -166,6 +177,10 @@ export const CONVERSAS: Conv[] = [
     marco: 'deslizar',
     parts: [{ id: 'deslizar-a', sala: 'Quatro Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['seguir']] }],
   },
+      ] as Conv[])
+    : []),
+  ...(__ATE__ >= 5
+    ? ([
   // ── capítulo 5: na beira do lago, depois da nota dela (rooms/notaCena.ts) ──
   {
     id: 'nota',
@@ -202,6 +217,10 @@ export const CONVERSAS: Conv[] = [
     marco: 'atravessar',
     parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }],
   },
+      ] as Conv[])
+    : []),
+  ...(__ATE__ >= 6
+    ? ([
   // ── capítulo 6: a 4ª história dele, na mesma praça (docs/cap6/historia4.md, seção 10): as três linhas dele e o que ficou na parede ──
   {
     id: 'conto4',
@@ -256,6 +275,10 @@ export const CONVERSAS: Conv[] = [
     marco: 'cap6',
     parts: [{ id: 'silencio-a', sala: 'Vinte Passos', falas: C6_PASSOS.dado }, { id: 'silencio-b', sala: 'Vinte Passos', falas: [C6_PASSOS.linha] }],
   },
+      ] as Conv[])
+    : []),
+  ...(__ATE__ >= 7
+    ? ([
   // ── capítulo 7 (docs/cap7/textos.md §7): a sentença inteira, a linha que ficou por ele, e o que disse cada final já visto (entram pelos marcos: scene.ts `onMilestone` e, os finais, ao recarregar) ──
   { id: 'veredito-a', cap: 7, lugar: 'O Juiz', depois: false, marco: 'juiz7', parts: [{ id: 'veredito-a', sala: 'O Juiz', falas: C7_LINHAS }] },
   { id: 'veredito-b', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'parede7', parts: [{ id: 'veredito-b', sala: 'A Parede Lisa', falas: [C7_PAREDE.frase] }] },
@@ -263,6 +286,8 @@ export const CONVERSAS: Conv[] = [
   { id: 'fim-nao', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimnao', parts: [{ id: 'fim-nao', sala: '—', falas: [[...C7_PAREDE.frase, 'atravessar'], C7_FINS.nao.dado!] }] },
   { id: 'fim-denovo', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimdenovo', parts: [{ id: 'fim-denovo', sala: '—', falas: [[...C7_PAREDE.frase, 'denovo'], C7_FINS.denovo.dado!, ...C7_FINS.denovo.poco!] }] },
   { id: 'fim-lancar', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimlancar', parts: [{ id: 'fim-lancar', sala: '—', falas: [C7_PAREDE.ordem] }] },
+      ] as Conv[])
+    : []),
 ];
 
 // «Sala 4 · O Fio de Fogo» → «O Fio de Fogo»

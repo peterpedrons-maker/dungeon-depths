@@ -79,6 +79,7 @@ do jogo à vista ajuda.
    3 a 5 dias úteis (mandar com 7 de folga). **No 1º jogo da conta, chaves só 3 semanas depois de criar o número do jogo.**
    **As chaves:** de graça. Antes da venda, só as «Release State Override» (no geral até 2.500 no total; **nunca** se vendem); as normais só abrem no lançamento (até 5.000 de saída). Sorteio com 100 chaves ou mais pede
    uma oferta igual para quem usa a Steam. **Curator Connect:** cópias direto para curadores, sem chave (até 100 curadores, 5 cópias cada), com a página «em breve» no ar.
+   **Quanto do jogo vai (29/12, pergunta do Pedro):** só até o **capítulo 3**; o resto não está no arquivo (`DESIGN.md` §337). A Steam não diz quanto um playtest deve ter; há jogos que dão só o começo.
    **Pronto (29/12):** o playtest monta com `monta.mjs --playtest` e já tem «Relatar um problema» na pausa e na tela inicial (`DESIGN.md` §335). Faltam o número dele na Steam e o webhook do Pedro.
    **As conquistas** entram de uma vez, na aba «Bulk Import/Export»: `node tools/conquistas_steam.mjs <pasta>` faz as duas planilhas e os 78 ícones; arrastar tudo junto, conferir e «Save imported data».
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
@@ -117,6 +118,9 @@ próprio, mas nada pode dizer que foram feitos sem IA. Não é preciso separar c
 ## 5. A demo e o Next Fest
 
 - **O Next Fest de fevereiro de 2027 foi cancelado.** O próximo é de **14 a 21 de junho de 2027**. Cada jogo participa de um só, e só antes de lançar.
+  Inscrição até **25 de abril** (23h59 no horário do Pacífico); a demo e a página para revisão até 10 de maio; o próximo é em outubro, sem data. O jogo só pode sair **depois** do festival.
+- **Quando lançar (o Pedro perguntou em 29/12 se não é melhor uma época vazia):** não há época vazia (cerca de 1.000 jogos por mês na Steam). O festival não é o lançamento: é uma vitrine de graça para juntar lista de desejos.
+  A página vai ao ar o quanto antes, e os meses até lá servem para isso. O lançamento é depois, longe das grandes promoções (a de verão: 24 de junho a 8 de julho). **A data é do Pedro.**
 - Exige a página no ar e uma demo pública. A demo vai para revisão até **24/05** (ou **10/05**, para a imprensa jogar antes).
 - A demo já existe (o capítulo 1): falta a versão instalável dela.
 

@@ -45,6 +45,8 @@ import { config, configStore, keyName } from './story/config';
 import type { IconName } from './ui/PixelIcon';
 import { T, tx, useLang, type Tx } from './i18n';
 import { DEMO } from './demo';
+import { PLAYTEST } from './instalado';
+import { R as RELATO } from './ui/Relato';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
 
@@ -54,8 +56,10 @@ if (CONTO) {
   const h = Number(new URLSearchParams(location.search).get('h'));
   contoStore.set({ prova: true, n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
 }
-const pegaFilme = () => import('./ui/conto/FilmeScreen');
-const pegaFinal = () => import('./ui/final/FinalScreen');
+declare const __ATE__: number; // (o playtest vai só até este capítulo, sem os filmes e os finais de depois: demo.ts)
+const NADA = async () => ({ default: () => null }) as never;
+const pegaFilme: () => Promise<typeof import('./ui/conto/FilmeScreen')> = __ATE__ >= 4 ? () => import('./ui/conto/FilmeScreen') : NADA;
+const pegaFinal: () => Promise<typeof import('./ui/final/FinalScreen')> = __ATE__ >= 7 ? () => import('./ui/final/FinalScreen') : NADA;
 const FilmeScreen = lazy(pegaFilme); // (as histórias do Contador, cap. 4)
 const FinalScreen = lazy(pegaFinal); // (depois do último plano de um final: o cartão, os créditos, o último glifo; docs/cap7/textos.md §5.6)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
@@ -942,8 +946,8 @@ export default function App() {
         <div className={chCard ? 'done over-card' : 'done'}>
           {/* a tábua de pedra do kit (DESIGN.md §155) */}
           <DemoEnd
-            title={tx(DEMO ? A.demoThanks : complete.segue ? (complete.cap === 6 ? A.contTitle7 : complete.cap === 5 ? A.contTitle6 : A.contTitle) : A.demoEnd)}
-            text={complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}
+            title={tx(PLAYTEST && !complete.segue ? RELATO.fim : DEMO ? A.demoThanks : complete.segue ? (complete.cap === 6 ? A.contTitle7 : complete.cap === 5 ? A.contTitle6 : A.contTitle) : A.demoEnd)}
+            text={tx(PLAYTEST && !complete.segue ? RELATO.fimTexto : complete.gem ? A.gemFound : A.gemsLeft)}
             credits={tx(A.credits)}
             toTitle={tx(A.toTitle)}
             onCredits={() => setCredits(true)}

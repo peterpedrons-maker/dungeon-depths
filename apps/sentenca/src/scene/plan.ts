@@ -10,13 +10,14 @@ import PLANTA6 from './planta_cap6.json'; // (a do capítulo 6, por `planta_cap6
 import PLANTA7 from './planta_cap7.json'; // (a do capítulo 7, por `planta_cap7.py`, só com ?cap7=1)
 import type { DoorSide, EntrySide } from './kit';
 import { DEMO } from '../demo';
+declare const __ATE__: number; // (o playtest: só até este capítulo; ../demo.ts)
 
 const Q = new URLSearchParams(location.search);
 // o mundo pela planta nova (o padrão desde o passo 3 do §73); ?planta=0 volta à fila antiga (para comparar)
 // O CAPÍTULO 2 (DESIGN.md §123): as salas dele vêm depois do Tribunal. PUBLICADO desde 08/12 (DESIGN.md §182): é o padrão, sem chave na URL
 // (antes só com ?cap2=1, que continua valendo e não muda nada). Só para teste, ?cap2=0 volta ao jogo antigo: o fim no capítulo 1, sem o duro.
 // (A VERSÃO DEMO, DESIGN.md §224: `npm run build:demo`; só o capítulo 1, na versão dura, e nenhuma chave da URL abre outra coisa)
-export const CAP2 = DEMO ? false : Q.get('cap2') !== '0';
+export const CAP2 = DEMO || __ATE__ < 2 ? false : Q.get('cap2') !== '0';
 // (DESIGN.md §159) AS LEIS L2 E L3 da régua nova (docs/DIFICULDADE.md): nenhuma dica de mecânica, e o erro reseta a sala (`ctx.recusa`); com
 // elas, o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal, §163). O PADRÃO desde 08/12 (§182), junto com o capítulo 2; com ?cap2=0
 // (o jogo antigo, só para teste) desliga, menos se vier também ?duro=1.
@@ -24,20 +25,20 @@ export const DURO = DEMO ? true : CAP2 || Q.has('duro');
 // O CAPÍTULO 3 (DESIGN.md §191; a planta em docs/cap3/planta.md): PUBLICADO desde 15/12 (pedido do Pedro): é o padrão, sem chave na URL (antes só
 // com ?cap3=1, que continua valendo e não muda nada). A porta da Balança Grande leva à descida «Até a Rocha» e às salas do capítulo. Só para teste,
 // ?cap3=0 volta ao jogo de antes: o capítulo 2 acabando na tela de fim da demonstração.
-export const CAP3 = DEMO ? false : CAP2 && Q.get('cap3') !== '0';
+export const CAP3 = DEMO || __ATE__ < 3 ? false : CAP2 && Q.get('cap3') !== '0';
 // O CAPÍTULO 4 (DESIGN.md §240; a planta aprovada em docs/cap4/planta.md): PUBLICADO desde 23/12 (pedido do Pedro; DESIGN.md §280): é o padrão, sem
 // chave na URL (antes só com ?cap4=1, que continua valendo e não muda nada). A METADE B do mundo (§234, engine/constants.ts) tem as 17 salas dele, e
 // a viagem do fim do capítulo 3 chega na s1. Só para teste, ?cap4=0 volta ao jogo de antes: o capítulo 3 acabando na tela de fim.
-export const CAP4 = DEMO ? false : CAP3 && Q.get('cap4') !== '0';
+export const CAP4 = DEMO || __ATE__ < 4 ? false : CAP3 && Q.get('cap4') !== '0';
 // OS CAPÍTULOS 5, 6 E 7: PUBLICADOS desde 26/12 (pedido do Pedro: «vai fazendo tudo até ficar pronto»; DESIGN.md §308): são o padrão, sem chave na URL
 // (`?cap5=1`, `?cap6=1` e `?cap7=1` continuam valendo e não mudam nada). Só para teste, `?cap5=0`, `?cap6=0` e `?cap7=0` voltam ao jogo que acaba no
 // capítulo anterior, com a tela «Continua no capítulo...» dele.
 // O 5 (docs/cap5/planta.md): as salas entram na metade B, depois da s17 do capítulo 4; entra-se pelo portão do cais, em «Os Que Ficaram»
-export const CAP5 = DEMO ? false : CAP4 && Q.get('cap5') !== '0';
+export const CAP5 = DEMO || __ATE__ < 5 ? false : CAP4 && Q.get('cap5') !== '0';
 // O 6 (docs/cap6/planta.md): entra-se pelo portão PEQUENO, no fundo do abismo (rooms/c5abismo.ts)
-export const CAP6 = DEMO ? false : CAP5 && Q.get('cap6') !== '0';
+export const CAP6 = DEMO || __ATE__ < 6 ? false : CAP5 && Q.get('cap6') !== '0';
 // O 7 (docs/cap7/planta.md): entra-se pela porta da luz, na última sala do 6
-export const CAP7 = DEMO ? false : CAP6 && Q.get('cap7') !== '0';
+export const CAP7 = DEMO || __ATE__ < 7 ? false : CAP6 && Q.get('cap7') !== '0';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,

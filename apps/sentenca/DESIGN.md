@@ -32,7 +32,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103; **o jogo instalável §334**, **relatar um problema (playtest) §335**; **a bateria do jogo ligado e a memória §336**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
+| publicação e estatísticas | §89, §103; **o jogo instalável §334**, **relatar um problema (playtest) §335**; **a bateria do jogo ligado e a memória §336**; **o playtest que vai só até um capítulo §337**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -14543,3 +14543,17 @@ nem o código dela (`__PLAYTEST__`, no `vite.config.ts`; o `verify_instalavel.mj
 
 **O fim da demo leva ao jogo completo:** a tela de agradecimento ganhou o botão «Adicionar à lista de desejos» (a frase que contava os capítulos que faltam saiu, 29/12: o Pedro achou desnecessária, e o tamanho do jogo é surpresa), que também está na tela inicial da demo. Abre a
 página do jogo na Steam; só aparece quando a demo é montada com o número do jogo (`steamAppId` em `instalavel/package.json`, que o `monta.mjs --demo` passa como `loja`).
+
+## 337. O playtest não leva o jogo inteiro (29/12, pergunta do Pedro)
+
+«E não tem como fazer esse playtest de uma forma um pouco mais controlada, para o jogador não receber o jogo inteiro, por exemplo?» Tem:
+
+- **`node instalavel/monta.mjs --playtest --ate N`** monta o jogo só até o capítulo N (sem dizer, **3**). O resto **não está no arquivo**: as salas, os finais e os filmes do Contador não entram no
+  pacote, e o plugin `semDepois` (`vite.config.ts`) tira o que sobrava em dados (a planta, a metade de baixo do mapa, os nomes, os autos, as perguntas, os quadros do caderno). Os sons e as palavras do dicionário
+  (sem tradução) continuam lá, e a lista de conquistas também: não contam a história.
+- **`__ATE__`** é o número, trocado na montagem (`src/demo.ts`); no jogo normal é 7 e nada muda. A **demo** passou a usar o mesmo corte, com 1: antes, os nomes das salas e as cenas finais ficavam escritos dentro dela.
+- **As notas de onde está cada gema** (`where`, em `gems.ts`) saem de todo pacote instalado, o do jogo completo também: eram soluções, e o jogo nunca as lia.
+- **O fim:** depois do cartão do último capítulo, «Fim deste teste», com «Contar o que achei» (a mesma janela do §335, já em «Ideia»).
+- **Só abre na conta convidada:** com o número do playtest na Steam, a janela confere o convite, e uma pasta copiada não abre (`instalavel/principal.cjs`). Por conferir com a Steam de verdade.
+- **As rodadas:** abrir o capítulo 4 depois é mandar outra montagem com `--ate 4`; a Steam atualiza sozinha, e o salvo continua.
+- **Confere:** `verify_instalavel.mjs` procura no pacote cada sala, final e filme que não devia estar lá; `instalado_teste.mjs --so ate` abre um salvo da última sala do capítulo 3.

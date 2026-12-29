@@ -33,8 +33,20 @@ if (APP_ID)
   } catch {
     steam = null; // sem a Steam aberta, o jogo roda igual (as conquistas ficam no salvamento e vão na próxima vez)
   }
+// o playtest só abre pela Steam, na conta de quem foi convidado: uma pasta copiada não roda
+const convidado = () => {
+  try {
+    return !!steam?.apps.isSubscribedApp(APP_ID);
+  } catch {
+    return false;
+  }
+};
 
 app.whenReady().then(() => {
+  if (PK.playtest && APP_ID && !convidado()) {
+    dialog.showErrorBox('SENTENÇA', 'Este teste abre pela Steam, na conta que foi convidada.\n\nThis test runs through Steam, on the invited account.\n\nEsta prueba se abre desde Steam, con la cuenta invitada.');
+    return app.exit(0);
+  }
   let jogo;
   try {
     jogo = cofre.abre(JOGO);

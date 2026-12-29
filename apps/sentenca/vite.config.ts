@@ -104,12 +104,51 @@ const FORA_DA_DEMO = /\/src\/(scene\/rooms\/(c2|c3|cap\d|lab|vitrine|juiz|traile
 
 // O INSTALÁVEL (instalavel/monta.mjs): o jogo inteiro (`--mode steam`) ou a demo (`--mode demo` com SENTENCA_INSTALADO=1)
 const instalado = (mode: string) => mode === "steam" || (mode === "demo" && !!process.env.SENTENCA_INSTALADO);
+// ATÉ QUE CAPÍTULO vai o pacote (o playtest: `monta.mjs --playtest --ate 3`; DESIGN.md §337): o que é dos capítulos de depois sai dele
+// (a demo é o caso 1). As salas saem por `CAPn` (scene/plan.ts); os finais, os filmes e as conversas, por `__ATE__`; e o `semDepois` tira os nomes.
+const DEMO_ = process.argv.includes("demo");
+const ATE = DEMO_ ? 1 : Math.min(7, Math.max(1, Number(process.env.SENTENCA_ATE) || 7));
+const DEPOIS = ATE < 7 ? new RegExp(`/src/(scene/rooms|story)/(${[2, 3, 4, 5, 6, 7].filter((n) => n > ATE).map((n) => `c${n}`).join("|")})[^/]*\\.ts$`) : null;
+// O QUE SOBRA EM DADOS dos capítulos de depois: as plantas, o mapa, os nomes de sala, os títulos dos autos, as perguntas e as pegadas; e, em todo pacote
+// instalado, as notas de onde está cada gema (`where`, que o jogo nunca lê)
+const semDepois = (instala: boolean): Plugin => {
+  const nomes = new Set<string>();
+  for (const n of [2, 3, 4, 5, 6, 7]) if (n > ATE) for (const s of JSON.parse(readFileSync(new URL(`./src/scene/planta_cap${n}.json`, import.meta.url), "utf8")).salas) nomes.add(s.n);
+  const linha = (l: string) => {
+    const m = /^\s*(?:(['"])(.+?)\1|([\p{L}\d]+)):/u.exec(l);
+    return (m && nomes.has(m[2] ?? m[3])) || (/^\s*\{ id: 'q\d+'/.test(l) && nomes.has(/room: '([^']+)'/.exec(l)?.[1] ?? ""));
+  };
+  return {
+    name: "sem-depois",
+    enforce: "pre",
+    transform(code, id) {
+      const f = id.replace(/\\/g, "/").split("?")[0];
+      if (instala && f.endsWith("/src/story/gems.ts")) return { code: code.replace(/where: '(?:[^'\\]|\\.)*'/g, "where: ''"), map: null };
+      if (!nomes.size) return;
+      const p = /\/src\/scene\/planta_cap(\d)\.json$/.exec(f);
+      if (p && +p[1] > ATE) return { code: JSON.stringify({ salas: +p[1] === 7 ? [{ n: "" }, { n: "" }, { n: "" }] : [] }), map: null };
+      if (f.endsWith("/src/scene/mapa_metades.json")) {
+        const d = JSON.parse(code) as { salas: { k: string; n: string }[]; paths: { a: string; b: string }[] }[];
+        const fora = new Set(d.flatMap((m) => m.salas.filter((s) => nomes.has(s.n)).map((s) => s.k)));
+        return { code: JSON.stringify(d.map((m) => ({ ...m, salas: m.salas.filter((s) => !fora.has(s.k)), paths: m.paths.filter((c) => !fora.has(c.a) && !fora.has(c.b)) }))), map: null };
+      }
+      if (f.endsWith("/src/scene/pe.json")) return { code: JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(code)).filter(([k]) => !nomes.has(k)))), map: null };
+      if (/\/src\/(story\/(roomnames|autos|quiz)|scene\/velas)\.ts$/.test(f)) return { code: code.split("\n").filter((l) => !linha(l)).join("\n"), map: null };
+    },
+    // as chaves que o código de antes ainda compara (nunca se mostram): o mesmo nome troca-se em toda parte por um que não diz nada
+    renderChunk(code) {
+      let r = code;
+      [...nomes].forEach((n, i) => n.includes(" ") && (r = r.replace(new RegExp(`(?<![\\p{L}])${n}(?![\\p{L}])`, "gu"), `x${i}`)));
+      return r === code ? null : { code: r, map: null };
+    },
+  };
+};
 export default defineConfig(({ mode }) => ({
   // Servido em https://<user>.github.io/dungeon-depths/sentenca/ no GitHub Pages (a demo, na raiz do Vercel).
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
-  plugins: instalado(mode) ? [semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
-  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)), __PLAYTEST__: JSON.stringify(!!process.env.SENTENCA_PLAYTEST && mode !== "production") },
+  plugins: instalado(mode) ? [semDepois(true), semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [semDepois(false), react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
+  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)), __PLAYTEST__: JSON.stringify(!!process.env.SENTENCA_PLAYTEST && mode !== "production"), __ATE__: String(ATE) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
   // teste e as vitrines usam são marcados «sem efeito ao carregar», para saírem inteiros quando nada deles é usado)
@@ -129,7 +168,7 @@ export default defineConfig(({ mode }) => ({
             outDir: "dist-steam",
             rolldownOptions: {
               optimization: { inlineConst: { mode: "all" as const, pass: 3 } },
-              treeshake: { moduleSideEffects: (id: string) => (FORA_DO_INSTALADO.test(id.replace(/\\/g, "/")) ? false : undefined) },
+              treeshake: { moduleSideEffects: (id: string) => (FORA_DO_INSTALADO.test(id.replace(/\\/g, "/")) || DEPOIS?.test(id.replace(/\\/g, "/")) ? false : undefined) },
             },
           },
         }

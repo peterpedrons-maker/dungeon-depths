@@ -10,6 +10,10 @@ import { Choice, Heading, Plaque, useBoard, useMenuKeys, type UiSound } from './
 declare const __PLAYTEST__: boolean;
 const TEXTOS = () => ({
   abre: T('Relatar um problema', 'Report a problem', 'Informar de un problema'),
+  fim: T('Fim deste teste', 'End of this test', 'Fin de esta prueba'), // (a tela do fim, no playtest que vai só até um capítulo)
+  fimTexto: T('Obrigado por testar SENTENÇA. Conte o que achou.', 'Thank you for testing SENTENÇA. Tell us what you thought.', 'Gracias por probar SENTENÇA. Cuéntanos qué te pareció.'),
+  fimConta: T('Contar o que achei', 'Tell you what I thought', 'Contar qué me pareció'),
+  fimDica: T('Do que você gostou, e do que não gostou?', 'What did you like, and what not?', '¿Qué te gustó y qué no?'),
   tipo: T('Sobre', 'About', 'Sobre'),
   erro: T('Erro', 'Bug', 'Error'),
   preso: T('Fiquei preso', "I'm stuck", 'Me atasqué'),
@@ -35,12 +39,12 @@ const TEXTOS = () => ({
 });
 export const R = __PLAYTEST__ ? TEXTOS() : (null as never as ReturnType<typeof TEXTOS>);
 
-export function RelatoTela({ onBack, naTelaInicial, snd }: { onBack: () => void; naTelaInicial: boolean; snd: UiSound }) {
+export function RelatoTela({ onBack, naTelaInicial, snd, sobre = 'erro' }: { onBack: () => void; naTelaInicial: boolean; snd: UiSound; sobre?: RelatoTipo }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const board = useBoard('board', 'relato', ref);
-  const [tipo, setTipo] = useState<RelatoTipo>('erro');
+  const [tipo, setTipo] = useState<RelatoTipo>(sobre);
   const [texto, setTexto] = useState('');
   const [img, setImg] = useState<string | null>(null);
   const [comFoto, setComFoto] = useState(true);
@@ -76,7 +80,7 @@ export function RelatoTela({ onBack, naTelaInicial, snd }: { onBack: () => void;
   return (
     <div className="mnu-veil top">
       <div ref={board} className="board relato">
-        <Heading name="relato">{tx(R.abre)}</Heading>
+        <Heading name="relato">{tx(sobre === 'ideia' ? R.fimConta : R.abre)}</Heading>
         {fim ? (
           <>
             <p className="board-q">{tx(R[fim])}</p>
@@ -100,8 +104,8 @@ export function RelatoTela({ onBack, naTelaInicial, snd }: { onBack: () => void;
               data-nav
               value={texto}
               maxLength={RELATO_MAX}
-              placeholder={tx(R.dica)}
-              aria-label={tx(R.dica)}
+              placeholder={tx(sobre === 'ideia' ? R.fimDica : R.dica)}
+              aria-label={tx(sobre === 'ideia' ? R.fimDica : R.dica)}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => e.key !== 'Escape' && e.key !== 'Tab' && e.stopPropagation()}
               onClick={abreTeclado}

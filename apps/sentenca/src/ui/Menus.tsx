@@ -1313,11 +1313,20 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
 export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, keep, active, snd }: { title: string; text: string; credits: string; toTitle: string; onCredits: () => void; onTitle: () => void; keep?: { label: string; go: () => void }; active: boolean; snd: UiSound }) {
   const ref = useRef<HTMLDivElement>(null);
   const board = useBoard('board', 'fim-demo', ref);
-  useMenuKeys(active, ref, keep?.go ?? null, snd);
+  const [conta, setConta] = useState(false); // (o playtest que acaba num capítulo: DESIGN.md §337)
+  useMenuKeys(active && !conta, ref, keep?.go ?? null, snd);
+  if (PLAYTEST && conta) return <RelatoTela sobre="ideia" naTelaInicial={false} onBack={() => setConta(false)} snd={snd} />;
   return (
     <div ref={board} className="board board-s board-q-b done-b">
       <Heading name="fim-demo">{title}</Heading>
       <p className="board-sub">{text}</p>
+      {PLAYTEST && !keep && (
+        <div className="row-btns">
+          <Plaque onClick={() => setConta(true)} snd={snd} k="fim-conta">
+            {tx(RELATO.fimConta)}
+          </Plaque>
+        </div>
+      )}
       {DEMO && temLoja() && (
         <div className="row-btns">
           <Plaque onClick={abreLoja} snd={snd} k="fim-desejos">

@@ -4,3 +4,7 @@
 // O Vite troca `import.meta.env.MODE` pelo texto do modo na hora do build: no jogo normal isto é `false` e os ramos da demo somem do pacote;
 // na demo é `true` e os dos outros capítulos somem (o Rollup corta as importações que ficam sem uso).
 export const DEMO = import.meta.env.MODE === 'demo';
+// ATÉ QUE CAPÍTULO (DESIGN.md §337): o playtest leva só o começo do jogo (`node instalavel/monta.mjs --playtest --ate 3`); no jogo normal, 7. O Vite troca
+// `__ATE__` pelo número, e as salas dos capítulos de depois saem do pacote, como na demo.
+declare const __ATE__: number;
+export const PARCIAL = __ATE__ < 7;

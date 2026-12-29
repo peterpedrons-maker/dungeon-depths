@@ -1,5 +1,6 @@
 // MONTA O JOGO INSTALÁVEL (docs/STEAM.md §3): node instalavel/monta.mjs [--demo] [--playtest] [--so-jogo] [--plataformas win32,linux]
 //   (`--demo`: só o capítulo 1, em `instalavel/fora-demo/`, com o nome e a pasta de salvos dela)
+//   (`--ate N`: o playtest vai só até o capítulo N; sem dizer, 3. O resto não está no arquivo)
 //   (`--playtest`: com «Relatar um problema»; o endereço do canal vem de SENTENCA_CORREIO, NUNCA de um arquivo do projeto; com `--demo`, só o capítulo 1)
 //   1. `vite build --mode steam`; 2. o jogo inteiro no `jogo.dat` (cofre.cjs); 3. o verificador do pacote; 4. o Electron de cada plataforma em
 //   `instalavel/fora/`. Antes, uma vez: `npm install` dentro de `instalavel/`.
@@ -14,6 +15,9 @@ const RAIZ = path.dirname(AQUI);
 const DEMO = process.argv.includes('--demo');
 const PLAYTEST = process.argv.includes('--playtest');
 const FORA = path.join(AQUI, PLAYTEST ? 'fora-playtest' : DEMO ? 'fora-demo' : 'fora');
+// até que capítulo vai o pacote (o playtest: 3, se não se disser outro com `--ate`; o jogo inteiro nunca vai num playtest sem pedir `--ate 7`)
+const ATE = DEMO ? 1 : PLAYTEST ? Number(process.argv.includes('--ate') ? process.argv[process.argv.indexOf('--ate') + 1] : 3) : 7;
+if (!(ATE >= 1 && ATE <= 7)) throw new Error('--ate: de 1 a 7');
 const CORREIO = PLAYTEST ? (process.env.SENTENCA_CORREIO ?? '') : '';
 if (CORREIO && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(CORREIO)) throw new Error('SENTENCA_CORREIO não parece um webhook do Discord'); // (sem o mostrar)
 if (PLAYTEST && !CORREIO) console.log('AVISO: sem SENTENCA_CORREIO, os relatos só ficam guardados no computador de quem joga');
@@ -24,7 +28,12 @@ const require = createRequire(import.meta.url);
 const cofre = require('./cofre.cjs');
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
 
-execFileSync('npx', ['vite', 'build', '--mode', DEMO ? 'demo' : 'steam', '--logLevel', 'error'], { cwd: RAIZ, env: { ...process.env, SENTENCA_INSTALADO: '1', SENTENCA_PLAYTEST: PLAYTEST ? '1' : '' }, stdio: 'inherit', shell: process.platform === 'win32' });
+execFileSync('npx', ['vite', 'build', '--mode', DEMO ? 'demo' : 'steam', '--logLevel', 'error'], { cwd: RAIZ, env: { ...process.env, SENTENCA_INSTALADO: '1', SENTENCA_PLAYTEST: PLAYTEST ? '1' : '', SENTENCA_ATE: String(ATE) }, stdio: 'inherit', shell: process.platform === 'win32' });
+
+// os quadros do caderno de conversas que este pacote não tem (os capítulos de depois)
+const conversas = readFileSync(path.join(RAIZ, 'src/story/conversas.ts'), 'utf8').split(/\n(?=  \{)/);
+const DEPOIS = new Set(conversas.flatMap((c) => (Number(/cap: (\d)/.exec(c)?.[1] ?? 0) > ATE ? [...c.matchAll(/\{ id: '([^']+)'/g)].map((m) => m[1]) : [])));
+const quadroDeDepois = (p) => p.startsWith('conversas/') && DEPOIS.has(path.basename(p, '.png'));
 
 // o que é só do site não vai
 const SITE = /^(sw\.js|manifest\.webmanifest|og\.jpg|icons\/|audio\/CREDITS\.txt)/;
@@ -33,7 +42,7 @@ const arquivos = readdirSync(D, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => path.join(e.parentPath, e.name))
   .map((f) => [path.relative(D, f).split(path.sep).join('/'), f])
-  .filter(([p]) => !SITE.test(p))
+  .filter(([p]) => !SITE.test(p) && !quadroDeDepois(p))
   .map(([p, f]) => [p, readFileSync(f)]);
 if (CORREIO) arquivos.push(['correio.json', Buffer.from(JSON.stringify({ url: CORREIO }))]);
 
@@ -112,4 +121,4 @@ if (!process.argv.includes('--so-jogo')) {
     console.log('pronto:', path.relative(RAIZ, saida));
   }
 }
-execFileSync('node', [path.join(RAIZ, 'tools/verify_instalavel.mjs'), '--ja', ...(PLAYTEST ? ['--playtest'] : DEMO ? ['--demo'] : [])], { stdio: 'inherit' });
+execFileSync('node', [path.join(RAIZ, 'tools/verify_instalavel.mjs'), '--ja', ...(PLAYTEST ? ['--playtest'] : DEMO ? ['--demo'] : []), `--ate=${ATE}`], { stdio: 'inherit' });

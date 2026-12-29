@@ -80,7 +80,7 @@ const PROVAS = [
 for (const [nome, sala, prova] of PROVAS) tem(4, nome, prova.test(SALAS[sala] ?? ''));
 
 // ── publicado: sem chave na URL (e fora da demo) ──
-tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1)', /export const CAP4 = DEMO \? false : CAP3 && Q\.get\('cap4'\) !== '0'/.test(le('scene/plan.ts')));
+tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1)', /export const CAP4 = DEMO \|\| __ATE__ < 4 \? false : CAP3 && Q\.get\('cap4'\) !== '0'/.test(le('scene/plan.ts')));
 
 // ── o capítulo 5 (docs/cap5/planta.md §7), ainda atrás de `?cap5=1`: a sala que já está na planta tem de trazer a parte dela (senão falha); o que é de sala
 // ainda não feita sai como «falta fazer». Quando ele for publicado (`CAP5` sem chave), tudo aqui passa a ser obrigatório. Cada linha: a sala dona (pelo nome da

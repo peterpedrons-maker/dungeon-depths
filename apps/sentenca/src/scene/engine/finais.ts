@@ -116,12 +116,13 @@ export type Final = (cx: FinaisCtx, palco: Palco) => Generator<undefined | void 
 const LONGE = new THREE.Vector3(0, 4000, 0);
 const tela = new THREE.Vector3();
 const MARCO: Record<FimId, Flag> = { conf: 'fimconf', nao: 'fimnao', denovo: 'fimdenovo', lancar: 'fimlancar' };
-const TODOS: Record<FimId, () => Promise<{ default: Final }>> = {
+declare const __ATE__: number; // (o playtest vai sem os finais: ../../demo.ts)
+const TODOS = (__ATE__ < 7 ? {} : {
   conf: () => import('../finais/conf'),
   nao: () => import('../finais/nao'),
   denovo: () => import('../finais/denovo'),
   lancar: () => import('../finais/lancar'),
-};
+}) as Record<FimId, () => Promise<{ default: Final }>>;
 
 export function createFinais(cx: FinaisCtx) {
   let F: null | { id: FimId; planos: Plano[]; i: number; t: number; pensou: boolean; montadas: Room[]; q: Quadro; quer: null | { i: number; ate: number; para: boolean } } = null; // `quer`: o plano para onde saltar, assim que estiver pronto
@@ -242,7 +243,7 @@ export function createFinais(cx: FinaisCtx) {
   const aq = criaAquecedor(placa);
   const aquece = (o: Obra) => aq.aquece(o.palco.grupo, () => o.pressa);
   function* comum(o: Obra): Passo<void> {
-    const m = yield* chega(import('../finais/lugares'));
+    const m = yield* chega(__ATE__ < 7 ? Promise.reject(new Error('fora')) : import('../finais/lugares'));
     if (!m) return void (o.falhou = true);
     o.onde = 'juiz';
     yield* o.palco.comum('juiz', () => m.lugarJuiz(o.palco));

@@ -41,6 +41,18 @@ const lex = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../src/st
 const pares = lex.filter((w) => w.pt && w.en && acha(new RegExp(`id:.${w.id}.[^{}]{0,40}pt:.${w.pt.replace(/[^\p{L} ]/gu, '.')}`, 'gu')).length);
 ok(!pares.length, 'o dicionário vai sem as traduções', pares.map((w) => w.id));
 
+// o que é dos capítulos de depois (o playtest e a demo): nem sala, nem filme, nem final
+const ATE = Number(process.argv.find((a) => a.startsWith('--ate='))?.slice(6) ?? (process.argv.includes('--demo') ? 1 : PLAYTEST ? 3 : 7));
+if (ATE < 7) {
+  const ler = (f) => readFileSync(path.resolve(import.meta.dirname, '../src', f), 'utf8');
+  const depois = [2, 3, 4, 5, 6, 7].filter((n) => n > ATE).flatMap((n) => JSON.parse(ler(`scene/planta_cap${n}.json`)).salas.map((s) => s.n));
+  const js = texto.map(([, t]) => t).join('\n');
+  const vazou = depois.filter((n) => n.includes(' ') && js.includes(n));
+  ok(!vazou.length, `até o capítulo ${ATE}: nenhuma sala de depois (${depois.length} procuradas)`, vazou);
+  const pecas = [ATE < 4 ? /FilmeScreen/g : null, /FinalScreen/g].filter(Boolean).flatMap(acha);
+  ok(!pecas.length && !lista.some((p) => /FilmeScreen|FinalScreen|fim-(conf|nao|denovo|lancar)|veredito-/.test(p)), `até o capítulo ${ATE}: nenhum final${ATE < 4 ? ' nem filme' : ''}`, pecas);
+}
+
 const relata = acha(/Relatar um problema/g).length > 0;
 ok(PLAYTEST ? relata : !relata && !lista.includes('correio.json'), PLAYTEST ? 'o playtest tem o «Relatar um problema»' : 'nada do «Relatar um problema» nem do endereço dele (isso é só do playtest)');
 if (PLAYTEST && !lista.includes('correio.json')) console.log('! sem o endereço do canal: os relatos ficam no computador de quem joga');

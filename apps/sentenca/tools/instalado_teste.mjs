@@ -1,4 +1,4 @@
-// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato`).
+// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato|ate`).
 // janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo e sai; fim: entra num
 // salvo do capítulo 7. Cada parte
 // é um processo com a pasta dela (podem rodar juntas, duas de cada vez). Sem `--so`, uma atrás da outra.
@@ -22,7 +22,7 @@ let canal = ''; // (o canal de mentira da parte `relato`)
 const abre = async () => {
   const el = await _electron.launch({
     executablePath: path.join(AQUI, 'node_modules/electron/dist/electron'),
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, so === 'relato' ? 'fora-playtest/app' : DEMO ? 'fora-demo/app' : 'fora/app')],
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, so === 'relato' || so === 'ate' ? 'fora-playtest/app' : DEMO ? 'fora-demo/app' : 'fora/app')],
     env: { ...process.env, SENTENCA_PASTA: pasta, SENTENCA_CORREIO: canal, ...(DEMO ? { SENTENCA_LOJA: '999' } : {}) },
     timeout: 60000,
   });
@@ -141,6 +141,29 @@ if ((!so && !DEMO) || so === 'fim') {
   await j.el.evaluate(({ BrowserWindow }) => setTimeout(() => BrowserWindow.getAllWindows()[0].close(), 50));
   ok(await fechou, 'fecha no X');
   ok(meta().time > antes && meta().chapter === 7, `e o jogo ficou gravado: ${meta().roomName}, ${antes} → ${meta().time} s`);
+}
+// (só com `--so ate`, e a mesma montagem do playtest) um salvo da última sala do capítulo 3: ela existe, e o jogo grava
+if (so === 'ate') {
+  planta({
+    ...LEVE,
+    'mdd-slot': '1',
+    'mdd-slot1-meta': JSON.stringify({ room: 60, roomName: 'Sala 61 · Todos Contra Mim', x: 0, z: -3, feet: 0, yaw: 0, solvedHere: false, bonus: [], gems: 0, time: 100, chapter: 3, duro: true, done: [], metade: 0, fora: [], face: 1, at: 1 }),
+    'mdd-slot1-progress': JSON.stringify({ flags: Object.fromEntries(['intro', 'caiu', 'dado', 'caderno', 'cap1', 'peso', 'eco', 'cap2', 'giz'].map((m) => [m, true])), burned: {} }),
+    'mdd-slot1-diary': JSON.stringify({ gems: [], rooms: ['Sala 61 · Todos Contra Mim'], strokes: [], stamps: [], pages: [] }),
+  });
+  const j = await abre();
+  await j.bt('Continuar').waitFor({ timeout: 90000 });
+  await j.p.waitForTimeout(1500);
+  await j.bt('Continuar').click();
+  ok(await j.p.waitForFunction(() => !!document.querySelector('.facechip'), null, { timeout: 80000 }).then(() => true, () => false), 'entra na última sala do capítulo 3');
+  await j.p.waitForTimeout(3000);
+  await j.foto('ate');
+  semErro(j);
+  const fechou = j.el.waitForEvent('close', { timeout: 20000 }).then(() => true, () => false);
+  await j.el.evaluate(({ BrowserWindow }) => setTimeout(() => BrowserWindow.getAllWindows()[0].close(), 50));
+  ok(await fechou, 'fecha no X');
+  const m = JSON.parse(dados()['mdd-slot1-meta'] ?? '{}');
+  ok(m.time > 100 && /Todos Contra Mim/.test(m.roomName), `e ficou gravado: ${m.roomName}, ${m.time} s`);
 }
 // (só com `--so relato`, e a montagem de `node instalavel/monta.mjs --playtest --so-jogo`) o jogador relata um problema, e ele chega ao canal
 if (so === 'relato') {
