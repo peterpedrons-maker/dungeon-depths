@@ -1,7 +1,7 @@
 #!/bin/bash
 # OS CINCO VÍDEOS CURTOS DO TEXTO DA PÁGINA («Sobre este jogo»). A Steam aceita MP4 ali, até 12 s, e pede 1170 px de largura e cor BT.709
 # (partner.steamgames.com/doc/store/page/assets, lido em 29/12). Sem som. As cenas são gravadas só para isto: NENHUMA aparece no trailer (Pedro, 29/12).
-# Gravar: TLANG=pt TRAILER_OUT=<pasta>/pt/ FPS=30 TW=1920 TH=1080 node tools/trailer/steam/grava_loja.mjs <plano>   (planos_loja.mjs; os palpites, nos 3 idiomas)
+# Gravar: TLANG=pt TRAILER_OUT=<pasta>/pt/ FPS=30 TW=1920 TH=1080 node tools/trailer/steam/grava_loja.mjs <plano>   (planos_loja.mjs; os palpites e o erro, nos 3 idiomas)
 # Montar: bash tools/loja/videos_texto.sh <pasta> loja/videos          (junto sai a versão em GIF, 520 px, em loja/videos/gif: a reserva, se o painel recusar um MP4)
 P=$1; S=$2; mkdir -p "$S/gif"
 vid() { # nome qualidade cores-do-gif clipe:começo:duração …
@@ -14,6 +14,8 @@ vid() { # nome qualidade cores-do-gif clipe:começo:duração …
   ffmpeg -y -loglevel error "${e[@]}" -filter_complex "${f},fps=10,scale=520:-2:flags=area,split[a][b];[a]palettegen=max_colors=$k:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" "$S/gif/$n.gif"
   echo "$n: mp4 $(($(stat -c %s "$S/$n.mp4") / 1024)) KB, gif $(($(stat -c %s "$S/gif/$n.gif") / 1024)) KB"
 }
-vid 1_parede 22 40 pt/clips/loja_parede:0.2:4.4 &
-for l in pt en es; do vid 2_palpites_$l 21 40 $l/clips/loja_palpites:0:4 & done
+wait
+wait
+for l in pt en es; do vid 4_erro_$l 25 28 $l/clips/loja_erro:0:6.2 & done
+wait
 wait
