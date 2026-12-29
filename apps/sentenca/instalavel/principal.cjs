@@ -7,7 +7,8 @@ const { abre } = require('./salvos.cjs');
 
 // (`jogo.dat` fica ao lado do programa, fora do `app.asar`; nos testes, na pasta de cima)
 const JOGO = app.isPackaged ? path.join(process.resourcesPath, 'jogo.dat') : path.join(__dirname, '../jogo.dat');
-const APP_ID = Number(process.env.SENTENCA_APPID) || require('./package.json').steamAppId || 0; // (0: ainda sem número na Steam)
+const PK = require('./package.json');
+const APP_ID = Number(process.env.SENTENCA_APPID) || PK.steamAppId || 0; // (0: ainda sem número na Steam)
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 // (nada de abrir as ferramentas de desenvolvedor pela linha de comando no jogo de quem joga)
@@ -19,7 +20,7 @@ app.commandLine.appendSwitch('no-proxy-server');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu'); // (notebook com duas placas de vídeo: a mais forte)
 // (a pasta dos salvos, sem cedilha: é o caminho que a Steam Cloud sincroniza)
-app.setPath('userData', process.env.SENTENCA_PASTA && !app.isPackaged ? process.env.SENTENCA_PASTA : path.join(app.getPath('appData'), /-demo$/.test(require('./package.json').name) ? 'SentencaDemo' : 'Sentenca'));
+app.setPath('userData', process.env.SENTENCA_PASTA && !app.isPackaged ? process.env.SENTENCA_PASTA : path.join(app.getPath('appData'), PK.pasta || 'Sentenca'));
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
 let steam = null;
@@ -46,7 +47,7 @@ app.whenReady().then(() => {
   // o jogo só lê o que está no cofre: nada vem de fora
   protocol.handle('jogo', (req) => {
     const u = new URL(req.url);
-    const r = u.host === 'app' ? jogo.le(u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1))) : null;
+    const r = u.host === 'app' && u.pathname !== '/correio.json' ? jogo.le(u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1))) : null;
     if (!r) return new Response('', { status: 404 });
     return new Response(r.dados, { headers: { 'content-type': r.tipo, 'content-length': String(r.dados.length), 'cache-control': 'no-cache' } });
   });
@@ -87,6 +88,12 @@ app.whenReady().then(() => {
   });
   ipcMain.on('tela', (_e, cheia) => w.setFullScreen(!!cheia));
   ipcMain.on('tela:qual', (e) => (e.returnValue = w.isFullScreen()));
+  // (só no playtest) «Relatar um problema»: o endereço do canal vai dentro do cofre, e só o correio.cjs fala com ele
+  if (PK.playtest) {
+    const url = (!app.isPackaged && process.env.SENTENCA_CORREIO) || JSON.parse(jogo.le('correio.json')?.dados.toString('utf8') ?? '{}').url || '';
+    const correio = require('./correio.cjs').abre({ pasta: app.getPath('userData'), url });
+    ipcMain.handle('relato', (_e, r) => correio.poe(r));
+  }
   let saindo = false;
   w.on('close', () => (saindo = true));
   for (const [ev, cheia] of [['enter-full-screen', true], ['leave-full-screen', false]])

@@ -69,7 +69,11 @@ if (modo === '--colhe') {
   writeFileSync(ARQ, JSON.stringify(salvos));
   console.log(`FIM ${salvos.length} salvos`);
 } else {
-  const meus = JSON.parse(readFileSync(ARQ, 'utf8')).filter((s, j) => j % +n === +k && (!so || s.pedida.includes(so)));
+  // (FEITAS=<registros de antes, separados por vírgula>: pula as salas que já passaram, para continuar uma bateria parada no meio)
+  const feitas = (process.env.FEITAS ?? '').split(',').filter(Boolean).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^✓ (.+) \(\d+ s\)$/gm)].map((m) => m[1]));
+  const meus = JSON.parse(readFileSync(ARQ, 'utf8'))
+    .filter((s) => (!so || s.pedida.includes(so)) && !feitas.includes(JSON.parse(s.d['mdd-slot1-meta']).roomName))
+    .filter((_s, j) => j % +n === +k);
   let ruins = 0;
   for (const s of meus) {
     const m = JSON.parse(s.d['mdd-slot1-meta']), t0 = Date.now(), ruim = [];

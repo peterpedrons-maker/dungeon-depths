@@ -323,6 +323,19 @@
 .credits-t dl > div { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: calc(var(--kp) * 6); padding: 2px 0; }
 .credits-t .cred-n { margin: 6px 0; }
 
+/* ── relatar um problema (só no playtest: ui/Relato.tsx) ── */
+.relato { width: min(calc(620px * var(--ui)), 94vw); }
+.relato textarea { display: block; box-sizing: border-box; width: 100%; height: calc(120px * var(--ui)); min-height: 84px; margin: calc(var(--kp) * 3) 0; padding: calc(var(--kp) * 4); resize: none;
+  background: #0e0b12; color: #e8dfc8; border: var(--kp) solid #3b3444; font: inherit; font-size: var(--fm); line-height: 1.4; user-select: text; }
+.relato textarea:focus { outline: none; border-color: #ffd36b; }
+.relato textarea::placeholder { color: #857b8c; }
+.relato-foto { display: flex; align-items: center; gap: calc(var(--kp) * 5); margin-top: calc(var(--kp) * 5); }
+.relato-foto .opt { flex: 1; }
+.relato-foto img { height: calc(68px * var(--ui)); border: var(--kp) solid #3b3444; image-rendering: auto; }
+.relato-foto img.fora { opacity: 0.25; }
+.relato .board-sub { margin: calc(var(--kp) * 4) 0 0; }
+@media (max-height: 620px) { .relato textarea { height: 84px; } .relato-foto { margin-top: 0; } .relato-foto img { height: 54px; } .relato .row-btns { margin-top: calc(var(--kp) * 3); } }
+
 /* ── o dado salvando (DESIGN.md §115): o dado 2D dando pulinhos sobre o sulco que a luz enche; entra e sai em degraus ── */
 .saving { position: absolute; right: 16px; top: 12px; z-index: 18; pointer-events: none; animation: saving 2.4s steps(1) forwards;
   filter: drop-shadow(2px 2px 0 rgba(5, 4, 10, 0.8)); }

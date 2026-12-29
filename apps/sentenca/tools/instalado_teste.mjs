@@ -1,4 +1,4 @@
-// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim`).
+// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato`).
 // janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo e sai; fim: entra num
 // salvo do capítulo 7. Cada parte
 // é um processo com a pasta dela (podem rodar juntas, duas de cada vez). Sem `--so`, uma atrás da outra.
@@ -10,16 +10,19 @@ import path from 'node:path';
 const { _electron } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AQUI = path.resolve(import.meta.dirname, '../instalavel');
 const fotos = process.argv.includes('--fotos') ? process.argv[process.argv.indexOf('--fotos') + 1] : '';
+const LINGUA = process.argv.includes('--lingua') ? process.argv[process.argv.indexOf('--lingua') + 1] : 'pt';
 let erros = 0;
 const t0 = Date.now();
 const ok = (c, t) => (console.log(`${c ? '✓' : '✗'} ${((Date.now() - t0) / 1000).toFixed(0)}s ${t}`), c || erros++);
 const pasta = process.argv.includes('--pasta') ? process.argv[process.argv.indexOf('--pasta') + 1] : mkdtempSync(path.join(tmpdir(), 'sentenca-'));
 const ARQ = path.join(pasta, 'salvos/sentenca.json');
+const so = process.argv.includes('--so') ? process.argv[process.argv.indexOf('--so') + 1] : '';
+let canal = ''; // (o canal de mentira da parte `relato`)
 const abre = async () => {
   const el = await _electron.launch({
     executablePath: path.join(AQUI, 'node_modules/electron/dist/electron'),
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, 'fora/app')],
-    env: { ...process.env, SENTENCA_PASTA: pasta },
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, so === 'relato' ? 'fora-playtest/app' : 'fora/app')],
+    env: { ...process.env, SENTENCA_PASTA: pasta, SENTENCA_CORREIO: canal },
     timeout: 60000,
   });
   const p = await el.firstWindow();
@@ -33,7 +36,6 @@ const abre = async () => {
 };
 const dados = () => (existsSync(ARQ) ? JSON.parse(readFileSync(ARQ, 'utf8')).dados : {});
 
-const so = process.argv.includes('--so') ? process.argv[process.argv.indexOf('--so') + 1] : '';
 const janela = (j, f) => j.el.evaluate(({ BrowserWindow }, k) => (k === 'F11' ? BrowserWindow.getAllWindows()[0].webContents.sendInputEvent({ type: 'keyDown', keyCode: 'F11' }) : BrowserWindow.getAllWindows()[0].isFullScreen()), f);
 const cfg = (j) => j.p.evaluate(() => JSON.parse(localStorage.getItem('mdd-config-v1') ?? '{}'));
 const semErro = (j) => ok(!j.falhas.length, 'nenhum erro' + (j.falhas.length ? ': ' + j.falhas.slice(0, 4).join(' | ') : ''));
@@ -128,6 +130,56 @@ if (!so || so === 'fim') {
   await j.el.evaluate(({ BrowserWindow }) => setTimeout(() => BrowserWindow.getAllWindows()[0].close(), 50));
   ok(await fechou, 'fecha no X');
   ok(meta().time > antes && meta().chapter === 7, `e o jogo ficou gravado: ${meta().roomName}, ${antes} → ${meta().time} s`);
+}
+// (só com `--so relato`, e a montagem de `node instalavel/monta.mjs --playtest --so-jogo`) o jogador relata um problema, e ele chega ao canal
+if (so === 'relato') {
+  const { createServer } = await import('node:http');
+  const veio = [];
+  const srv = createServer(async (q, r) => {
+    const f = await new Request('http://x/', { method: 'POST', headers: q.headers, body: q, duplex: 'half' }).formData();
+    veio.push({ j: JSON.parse(f.get('payload_json')), foto: f.get('files[0]') && Buffer.from(await f.get('files[0]').arrayBuffer()) });
+    r.writeHead(204).end();
+  });
+  await new Promise((f) => srv.listen(0, '127.0.0.1', f));
+  canal = `http://127.0.0.1:${srv.address().port}/`;
+  planta({
+    'mdd-config-v1': JSON.stringify({ lang: LINGUA, langChosen: true, quality: 'baixa', shadows: 'desligadas', fullscreen: true }),
+    'mdd-slot': '1',
+    'mdd-slot1-meta': JSON.stringify({ room: 2, roomName: 'Sala 3 · A Lousa', x: 0, z: 3, feet: 0, yaw: 0, solvedHere: false, bonus: [], gems: 0, time: 700, chapter: 1, duro: true, done: [], metade: 0, fora: [], face: 1, at: 1 }),
+    'mdd-slot1-progress': JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true }, burned: {} }),
+  });
+  const j = await abre();
+  const t = { pt: ['Continuar', 'Relatar um problema', 'Enviar', 'Relato enviado'], en: ['Continue', 'Report a problem', 'Send', 'Report sent'], es: ['Continuar', 'Informar de un problema', 'Enviar', 'Informe enviado'] }[LINGUA];
+  await j.bt(t[0]).waitFor({ timeout: 90000 });
+  await j.p.waitForTimeout(1500);
+  await j.foto('r0_inicial');
+  await j.bt(t[0]).click();
+  await j.p.waitForFunction(() => !!document.querySelector('.facechip'), null, { timeout: 60000 }).catch(() => {});
+  await j.p.waitForTimeout(5000);
+  await j.p.keyboard.press('Escape');
+  await j.bt(t[1]).waitFor({ timeout: 20000 });
+  await j.foto('r1_pausa');
+  await j.bt(t[1]).click();
+  await j.p.waitForSelector('.relato textarea');
+  ok(await j.bt(t[2]).isDisabled(), 'sem texto, não há o que enviar');
+  const frase = 'A lousa WASD não acendeu (jJ, g, m, 1-6).';
+  await j.p.keyboard.type(frase);
+  ok((await j.p.inputValue('.relato textarea')) === frase, 'o texto sai como foi escrito, sem o jogo pegar as teclas');
+  ok(await j.p.waitForSelector('.relato-foto img', { timeout: 20000 }).then(() => true, () => false), 'com a foto da tela');
+  await j.p.waitForTimeout(600);
+  await j.foto('r2_escrito');
+  await j.bt(t[2]).click();
+  ok(await j.p.waitForFunction((x) => document.querySelector('.relato')?.innerText.includes(x), t[3], { timeout: 20000 }).then(() => true, () => false), 'o jogador vê que foi enviado');
+  await j.foto('r3_enviado');
+  semErro(j); // (antes do pedido barrado de propósito, ali embaixo)
+  const e = veio[0]?.j.embeds[0];
+  const sala = JSON.parse(dados()['mdd-slot1-meta'] ?? '{}').roomName; // (a pausa salva: é onde o jogador está)
+  ok(e?.description === frase && sala && e.fields[0].value.startsWith(sala) && e.fields[0].value.includes('cap. 1'), `chegou ao canal: ${e?.fields.map((f) => f.name + ' = ' + f.value).join(' | ')}`);
+  ok(veio[0]?.foto?.length > 5000, `a foto chegou (${Math.round((veio[0]?.foto?.length ?? 0) / 1000)} KB)`);
+  if (fotos && veio[0]?.foto) writeFileSync(path.join(fotos, 'r4_foto_que_chega.jpg'), veio[0].foto);
+  ok((await j.p.evaluate((u) => fetch(u).then(() => 'foi', () => 'barrado'), canal)) === 'barrado' && (await j.p.evaluate(() => fetch('jogo://app/correio.json').then((r) => r.status))) === 404, 'a página continua sem internet e não alcança o endereço do canal');
+  await j.el.close();
+  srv.close();
 }
 console.log(erros ? `${erros} FALHA(S)` : 'TUDO CERTO');
 process.exit(erros ? 1 : 0);

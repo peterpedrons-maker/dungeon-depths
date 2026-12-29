@@ -32,7 +32,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103; **o jogo instalável §334**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
+| publicação e estatísticas | §89, §103; **o jogo instalável §334**, **relatar um problema (playtest) §335**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -14508,3 +14508,15 @@ O jogo passa a ter uma versão de computador, em Windows e Linux, sem navegador 
 - **Se a parte do desenho cair** (placa de vídeo, memória), a janela volta sozinha à tela inicial com tudo salvo; à quarta queda em dois minutos, fecha.
 - **As conquistas:** com a Steam aberta, a janela oferece `steamConquista`, e o aviso é o da Steam; sem ela, o aviso é o do jogo.
 - **As licenças** dos instrumentos, modelos e bibliotecas vão no `LICENCAS.txt`, ao lado do programa.
+
+## 335. Relatar um problema (29/12, pedido do Pedro)
+
+O Pedro quer que quem testa o jogo consiga contar um defeito de dentro dele, e que isso chegue ao Discord dele. Existe **só na versão de playtest**; o jogo vendido, a demo e o site não têm nem a janela
+nem o código dela (`__PLAYTEST__`, no `vite.config.ts`; o `verify_instalavel.mjs` confere).
+
+- **Na tela** (`src/ui/Relato.tsx`): «Relatar um problema» na pausa e na tela inicial. O tipo (erro, fiquei preso, texto, ideia), o texto livre e a foto do jogo como estava, sem o menu por cima, que o
+  jogador vê e pode tirar. Escrito ali mesmo: o que vai junto (o ponto do jogo, a versão, os dados do computador) e o que não vai (o nome, o caderno). Com o controle, escreve-se no teclado da tela.
+- **O envio** (`instalavel/correio.cjs`): a página do jogo continua sem internet; ela entrega o relato à janela, e só a janela fala com o canal. Sem rede, o relato fica num arquivo (`relatos/`) e vai
+  sozinho depois, de minuto em minuto ou na próxima vez que o jogo abrir. No máximo 20 por dia e 30 à espera; ninguém é chamado no canal, escreva o jogador o que escrever (`allowed_mentions`).
+- **O endereço do canal é segredo:** vem de `SENTENCA_CORREIO` na hora de montar, vai dentro do cofre, e a página não o alcança. Nunca num arquivo do projeto (o `verify_correio.mjs` procura). Como todo
+  segredo que viaja com um programa, alguém muito dedicado o acharia: por isso ele só serve para escrever num canal privado, e troca-se no Discord em um minuto se alguém abusar.

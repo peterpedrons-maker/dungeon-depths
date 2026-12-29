@@ -1,5 +1,7 @@
 // O LAÇO: o quadro (frame), o laço que o chama (loop), o guarda das cenas (DESIGN.md §144), o erro guardado e a sala vizinha só quando se vê (§106).
 // Saiu do scene.ts (DESIGN.md §146); o estado do motor chega pelo contexto (cx). Caminho quente: nada de alocar por quadro aqui.
+import { PLAYTEST } from '../../instalado';
+import { foto } from '../../story/relato';
 import * as THREE from 'three';
 import { FACES } from '../../faces';
 import type { DieState, AltarPhase, Room } from '../types';
@@ -1219,6 +1221,7 @@ export function createFrame(cx: FrameCtx) {
     }
     stillYaw = cx.yaw;
     stillPitch = cx.pitch;
+    if (PLAYTEST && foto.tira) foto.tira(canvas); // (a foto do «Relatar um problema», logo depois de desenhar)
     if (cx.thumbWant) {
       const pt = performance.now();
       captureThumb(); // (logo depois de desenhar: a imagem ainda está no canvas)

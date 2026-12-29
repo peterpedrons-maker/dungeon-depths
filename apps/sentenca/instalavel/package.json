@@ -9,6 +9,7 @@
   "main": "principal.cjs",
   "steamAppId": 0,
   "steamDemoAppId": 0,
+  "steamPlaytestAppId": 0,
   "dependencies": {
     "steamworks.js": "0.4.0"
   },

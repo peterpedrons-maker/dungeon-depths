@@ -109,7 +109,7 @@ export default defineConfig(({ mode }) => ({
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
   plugins: instalado(mode) ? [semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
-  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)) },
+  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)), __PLAYTEST__: JSON.stringify(!!process.env.SENTENCA_PLAYTEST && mode !== "production") },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
   // teste e as vitrines usam são marcados «sem efeito ao carregar», para saírem inteiros quando nada deles é usado)

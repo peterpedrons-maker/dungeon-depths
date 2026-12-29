@@ -1,5 +1,6 @@
 import { fsEnabled, setWantFull, standalone } from '../fullscreen';
-import { sairDoJogo, STEAM } from '../instalado';
+import { PLAYTEST, sairDoJogo, STEAM } from '../instalado';
+import { R as RELATO, RelatoTela } from './Relato';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -80,7 +81,7 @@ export function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement |
         const inside = !!el && !!root.current?.contains(el);
         if (b === 'up' || b === 'down' || b === 'left' || b === 'right') synthKey(b === 'up' ? 'ArrowUp' : b === 'down' ? 'ArrowDown' : b === 'left' ? 'ArrowLeft' : 'ArrowRight', 'keydown', inside ? el : document.body);
         else if (b === 'a') {
-          if (inside && el instanceof HTMLButtonElement && !el.disabled) el.click();
+          if (inside && ((el instanceof HTMLButtonElement && !el.disabled) || el instanceof HTMLTextAreaElement)) el.click();
           else if (!inside) root.current?.querySelector<HTMLElement>('[data-nav]:not(:disabled)')?.focus();
         } else if (b === 'b' || b === 'menu') synthKey('Escape', 'keydown', document.body);
         else if (b === 'lb' || b === 'rb') {
@@ -117,6 +118,7 @@ export function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement |
       const dir = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 0;
       if (!dir || !root.current) return;
       const el = document.activeElement as HTMLElement | null;
+      if (el instanceof HTMLTextAreaElement) return; // (escrevendo: as setas são do texto)
       // dentro de um ajuste (setas laterais mudam o valor): deixa o ajuste cuidar
       if (el?.dataset.adjust && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
       const items = [...root.current.querySelectorAll<HTMLElement>('[data-nav]:not(:disabled)')];
@@ -749,7 +751,7 @@ function Chip({ on, off, label, onPick }: { on: boolean; off?: boolean; label: s
     </button>
   );
 }
-function Choice<T extends string | number | boolean>({ label, value, options, onChange, snd }: { label: string; value: T; options: { v: T; label: string; off?: boolean }[]; onChange: (v: T) => void; snd: UiSound }) {
+export function Choice<T extends string | number | boolean>({ label, value, options, onChange, snd }: { label: string; value: T; options: { v: T; label: string; off?: boolean }[]; onChange: (v: T) => void; snd: UiSound }) {
   return (
     <div className="opt">
       <span className="opt-l">{label}</span>
@@ -1160,7 +1162,7 @@ const continueSlot = (): number | null => {
   return best;
 };
 
-type Sub = 'main' | 'load' | 'new' | 'settings' | 'conquistas' | 'credits' | 'askTitle';
+type Sub = 'main' | 'relato' | 'load' | 'new' | 'settings' | 'conquistas' | 'credits' | 'askTitle';
 
 // ── TELA INICIAL ──
 // O que a tela inicial pede ao motor (o dado caído, o olho, as transições; scene.ts)
@@ -1239,6 +1241,11 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
                 {tx(M.conquistas)}
               </Rune>
             )}
+            {PLAYTEST && (
+              <Rune onClick={() => setSub('relato')} snd={snd} onFocus={focusLook(null)}>
+                {tx(RELATO.abre)}
+              </Rune>
+            )}
             <Rune onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
               {tx(M.credits)}
             </Rune>
@@ -1255,6 +1262,7 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
       {sub === 'conquistas' && <ConquistasLista onBack={() => setSub('main')} snd={snd} />}
       {sub === 'credits' && <Credits roll onBack={() => setSub('main')} snd={snd} />}
+      {PLAYTEST && sub === 'relato' && <RelatoTela naTelaInicial onBack={() => setSub('main')} snd={snd} />}
       {invite && sub === 'main' && !leaving && <InstallInvite auto onClose={() => setInvite(false)} snd={snd} />}
     </div>
   );
@@ -1360,6 +1368,11 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
           <Rune onClick={onResetRoom} snd={snd}>
             {tx(M.resetRoom)}
           </Rune>
+          {PLAYTEST && (
+            <Rune onClick={() => setSub('relato')} snd={snd}>
+              {tx(RELATO.abre)}
+            </Rune>
+          )}
           <Rune onClick={() => setSub('askTitle')} snd={snd}>
             {tx(M.toTitle)}
           </Rune>
@@ -1367,6 +1380,7 @@ export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, sn
       </div>
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
       {sub === 'conquistas' && <ConquistasLista onBack={() => setSub('main')} snd={snd} />}
+      {PLAYTEST && sub === 'relato' && <RelatoTela naTelaInicial={false} onBack={() => setSub('main')} snd={snd} />}
       {sub === 'askTitle' && <Confirm text={tx(M.askTitle)} sub={tx(M.saved)} yes={tx(M.back)} onYes={onTitle} onNo={() => setSub('main')} snd={snd} />}
     </div>
   );

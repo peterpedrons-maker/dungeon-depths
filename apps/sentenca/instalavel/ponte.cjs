@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('instalado', {
   tela: (cheia) => ipcRenderer.send('tela', !!cheia),
   telaCheia: () => ipcRenderer.sendSync('tela:qual'),
   aoMudarTela: (f) => ipcRenderer.on('tela', (_e, c) => f(c)),
+  relata: (r) => ipcRenderer.invoke('relato', r),
   aoFalhar: (f) => ipcRenderer.on('salvos:falha', (_e, sim) => f(!!sim)),
   idioma: () => ipcRenderer.sendSync('idioma'),
   sair: () => ipcRenderer.send('sair'),
