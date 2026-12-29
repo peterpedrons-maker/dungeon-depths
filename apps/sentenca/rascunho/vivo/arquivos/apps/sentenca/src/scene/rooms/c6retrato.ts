@@ -200,7 +200,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     const aqui = ctx.here() && !ctx.paused();
     const em = aqui && naLaje(q.x, q.z, 0.28) && Math.abs(pes - cabY) < 0.5; // (0,28 e não 0,3: encostado à parede do fundo ele fica a 0,3 certos, e a laje não subia, §341)
     if (!cabVai) {
-      if (!em) cabArma = 0;
+      if (aqui && !em) cabArma = 0; // (na pausa não: ao voltar dela, em cima da laje parada, ela descia sozinha)
       else if (cabArma >= 0 && (cabArma += dt) > EL.arma) cabVai = cabY < y1 - 0.01 ? 1 : -1;
       // (vem buscar quem espera no outro andar, à boca do poço)
       if (!cabVai && aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > (y0 + y1) / 2 ? 1 : -1;
@@ -226,6 +226,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     // (o jogo salvo no meio da viagem: antes do 1º quadro da sala, a laje vai para a altura dos pés que o salvo traz)
     if (!acordou && feet > y0 + 0.3 && naLaje(x, z)) {
       cabY = Math.min(y1, feet);
+      cabArma = cabY > y1 - 0.01 ? -1 : 0; // (quem carrega o jogo lá no alto espera como quem acabou de subir: ela não desce sozinha)
       poeCab();
     }
     if (x < X0) return naLaje(x, z) ? cabY : x < px0 + W || feet > (y0 + y1) / 2 ? y1 : y0;

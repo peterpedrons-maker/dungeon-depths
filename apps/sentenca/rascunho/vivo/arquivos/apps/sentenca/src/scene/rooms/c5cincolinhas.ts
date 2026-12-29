@@ -565,7 +565,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       const pes = ctx.feetY();
       const em = aqui && naLaje(q.x, q.z, 0.28) && Math.abs(pes - cabY) < 0.5; // (0,28: ver c6retrato.ts)
       if (!cabVai) {
-        if (!em) cabArma = 0;
+        if (aqui && !em) cabArma = 0; // (na pausa não: ver c6retrato.ts)
         else if (cabArma >= 0 && (cabArma += dt) > 0.9) cabVai = cabY < PC.alto - 0.01 ? 1 : -1;
         const espera = aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && ctx.flag('cap5');
         if (!cabVai && espera && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > PC.alto / 2 ? 1 : -1;
