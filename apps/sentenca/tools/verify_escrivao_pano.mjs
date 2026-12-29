@@ -44,7 +44,7 @@ export async function carrega(raiz, qual = 'src/scene/scribeRig.ts') {
   navegador(raiz);
   const dir = mkdtempSync(join(tmpdir(), 'escrivao-'));
   const b = await rolldown({ input: join(raiz, qual), platform: 'browser', logLevel: 'silent' });
-  const cod = (await b.generate({ format: 'esm' })).output[0].code.replaceAll('import.meta.env', '({"BASE_URL":"http://x/","DEV":false,"MODE":"test"})');
+  const cod = (await b.generate({ format: 'esm' })).output[0].code.replaceAll('import.meta.env', '({"BASE_URL":"http://x/","DEV":false,"MODE":"test"})').replace(/\b__(INSTALADO|PLAYTEST|MODELOS)__\b/g, 'false').replace(/\b__VERSAO__\b/g, '"teste"'); // (as marcas que o vite põe na montagem)
   writeFileSync(join(dir, 'rig.mjs'), cod);
   const m = await import(pathToFileURL(join(dir, 'rig.mjs')).href);
   rmSync(dir, { recursive: true, force: true });
