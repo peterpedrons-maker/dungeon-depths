@@ -1294,20 +1294,10 @@ async function s16() {
   ok(await ate(() => window.__c5cinco().cabine === 0, null, 90000), 's16: o elevador desce para buscar quem espera embaixo');
 }
 const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6, bocaseca: s7, comlicenca: s8, bemencerado: s9, quemvemla: s11, parapeito: s12, abismo: s13, cinzafria: s14, quasesemsom: s15, cincolinhas: s16 };
-if (SO) await FAZ[SO]();
-else {
-  await Promise.all([s1(), s2()]);
-  await s3();
-  await Promise.all([s5(), s6()]);
-  await s7();
-  await s8();
-  await s9();
-  await s11();
-  await s12();
-  await s13();
-  await s14();
-  await s15();
-  await s16();
+// (uma sala de cada vez, e o jogo dela fechado no fim: com todos abertos no mesmo navegador, a memória da máquina acabava e o teste caía sozinho)
+for (const sala of SO ? [FAZ[SO]] : [s1, s2, s3, s5, s6, s7, s8, s9, s11, s12, s13, s14, s15, s16]) {
+  await sala();
+  for (const cx of browser.contexts()) for (const p of cx.pages()) await p.close();
 }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();
