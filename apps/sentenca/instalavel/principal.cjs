@@ -1,18 +1,26 @@
-// O JOGO INSTALÁVEL (docs/STEAM.md §3): a janela do Electron. Serve o jogo montado (`dist-steam`, copiado para `jogo/`) por um endereço interno, sem
+// O JOGO INSTALÁVEL (docs/STEAM.md §3): a janela do Electron. Serve o jogo (o `jogo.dat`, feito pelo `monta.mjs`) por um endereço interno, sem
 // internet; guarda o salvamento num arquivo (o Steam Cloud sincroniza a pasta); passa as conquistas para a Steam. Sem ferramentas de desenvolvedor.
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, Menu, ipcMain, powerSaveBlocker, protocol, session, shell } = require('electron');
 const path = require('node:path');
-const fs = require('node:fs');
-const { pathToFileURL } = require('node:url');
+const cofre = require('./cofre.cjs');
 const { abre } = require('./salvos.cjs');
 
-const JOGO = path.join(__dirname, 'jogo');
+// (`jogo.dat` fica ao lado do programa, fora do `app.asar`; nos testes, na pasta de cima)
+const JOGO = app.isPackaged ? path.join(process.resourcesPath, 'jogo.dat') : path.join(__dirname, '../jogo.dat');
 const APP_ID = Number(process.env.SENTENCA_APPID) || require('./package.json').steamAppId || 0; // (0: ainda sem número na Steam)
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'jogo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
+// (nada de abrir as ferramentas de desenvolvedor pela linha de comando no jogo de quem joga)
+if (app.isPackaged) for (const s of ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address']) app.commandLine.removeSwitch(s);
+for (const k of ['disable-background-networking', 'disable-component-update', 'disable-domain-reliability', 'no-pings']) app.commandLine.appendSwitch(k); // (o navegador por baixo não procura nada na internet)
+// nenhum endereço existe para esta janela: nem o que o próprio Electron baixa sozinho sai (a Steam tem a rede dela, por fora)
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND');
+app.commandLine.appendSwitch('no-proxy-server');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu'); // (notebook com duas placas de vídeo: a mais forte)
-if (!app.requestSingleInstanceLock()) app.quit();
+// (a pasta dos salvos, sem cedilha: é o caminho que a Steam Cloud sincroniza)
+app.setPath('userData', process.env.SENTENCA_PASTA && !app.isPackaged ? process.env.SENTENCA_PASTA : path.join(app.getPath('appData'), 'Sentenca'));
+if (!app.requestSingleInstanceLock()) app.exit(0);
 
 let steam = null;
 if (APP_ID)
@@ -26,17 +34,25 @@ if (APP_ID)
   }
 
 app.whenReady().then(() => {
+  let jogo;
+  try {
+    jogo = cofre.abre(JOGO);
+  } catch {
+    dialog.showErrorBox('SENTENÇA', 'Os arquivos do jogo estão incompletos. Na Steam: Propriedades → Arquivos instalados → Verificar integridade.\n\nThe game files are incomplete. On Steam: Properties → Installed Files → Verify integrity.\n\nLos archivos del juego están incompletos. En Steam: Propiedades → Archivos instalados → Verificar integridad.');
+    return app.exit(1);
+  }
   Menu.setApplicationMenu(null);
   const salvos = abre(path.join(app.getPath('userData'), 'salvos'));
-  // o jogo só lê os arquivos dele: nada vem de fora, e um caminho para fora da pasta não passa
+  // o jogo só lê o que está no cofre: nada vem de fora
   protocol.handle('jogo', (req) => {
     const u = new URL(req.url);
-    const p = path.normalize(path.join(JOGO, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
-    if (u.host !== 'app' || !p.startsWith(JOGO + path.sep) || !fs.existsSync(p)) return new Response('', { status: 404 });
-    return net.fetch(pathToFileURL(p).toString(), { headers: req.headers });
+    const r = u.host === 'app' ? jogo.le(u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1))) : null;
+    if (!r) return new Response('', { status: 404 });
+    return new Response(r.dados, { headers: { 'content-type': r.tipo, 'content-length': String(r.dados.length), 'cache-control': 'no-cache' } });
   });
+  session.defaultSession.setSpellCheckerEnabled(false); // (senão o Electron baixa um dicionário por conta própria)
   session.defaultSession.webRequest.onBeforeRequest((d, ok) => ok({ cancel: !/^(jogo|blob|data|file|devtools):/.test(d.url) }));
-  session.defaultSession.setPermissionRequestHandler((_w, p, ok) => ok(p === 'pointerLock' || p === 'fullscreen'));
+  session.defaultSession.setPermissionRequestHandler((_w, p, ok) => ok(p === 'pointerLock' || p === 'fullscreen' || p === 'screen-wake-lock'));
 
   const w = new BrowserWindow({
     width: 1280,
@@ -58,15 +74,46 @@ app.whenReady().then(() => {
   ipcMain.on('salvos:tudo', (e) => (e.returnValue = salvos.tudo()));
   ipcMain.on('salvos:grava', (_e, k, v) => salvos.grava(String(k), v === null ? null : String(v)));
   ipcMain.on('salvos:agora', (e) => ((e.returnValue = true), salvos.agora()));
+  ipcMain.on('steam:tem', (e) => (e.returnValue = !!steam));
+  ipcMain.on('idioma', (e) => {
+    try {
+      e.returnValue = steam?.apps.currentGameLanguage() ?? '';
+    } catch {
+      e.returnValue = '';
+    }
+  });
   ipcMain.on('conquista', (_e, id) => {
     if (steam && /^S\d\d$/.test(id) && !steam.achievement.isActivated(id)) steam.achievement.activate(id);
   });
-  ipcMain.on('tela', (_e, cheia) => (w.setFullScreen(!!cheia), salvos.telaCheia(!!cheia)));
+  ipcMain.on('tela', (_e, cheia) => w.setFullScreen(!!cheia));
   ipcMain.on('tela:qual', (e) => (e.returnValue = w.isFullScreen()));
-  for (const ev of ['enter-full-screen', 'leave-full-screen']) w.on(ev, () => w.webContents.send('tela', w.isFullScreen()));
+  let saindo = false;
+  w.on('close', () => (saindo = true));
+  for (const [ev, cheia] of [['enter-full-screen', true], ['leave-full-screen', false]])
+    w.on(ev, () => {
+      if (saindo) return;
+      salvos.telaCheia(cheia);
+      w.webContents.send('tela', cheia);
+    });
+  // F11 ou Alt+Enter: tela cheia ou janela (o jogo é avisado pelo «tela» e guarda a escolha)
+  w.webContents.on('before-input-event', (e, k) => {
+    if (k.type !== 'keyDown' || k.isAutoRepeat || !(k.key === 'F11' || (k.key === 'Enter' && k.alt))) return;
+    e.preventDefault();
+    w.setFullScreen(!w.isFullScreen());
+  });
+  // a parte do desenho caiu (placa de vídeo, memória): o jogo volta sozinho à tela inicial, com tudo salvo; se cair sem parar, fecha
+  let quedas = [];
+  w.webContents.on('render-process-gone', (_e, d) => {
+    if (d.reason === 'clean-exit') return;
+    quedas = [...quedas.filter((t) => Date.now() - t < 120000), Date.now()];
+    if (quedas.length > 3) return app.quit();
+    w.loadURL('jogo://app/');
+  });
+  powerSaveBlocker.start('prevent-display-sleep'); // (com o controle na mão, o computador acha que ninguém está ali)
   ipcMain.on('sair', () => app.quit());
   app.on('second-instance', () => (w.isMinimized() && w.restore(), w.focus()));
   app.on('before-quit', () => salvos.agora());
+  app.on('will-quit', () => salvos.agora());
   app.on('window-all-closed', () => app.quit());
   w.loadURL('jogo://app/');
 });

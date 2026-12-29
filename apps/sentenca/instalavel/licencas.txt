@@ -1,0 +1,26 @@
+SENTENÇA · © Cinco Riscos
+
+THIRD-PARTY NOTICES / LICENÇAS DE TERCEIROS / LICENCIAS DE TERCEROS
+
+INSTRUMENTS (music and bells)
+  FluidR3_GM soundfont, by Frank Wen. Creative Commons Attribution 3.0 (CC BY 3.0),
+  https://creativecommons.org/licenses/by/3.0/
+  MP3 samples from midi-js-soundfonts (gleitz, MIT). Trimmed, filtered and mixed for the game.
+
+3D MODELS
+  "Stone Column Brazier", by Amarveer (sketchfab.com/amarveer). CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/ . Adapted: smaller textures, new materials.
+  "Medieval Wall Torch", by Kigha (sketchfab.com/Kigha). CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/ . Adapted: smaller textures, new materials.
+  "Candelabrum", by Marco Antonio Meireles Carvalho, public domain, made for the game
+  Radya: Visions From The Past (https://marco-antonio.itch.io/radya-visions-from-the-past).
+  Fantasy Props MegaKit, by Quaternius, CC0. Bookshelf, by Paul Wortmann, CC0.
+  Medieval candles, by AnyRPG, CC0. Medieval Tavern Props Pack, by System G6 / Qoma, CC0.
+  Character skeleton and base animations: Mixamo (Adobe).
+
+SOUND EFFECTS
+  Real recordings, CC0 / public domain, from OpenGameArt.org: the authors are listed in the
+  game's credits screen.
+
+SOFTWARE
+  Electron and Chromium: see LICENSE and LICENSES.chromium.html in this folder.

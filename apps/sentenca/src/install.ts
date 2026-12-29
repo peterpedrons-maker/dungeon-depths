@@ -78,6 +78,7 @@ export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac
 
 // o jogo dá para instalar AQUI: aparelho de toque, no navegador (não instalado), fora das telas de teste
 export function installable(): boolean {
+  if (import.meta.env.MODE === 'steam') return false;
   const standalone =
     matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
   if (standalone || hub().done) return false;

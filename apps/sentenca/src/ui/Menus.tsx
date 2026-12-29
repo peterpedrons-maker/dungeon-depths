@@ -1,4 +1,5 @@
 import { fsEnabled, setWantFull, standalone } from '../fullscreen';
+import { sairDoJogo, STEAM } from '../instalado';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -413,6 +414,7 @@ const M = {
   conquistas: T('Conquistas', 'Achievements', 'Logros'),
   achNotice: T('Notificações de conquistas', 'Achievement notifications', 'Notificaciones de logros'),
   credits: T('Créditos', 'Credits', 'Créditos'),
+  quit: T('Sair do jogo', 'Quit game', 'Salir del juego'),
   cont: T('Continuar', 'Continue', 'Continuar'),
   newGame: T('Novo jogo', 'New game', 'Nueva partida'),
   pause: T('Jogo pausado', 'Paused', 'Juego en pausa'),
@@ -1227,7 +1229,12 @@ export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiS
             <Rune onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
               {tx(M.credits)}
             </Rune>
-            {/* Sair: só nas versões instaladas pelas lojas (na web, fecha-se a aba); com o cursor nele, o dado fica abatido (api.mood('quit')) */}
+            {/* Sair: só no jogo instalado (na web, fecha-se a aba); com o cursor nele, o dado fica abatido (api.mood('quit')) */}
+            {STEAM && (
+              <Rune onClick={sairDoJogo} snd={snd} onFocus={focusLook('quit')}>
+                {tx(M.quit)}
+              </Rune>
+            )}
           </div>
         </div>
       </div>

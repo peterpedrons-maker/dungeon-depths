@@ -14,7 +14,7 @@ startGamepad(); // (§222) o controle
 
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,
 // pra o jogo abrir offline mesmo na primeira visita.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && import.meta.env.MODE !== 'steam') {
   // (§168: este arquivo é importado pela entrada depois que a página já pode ter terminado de carregar: o `load` pode já ter passado)
   const registerSw = () => {
     navigator.serviceWorker

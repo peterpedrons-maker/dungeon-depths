@@ -59,10 +59,10 @@ do jogo à vista ajuda.
 
 ## 3. O jogo instalável
 
-1. **Versão de Windows com Electron** (e Linux/Steam Deck, se rodar bem): abre em tela cheia, sai pelo menu, funciona sem internet (a Steam não
+1. **(FEITO, 29/12)** **Versão de Windows com Electron** (e Linux/Steam Deck, se rodar bem): abre em tela cheia, sai pelo menu, funciona sem internet (a Steam não
    aceita baixar de fora o que o jogo precisa) e sem o cache do navegador.
-2. **O save em arquivo**, com o **Steam Cloud** (a revisão confere em dois computadores).
-3. **As 39 conquistas**: o jogo já as chama (`window.steamConquista`); falta a ligação. Cada uma com nome, descrição e ícone: prontos (`loja/conquistas/`).
+2. **(FEITO o arquivo; a nuvem liga-se na conta da Steam)** **O save em arquivo**, com o **Steam Cloud** (a revisão confere em dois computadores).
+3. **As 39 conquistas**: o jogo já as chama (`window.steamConquista`) e a janela já as passa à Steam (**FEITO**; só se prova com o número do jogo). Cada uma com nome, descrição e ícone: prontos (`loja/conquistas/`).
 4. **O teclado na tela** para as anotações no controle: o jogo já tem um; no Deck, nenhuma letra menor que 9 pixels a 1280 × 800.
 5. **O que o jogo manda pela internet: nada** (feito na v452, 28/12; `DESIGN.md` §330; `tools/verify_semrede.mjs`).
 6. **A bateria de testes** do `ROTEIRO.md`, a instalação num computador limpo e 5 minutos jogados pela própria Steam (exigência).
@@ -71,20 +71,14 @@ do jogo à vista ajuda.
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para
    sempre. Empacotar de novo a cada mudança é um comando só; a Steam manda aos jogadores apenas o que mudou.
-8b. **O nome (pergunta do Pedro, 29/12): recomendação, SENTENÇA em todos os idiomas.** «Sentence» some na busca (na Steam já há «Final Sentence», «Muffles' Life Sentence», «Sentience»; nenhum «Sentença» na
+8b. **O nome: SENTENÇA em todos os idiomas (DECIDIDO pelo Pedro, 29/12).** «Sentence» some na busca (na Steam já há «Final Sentence», «Muffles' Life Sentence», «Sentience»; nenhum «Sentença» na
    busca feita); a palavra é parecida o bastante para quem lê inglês; e o jogo é sobre ler uma língua que não se conhece. O duplo sentido (frase e condenação) já está na 1ª linha do texto curto em inglês.
-   A Steam aceita um nome por idioma, e o nome pode mudar até a página passar na revisão. Trocar pediria: o logo (C e E), as capas, o cartão final do trailer, o título do menu e dos créditos. Falta a palavra dele.
-9. **Na versão instalável:** embaralhar os nomes internos e as respostas, tirar as chaves de teste da URL e o endereço do github.io; a lista inteira está logo abaixo, e um verificador do pacote falha se achar qualquer item dela. (Supabase, GoatCounter e a tela de administrador já saíram do jogo na v452.)
-   **A conferência do pacote montado (28/12, pergunta do Pedro).** Já fora: os documentos (nenhum `.md`), os verificadores, os mapas de código, o significado dos símbolos (§328), as salas da `reserva/` e o `__mdd`.
-   **Falta tirar ou esconder na versão instalável:**
-   - as respostas legíveis: o campo `solucao` das salas (umas 70 menções), as centenas de frases com o nome da palavra (`['voce', 'abrir', 'livro']`) e os nomes dos símbolos no `lexicon.json`. O motor precisa deles: trocar os nomes por códigos no build e guardar as soluções embaralhadas;
-   - as notas de trabalho que foram junto: os campos `_` dos `.json` (o `duro_cap1.json` e as plantas; o do capítulo 1 cita o `PUZZLES.md`) e os comentários dentro dos shaders;
-   - as chaves da URL (`?ir=`, `&gemas=`, `&fim=`, `?lab`, `?vitrine`, `?demo=mapa`, `?bench`, `?capN=0`...), as salas de teste e as vitrines que elas abrem;
-   - imagens que contam o fim só pelo nome: `conversas/fim-*.png`; e o `conquistas.png`, que tem os ícones das ocultas; juntar num arquivo só, sem nome que se leia;
-   - o endereço do github.io e os comentários do `index.html`; o `sw.js` e o `manifest`, que não servem lá; as referências ao `DESIGN.md` no `audio/CREDITS.txt` (os créditos dos sons ficam);
-   - as ferramentas de desenvolvedor do Electron (F12), desligadas.
-   **Um verificador novo do pacote** abre o que foi montado e falha se achar qualquer um destes; roda a cada versão gerada. Nada disto torna impossível: quem desmonta o programa com tempo sempre
-   descobre alguma coisa. O objetivo é ninguém achar abrindo a pasta.
+   A Steam aceita um nome por idioma, e o nome pode mudar até a página passar na revisão. Trocar pediria: o logo (C e E), as capas, o cartão final do trailer, o título do menu e dos créditos.
+9. **O pacote montado (FEITO, 29/12; `DESIGN.md` §334; como montar: `instalavel/LEIA.md`).** `node instalavel/monta.mjs` monta o jogo, fecha tudo num arquivo só e embaralhado (`jogo.dat`), põe a janela
+   do Electron em volta (Windows e Linux) e chama o fiscal, `tools/verify_instalavel.mjs`, que falha se achar solução, nota de trabalho, chave de teste, endereço do site, serviço de fora, documento
+   ou nome de arquivo do jogo à vista. Nada disto torna impossível: quem desmonta o programa com tempo sempre descobre alguma coisa. O objetivo é ninguém achar abrindo a pasta.
+   **Falta, na conta da Steam:** o número do jogo (`steamAppId` em `instalavel/package.json`), criar lá as 39 conquistas com os mesmos nomes S01–S39 e ligar o Steam Cloud (a pasta e o arquivo estão
+   no `instalavel/LEIA.md`). **Falta, num computador de verdade:** abrir a versão de Windows (aqui só há Linux) e medir os quadros por segundo.
 10. **Com ela pronta, o repositório fica privado** (decidido com o Pedro, 28/12), antes de a página da loja ir ao ar.
 
 ## 4. O uso de IA: tem de ser declarado

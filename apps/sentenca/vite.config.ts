@@ -42,13 +42,71 @@ const semTraducoes = (): Plugin => ({
   },
 });
 
+// O JOGO INSTALADO (docs/STEAM.md §3): `vite build --mode steam` → `dist-steam`, que o `instalavel/monta.mjs` fecha num arquivo só. Nenhuma chave da
+// URL (`?ir=`, `?vitrine=`, `?fim=`...): cada leitura dela vira «não veio», e as salas de teste que só elas abriam saem do pacote.
+const semChaves = (): Plugin => ({
+  name: "sentenca-sem-chaves",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!/\/src\/.*\.tsx?$/.test(id.replace(/\\/g, "/")) || !code.includes("location.search")) return null;
+    const novo = code
+      .replace(/new URLSearchParams\(location\.search\)\.has\('[^']*'\)/g, "false")
+      .replace(/new URLSearchParams\(location\.search\)\.get\('[^']*'\)/g, "(null as string | null)")
+      .replace(/\b(window\.)?location\.search\b/g, "''");
+    return { code: novo, map: null };
+  },
+});
+// as anotações de trabalho (as chaves `_` dos .json e os comentários dentro dos shaders) não vão
+const semNotas = (): Plugin => ({
+  name: "sentenca-sem-notas",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    const f = id.replace(/\\/g, "/");
+    if (/\/src\/.*\.json$/.test(f)) return { code: JSON.stringify(JSON.parse(code, (k, v) => (k.startsWith("_") ? undefined : v))), map: null };
+    return null;
+  },
+  // (os pedaços de texto entre crases que são GLSL, achados pela árvore do código e não por adivinhação)
+  renderChunk(code) {
+    const acha: [number, number][] = [];
+    const anda = (n: unknown) => {
+      if (Array.isArray(n)) return n.forEach(anda);
+      if (!n || typeof n !== "object") return;
+      const o = n as Record<string, unknown> & { type?: string; start: number; end: number };
+      if (o.type === "TemplateElement") acha.push([o.start, o.end]);
+      else for (const k in o) if (k !== "parent") anda(o[k]);
+    };
+    anda(this.parse(code));
+    let novo = code;
+    for (const [a, b] of acha.sort((x, y) => y[0] - x[0])) {
+      const t = code.slice(a, b);
+      if (!t.includes("//") || !/[;{}]/.test(t) || !/\b(gl_\w+|vec[234]|diffuseColor|uniform|varying|float)\b/.test(t)) continue;
+      novo = novo.slice(0, a) + t.replace(/(^|[^:])\/\/[^\n`]*(?=\n)/g, "$1") + novo.slice(b);
+    }
+    return novo === code ? null : { code: novo, map: null };
+  },
+});
+const steamHtml = (): Plugin => ({
+  name: "sentenca-steam-html",
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) =>
+      html
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/\s*<(meta|link)\b(?![^>]*(charset|name="viewport"))[^>]*>/g, "")
+        .replace(/<title>[^<]*<\/title>/, "<title>SENTENÇA</title>"),
+  },
+});
+const FORA_DO_INSTALADO = /\/src\/(scene\/rooms\/(lab|vitrine|juiz|trailerfrase|ecoconversa|escrivaodesenho|contador|casafrase|estilosFundo)[^/]*|scene\/engine\/ir|book\/mapdemo)\.ts$/;
+
 const FORA_DA_DEMO = /\/src\/(scene\/rooms\/(c2|c3|cap\d|lab|vitrine|juiz|trailerfrase|ecoconversa|escrivaodesenho|contador|casafrase|estilosFundo)[^/]*|scene\/engine\/ir|book\/mapdemo)\.ts$/;
 
 export default defineConfig(({ mode }) => ({
   // Servido em https://<user>.github.io/dungeon-depths/sentenca/ no GitHub Pages (a demo, na raiz do Vercel).
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
-  plugins: mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
+  plugins: mode === "steam" ? [semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
   define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
@@ -63,5 +121,15 @@ export default defineConfig(({ mode }) => ({
           },
         },
       }
-    : {}),
+    : mode === "steam"
+      ? {
+          build: {
+            outDir: "dist-steam",
+            rolldownOptions: {
+              optimization: { inlineConst: { mode: "all" as const, pass: 3 } },
+              treeshake: { moduleSideEffects: (id: string) => (FORA_DO_INSTALADO.test(id.replace(/\\/g, "/")) ? false : undefined) },
+            },
+          },
+        }
+      : {}),
 }));

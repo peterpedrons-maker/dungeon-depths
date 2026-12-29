@@ -32,7 +32,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
+| publicação e estatísticas | §89, §103; **o jogo instalável §334**; **nada vai para a internet §330** (as estatísticas §107, os jogadores §108 e os relatórios de erro §148 saíram); **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -14493,3 +14493,18 @@ Medido: nos capítulos 1 a 3, a área de teto abaixo da régua caiu de 41% para 
 Ficam como estão, de propósito: as paredes do abismo (56 a 64, esticadas onde a rocha se curva, vistas de longe), a galeria que se desfaz na Descida, as lâminas do capítulo 6 (64), o topo do Poço
 (só a abertura o mostra, do alto), e correntes, ferros e madeiras finas, onde a textura acompanha a peça. O celular não mudou. Medir de novo quando entrar material novo:
 `node tools/mede_pixel.mjs --sala <sala> --sai <json>`.
+
+## 334. O jogo instalável (29/12, pedido do Pedro)
+
+O jogo passa a ter uma versão de computador, em Windows e Linux, sem navegador à vista. Como montar e testar: `instalavel/LEIA.md`.
+
+- **O jogo** é o mesmo código, em `vite build --mode steam` (`src/instalado.ts`, `STEAM`): sem a moldura do celular, sem convite para instalar, sem o cache do site; os salvos vão para um arquivo (o
+  `localStorage` do jogo é trocado antes de qualquer outra coisa ler dele, então nada do resto mudou); a tela cheia é a da janela, com F11 e Alt+Enter, e o «Modo de tela» das Configurações acompanha;
+  «Sair do jogo» na tela inicial, com o dado abatido quando o cursor está nele; o idioma da primeira vez é o que a pessoa usa na Steam.
+- **Nenhuma chave de teste:** no build, toda leitura da linha de endereço vira «não veio», e as salas de teste que só elas abriam saem do pacote.
+- **O cofre:** o jogo inteiro vai num arquivo só, cifrado (`jogo.dat`), até os nomes dos arquivos. Em vez de trocar cada nome de símbolo e cada solução por um código (mexer em centenas de frases de
+  puzzle, com risco de quebrar uma), esconde-se tudo de uma vez, sem tocar em nenhum puzzle. O mesmo arquivo dá sempre os mesmos bytes, para a atualização da Steam só baixar o que mudou.
+- **Nada da internet:** a janela só responde pelo cofre e barra o resto; o corretor ortográfico do Electron, que baixava um dicionário sozinho, está desligado.
+- **Se a parte do desenho cair** (placa de vídeo, memória), a janela volta sozinha à tela inicial com tudo salvo; à quarta queda em dois minutos, fecha.
+- **As conquistas:** com a Steam aberta, a janela oferece `steamConquista`, e o aviso é o da Steam; sem ela, o aviso é o do jogo.
+- **As licenças** dos instrumentos, modelos e bibliotecas vão no `LICENCAS.txt`, ao lado do programa.

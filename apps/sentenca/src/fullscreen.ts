@@ -3,6 +3,7 @@
 // uma MOLDURA: um iframe do próprio jogo ocupando tudo (main.tsx). A tela cheia é pedida na página de cima e o jogo recarrega dentro do iframe,
 // sem sair dela. E a tela cheia é FORÇADA (pedido do Pedro, 06/12): se o jogador quer tela cheia (o padrão no PC) e ela caiu, o próximo clique
 // ou tecla a pede de novo (o navegador só deixa pedir dentro de um gesto do jogador).
+import { janela, STEAM } from './instalado';
 import { config, configStore } from './story/config';
 
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
@@ -20,18 +21,25 @@ const topDoc = (): FsDoc => (inFrame ? (window.top!.document as FsDoc) : (docume
 
 // o app instalado (PWA) já abre em tela cheia ou sem barra: não precisa de nada
 export const standalone = () =>
-  matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  !STEAM &&
+  (  matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 export const fsEnabled = () => {
+  if (STEAM) return true;
   const d = topDoc();
   return !!(d.fullscreenEnabled || d.webkitFullscreenEnabled);
 };
 export const isFull = () => {
+  if (STEAM) return janela.cheia();
   const d = topDoc();
   return !!(d.fullscreenElement || d.webkitFullscreenElement);
 };
 
 export function enterFull(): Promise<void> {
+  if (STEAM) {
+    janela.poe(true);
+    return Promise.resolve();
+  }
   if (isFull() || !fsEnabled()) return Promise.resolve();
   const el = topDoc().documentElement as FsEl;
   let p: Promise<void> | void;
@@ -57,6 +65,7 @@ export function enterFull(): Promise<void> {
 
 export function exitFull() {
   if (!isFull()) return;
+  if (STEAM) return janela.poe(false);
   const d = topDoc();
   try {
     if (d.exitFullscreen) void d.exitFullscreen().catch(() => {});
@@ -67,6 +76,7 @@ export function exitFull() {
 }
 
 export function onFullChange(cb: () => void): () => void {
+  if (STEAM) return janela.ouve(cb);
   const d = topDoc();
   d.addEventListener('fullscreenchange', cb);
   d.addEventListener('webkitfullscreenchange', cb);
@@ -86,6 +96,12 @@ export function setWantFull(on: boolean) {
 // FORÇAR: a cada gesto do jogador (clique, toque, tecla que não é o Esc), se ele quer tela cheia e ela não está, pede de novo.
 let forcing = false;
 export function forceFullscreen() {
+  if (STEAM) {
+    // no jogo instalado: a janela abre como ele a deixou, e o que ele muda nela (F11, Alt+Enter) fica nas Configurações
+    if (configStore.get().fullscreen !== isFull()) void (configStore.get().fullscreen ? enterFull() : exitFull());
+    onFullChange(() => configStore.get().fullscreen !== isFull() && config.set('fullscreen', isFull()));
+    return;
+  }
   if (forcing || standalone() || navigator.webdriver) return; // (nos testes automáticos, não: a tela cheia mudaria o tamanho da janela)
   forcing = true;
   const tryFull = () => {

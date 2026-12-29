@@ -4,6 +4,7 @@
 // onde não há tela cheia (iPhone).
 import { DEMO } from './demo';
 import { installCapture } from './install';
+import { salvosEmArquivo, STEAM } from './instalado';
 
 // (A VERSÃO DEMO, DESIGN.md §224) o salvamento da demo num espaço próprio do aparelho: toda chave do localStorage ganha o prefixo `demo:`
 // (os espaços, o caderno, as configurações...), para não misturar com o jogo completo de quem tiver os dois no mesmo endereço. Antes de
@@ -28,12 +29,16 @@ if (DEMO) {
   }
 }
 
+// (docs/STEAM.md §3) o jogo instalado: os salvos num arquivo do computador
+if (STEAM) salvosEmArquivo();
+
 // (DESIGN.md §226) o convite para instalar: o evento do navegador chega à página de CIMA (a moldura), às vezes antes de o jogo carregar
-installCapture();
+if (!STEAM) installCapture();
 
 const q = new URLSearchParams(location.search);
 const d = document as Document & { webkitFullscreenEnabled?: boolean };
 const shell =
+  !STEAM &&
   window.top === window.self &&
   !q.has('bench') &&
   !q.has('semmoldura') &&
