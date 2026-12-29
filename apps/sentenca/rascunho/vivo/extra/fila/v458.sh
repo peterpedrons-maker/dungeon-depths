@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/744101831698/scratchpad/v458/apps/sentenca && setsid nohup node node_modules/vite/bin/vite.js --config vite.nohmr.config.ts --port 5458 --strictPort --host 127.0.0.1 > /tmp/claude-0/s/744101831698/scratchpad/v5458.log 2>&1 < /dev/null &

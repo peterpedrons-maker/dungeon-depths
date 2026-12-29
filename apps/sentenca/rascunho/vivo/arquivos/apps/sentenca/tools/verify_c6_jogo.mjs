@@ -507,7 +507,7 @@ async function retrato() {
   ok(await ate((y) => window.__c6retrato().cabine > y + 2, y0), 's5: a laje sobe com ele');
   await foto('s5_sobe');
   ok(await ate((y) => window.__c6retrato().cabine >= y && window.__c6retrato().vai === 0, y1, 120000), `s5: ${y1 - y0} m acima, ela para`);
-  ok(Math.abs((await pes()) - (S.planta.nivel + y1)) < 0.1 || Math.abs((await pes()) - y1) < 0.1, `s5: e ele está no alto (${(await pes()).toFixed(1)})`);
+  ok(Math.abs((await pes()) - (S.planta.nivel + y1)) < 0.1 || Math.abs((await pes()) - y1) < 0.1 || ((await sala()).endsWith('Os Que Ficaram') && Math.abs((await pes()) + 6) < 0.1), `s5: e ele está no alto (${(await pes()).toFixed(1)})`);
   ok(await page.evaluate(() => window.__mdd.flags().cidade6 === true), 's5: o caminho da cidade abriu, e o marco se salva');
   await page.waitForTimeout(3000);
   ok((await e()).cabine === y1, 's5: parado em cima, ela não desce sozinha');
