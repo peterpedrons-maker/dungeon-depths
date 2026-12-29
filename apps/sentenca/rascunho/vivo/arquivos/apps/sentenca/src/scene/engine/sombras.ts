@@ -231,8 +231,16 @@ export function createSombras(cx: SombrasCtx) {
     }
   };
 
-  const mapas = cx.renderer.shadowMap as unknown as Passe & { enabled: boolean; needsUpdate: boolean; autoUpdate: boolean };
+  const mapas = cx.renderer.shadowMap as unknown as Passe & { enabled: boolean; needsUpdate: boolean; autoUpdate: boolean; type: unknown };
   const passe = mapas.render;
+  let tipoAntes: unknown = null;
+  const junta = (o: THREE.Object3D, l: THREE.Object3D[]) => {
+    for (const c of o.children) {
+      if (!c.visible) continue;
+      if (c.castShadow && ((c as THREE.Mesh).isMesh || (c as THREE.Line).isLine || (c as THREE.Points).isPoints)) l.push(c);
+      else if (c.children.length) junta(c, l);
+    }
+  };
   mapas.render = function (luzes, cena, camera) {
     if (!estado.on || estado.pula || cena !== cx.scene || !mapas.enabled || !(mapas.needsUpdate || mapas.autoUpdate) || !luzes.some((l) => { const h = (l as THREE.PointLight).shadow as THREE.LightShadow | undefined; return !!h && (h.needsUpdate || h.autoUpdate); })) return passe.call(mapas, luzes, cena, camera);
     const tirou: THREE.Mesh[] = [];
@@ -252,12 +260,17 @@ export function createSombras(cx: SombrasCtx) {
       for (const b of s.blocos) l.push(b.malha);
     }
     estado.juntas = tirou.length;
+    // e só o que faz sombra vai para o passe: ele percorria a cena INTEIRA, milhares de peças, uma vez por cada face de cada luz (mais de metade do trabalho do
+    // processador num quadro). Quem está debaixo de uma peça que faz sombra vai com ela
+    junta(cena, l);
     raiz.children = l;
-    cena.children.push(raiz);
+    const cru = tipoAntes !== mapas.type; // (o tipo da sombra mudou: o three remonta os materiais, e para isso quer a cena toda)
+    tipoAntes = mapas.type;
+    if (cru) cena.children.push(raiz);
     try {
-      passe.call(mapas, luzes, cena, camera);
+      passe.call(mapas, luzes, cru ? cena : (raiz as unknown as THREE.Scene), camera);
     } finally {
-      cena.children.splice(cena.children.indexOf(raiz), 1);
+      if (cru) cena.children.splice(cena.children.indexOf(raiz), 1);
       raiz.children = [];
       for (const o of tirou) o.castShadow = true;
     }

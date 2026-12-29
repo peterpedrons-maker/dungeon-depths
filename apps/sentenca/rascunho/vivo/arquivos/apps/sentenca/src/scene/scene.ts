@@ -65,6 +65,7 @@ import { createWorld } from './engine/world';
 import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
 import { criaTelaViva } from '../ui/loadviva';
+import { soAsAcordadas } from './engine/acordadas';
 import { createSombras } from './engine/sombras';
 import { createInput } from './engine/input';
 import { createMovement } from './engine/movement';
@@ -88,7 +89,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get finais() { return finais; }, get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return () => finais.luzes() ?? viagem.luzes(); },
-    get telaViva() { return telaViva; }, get sombras() { return sombras; }, get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get remonta() { return remonta; }, get segura() { return segura; }, get remontando() { return remontando; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get viajando() { return viagem.ativa; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
+    get telaViva() { return telaViva; }, get sombras() { return sombras; }, get acordadas() { return acordadas; }, get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get remonta() { return remonta; }, get segura() { return segura; }, get remontando() { return remontando; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get viajando() { return viagem.ativa; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
@@ -153,7 +154,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get introGen() { return introGen; }, get introRoll() { return introRoll; }, get introSkippable() { return introSkippable; },
     get invY() { return invY; }, set invY(v) { invY = v; }, get key() { return key; }, get keys() { return keys; },
     get landKick() { return landKick; }, set landKick(v) { landKick = v; }, get landQ() { return landQ; }, set landQ(v) { landQ = v; },
-    get last() { return last; }, set last(v) { last = v; }, get lastDraw() { return lastDraw; }, set lastDraw(v) { lastDraw = v; },
+    get last() { return last; }, set last(v) { last = v; },
     get lastStepIdx() { return lastStepIdx; }, set lastStepIdx(v) { lastStepIdx = v; }, get lastStepY() { return lastStepY; },
     set lastStepY(v) { lastStepY = v; }, get lateAnnounce() { return lateAnnounce; }, set lateAnnounce(v) { lateAnnounce = v; },
     get lcl() { return lcl; }, get life() { return life; }, get lifeGlow() { return lifeGlow; }, set lifeGlow(v) { lifeGlow = v; },
@@ -275,6 +276,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       return l;
     },
   });
+  const acordadas = soAsAcordadas({ renderer, get scene() { return scene; }, dorme: (g) => dorme(g), tudo: () => sombras.estado.pula > 0 });
   sombraDoQueSeCorta(renderer); // (o que uma sala corta do desenho continua a fazer sombra)
 
   // sala (com textura de profundidade, usada pro contorno) e dado/pedra do HUD
@@ -696,7 +698,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
 
   // ── O MUNDO (engine/world.ts) ──
   const {
-    mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
+    mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, dorme,
     culledRooms, setCulled, applyActive, emEspera, nearSurfaces, montaSala, desmontaSala, ligaTudo, ehFantasma,
   } = createWorld(cx);
   // ── AS DUAS METADES DO MUNDO: a troca em passos (engine/metades.ts; DESIGN.md §234) ──
@@ -1301,7 +1303,6 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let invY = 1;
   let fpsCap = 0;
   let calmFx = false; // reduzir tremores e clarões
-  let lastDraw = 0;
   let devNoHud = false; // (testes: capturas sem o dado da mão)
   let shadowsOn = true;
   let diaryWas = false;
