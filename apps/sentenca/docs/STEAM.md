@@ -133,7 +133,7 @@ próprio, mas nada pode dizer que foram feitos sem IA. Não é preciso separar c
   suporte. **O cadastro é o que mais demora: pode começar já.**
 
 **Etapa B · A página no ar («Em breve»)**
-- O Pedro envia (as contas são dele); o agente deixa o passo a passo e corrige o que a revisão pedir. No mesmo dia: o site de uma página e o Discord.
+- O Pedro envia (as contas são dele); o agente deixa o passo a passo e corrige o que a revisão pedir. No mesmo dia: o Discord. (Um site próprio, num endereço «.com», é opcional: a Steam não exige e o domínio custa dinheiro; a página da loja faz esse papel. Só se o Pedro quiser.)
 
 **Etapa C · O jogo instalável**: a seção 3 inteira, os requisitos confirmados nela e o beta fechado.
 

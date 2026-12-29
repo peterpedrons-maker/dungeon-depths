@@ -431,7 +431,6 @@ const M = {
   credits: T('Créditos', 'Credits', 'Créditos'),
   desejos: T('Lista de desejos', 'Wishlist', 'Lista de deseados'), // (só na demo da Steam: leva à página do jogo completo)
   desejosMais: T('Adicionar à lista de desejos', 'Add to your wishlist', 'Añadir a la lista de deseados'),
-  maisSeis: T('O jogo completo tem mais seis capítulos.', 'The full game has six more chapters.', 'El juego completo tiene seis capítulos más.'),
   quit: T('Sair do jogo', 'Quit game', 'Salir del juego'),
   cont: T('Continuar', 'Continue', 'Continuar'),
   newGame: T('Novo jogo', 'New game', 'Nueva partida'),
@@ -1319,7 +1318,6 @@ export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, kee
     <div ref={board} className="board board-s board-q-b done-b">
       <Heading name="fim-demo">{title}</Heading>
       <p className="board-sub">{text}</p>
-      {DEMO && <p className="board-sub">{tx(M.maisSeis)}</p>}
       {DEMO && temLoja() && (
         <div className="row-btns">
           <Plaque onClick={abreLoja} snd={snd} k="fim-desejos">

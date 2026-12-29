@@ -14541,5 +14541,5 @@ nem o código dela (`__PLAYTEST__`, no `vite.config.ts`; o `verify_instalavel.mj
 - **As telas** (a inicial, as cinco abas, as conquistas, os espaços) em 11 resoluções, de 960 × 540 a 3840 × 2160, com 1280 × 800 (Steam Deck), 1024 × 768 e 2560 × 1080, nos três idiomas: nada cortado,
   nenhuma letra menor que 9 pixels.
 
-**O fim da demo leva ao jogo completo:** a tela de agradecimento ganhou «O jogo completo tem mais seis capítulos.» e o botão «Adicionar à lista de desejos», que também está na tela inicial da demo. Abre a
+**O fim da demo leva ao jogo completo:** a tela de agradecimento ganhou o botão «Adicionar à lista de desejos» (a frase que contava os capítulos que faltam saiu, 29/12: o Pedro achou desnecessária, e o tamanho do jogo é surpresa), que também está na tela inicial da demo. Abre a
 página do jogo na Steam; só aparece quando a demo é montada com o número do jogo (`steamAppId` em `instalavel/package.json`, que o `monta.mjs --demo` passa como `loja`).
