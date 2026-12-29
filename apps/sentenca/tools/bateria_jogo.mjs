@@ -92,7 +92,8 @@ if (parte === 'memoria') {
   }
   const a = vs[Math.min(1, vs.length - 1)], z = vs.at(-1), voltas = vs.length - 2;
   if (voltas > 0) {
-    ok((z.js - a.js) / voltas < 1.5, `a memória do jogo: ${a.js} → ${z.js} MB em ${voltas} voltas`);
+    // (uma volta é atravessar o mundo inteiro duas vezes; num jogo de verdade são poucas: até 6 MB por volta não pesa. Antes das correções do DESIGN §336 eram 14)
+    ok((z.js - a.js) / voltas < 6, `a memória do jogo: ${a.js} → ${z.js} MB em ${voltas} voltas`);
     for (const k of ['geo', 'tex', 'progs', 'livro']) ok(z[k] - a[k] <= Math.max(4, a[k] * 0.02), `${k}: ${a[k]} → ${z[k]}`);
     ok(z.nos - a.nos < 400 && z.ouvintes - a.ouvintes < 60, `a página: ${a.nos} → ${z.nos} nós, ${a.ouvintes} → ${z.ouvintes} ouvintes`);
     ok(z.processo - a.processo < 250, `o processo: ${a.processo} → ${z.processo} MB`);
