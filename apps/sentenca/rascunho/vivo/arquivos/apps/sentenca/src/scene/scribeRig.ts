@@ -623,8 +623,19 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
   };
 
   let aquece = false;
+  let acomoda = 0; // (§341: os quadros de acomodar que ainda faltam, com o jogador a andar)
   const animate = (dt: number, t: number, pose: ScribePose) => {
     anima(dt, t, pose);
+    // (§341: com o jogador a andar por perto, isso reparte-se por uma dúzia de quadros: de uma vez, era um engasgo à porta de cada sala em que ele está)
+    if (rig?.pano && group.visible && CLOTH && visto.livre() && !pose.direto && !pose.walk) {
+      if (chegou === 1) acomoda = 24;
+      else if (acomoda > 0 && !rig.pano.falta) {
+        const quieta = { ...pose, walk: 0 };
+        for (let i = 0; i < 2 && acomoda > 0; i++, acomoda--) anima(1 / 60, t, quieta);
+      }
+      return;
+    }
+    acomoda = 0;
     // a aparecer (ou a mudar de lugar): a roupa e a mão empurram-se uma à outra até se acomodarem, em duas dúzias de quadros. Isso passa-se antes de alguém ver
     if (rig?.pano && chegou === 1 && group.visible && CLOTH && !aquece) {
       aquece = true;
@@ -1000,7 +1011,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     // A ROUPA: o bico do capuz (uma mola), e os panos, depois de tudo o que o corpo fez neste quadro
     // (§341: parado e fora da vista, o pano espera como está; são os 6 ms mais caros do quadro numa máquina fraca)
     if (!pele) group.traverse((o) => (pele ??= (o as THREE.Mesh).isMesh ? o : null));
-    const espera = chegou > 30 && anda0 === 0 && !passos.anda && !pose.direto && (visto.dorme(pele) || !visto.aVista(gx, gm[13] + 1.1 * sc, gz, 2.6 * sc));
+    const escondido = visto.dorme(pele) || !visto.aVista(gx, gm[13] + 1.1 * sc, gz, 2.6 * sc);
+    const espera = escondido && chegou > 40 && anda0 === 0 && !passos.anda && !pose.direto && !acomoda && !rig.pano?.falta;
     if (espera) {
       // nada
     } else if (group.visible && CLOTH) {
@@ -1020,8 +1032,9 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         senta.value = chaoY + (pose.banco?.[0] ?? 0.46);
         corpoP.palma = Math.max(M.palma.x, M.reach.x);
         maoLivre.value = 1 - THREE.MathUtils.clamp(Math.max(M.palma.x, M.reach.x, M.grip.x, M.hold.x), 0, 1);
-        if (chegou < 4) rig.pano.reset(); // (enquanto a pose se ajeita, o pano nasce assentado nela)
-        rig.pano.step(dt, t, corpoP);
+        const leve = visto.livre() && !pose.direto;
+        if (leve ? chegou === 1 : chegou < 4) rig.pano.reset(); // (enquanto a pose se ajeita, o pano nasce assentado nela)
+        rig.pano.step(dt, t, corpoP, leve ? (escondido ? 10 : 25) : 100, !escondido);
         if (showKey) chaveNoPano(rig.pano, sc);
       }
     } else {

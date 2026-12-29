@@ -233,6 +233,34 @@ export function createSombras(cx: SombrasCtx) {
 
   const mapas = cx.renderer.shadowMap as unknown as Passe & { enabled: boolean; needsUpdate: boolean; autoUpdate: boolean; type: unknown };
   const passe = mapas.render;
+  // OS MODELOS: uma peça mínima de cada tipo que faz sombra (os três lados; simples, com recorte, com esqueleto, repetida). Vão nos quadros de preparação do carregamento, para os
+  // programas da sombra ficarem todos prontos: o Escrivão e o que mais nasce depois montavam o deles ao aparecer, com o jogo parado
+  let mods: THREE.Group | null = null;
+  const modelos = () => {
+    if (mods) return mods;
+    mods = new THREE.Group();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(12), 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(12).fill(0.25), 4));
+    const comN = g.clone(); // (com e sem normal são programas diferentes, mesmo na sombra)
+    comN.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3));
+    const furo = new THREE.DataTexture(new Uint8Array(4).fill(255), 1, 1);
+    furo.needsUpdate = true;
+    const osso = new THREE.Bone();
+    for (const f of [g, comN])
+    for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide] as const)
+      for (const mat of [matDe(side), new THREE.MeshBasicMaterial({ side, map: furo, alphaTest: 0.5 })]) {
+        const pele = new THREE.SkinnedMesh(f, mat);
+        pele.bind(new THREE.Skeleton([osso]), new THREE.Matrix4());
+        mods.add(pele, new THREE.Mesh(f, mat), new THREE.InstancedMesh(f, mat, 1)); // (a simples depois da de esqueleto: a seguir a outra simples, o three aproveitava o programa dela)
+      }
+    mods.add(osso);
+    mods.traverse((o) => ((o.castShadow = true), (o.frustumCulled = false), o.layers.enableAll()));
+    mods.updateMatrixWorld(true);
+    return mods;
+  };
   let tipoAntes: unknown = null;
   const junta = (o: THREE.Object3D, l: THREE.Object3D[]) => {
     for (const c of o.children) {
@@ -242,7 +270,16 @@ export function createSombras(cx: SombrasCtx) {
     }
   };
   mapas.render = function (luzes, cena, camera) {
-    if (!estado.on || estado.pula || cena !== cx.scene || !mapas.enabled || !(mapas.needsUpdate || mapas.autoUpdate) || !luzes.some((l) => { const h = (l as THREE.PointLight).shadow as THREE.LightShadow | undefined; return !!h && (h.needsUpdate || h.autoUpdate); })) return passe.call(mapas, luzes, cena, camera);
+    if (estado.pula && cena === cx.scene) {
+      cena.children.push(modelos());
+      try {
+        passe.call(mapas, luzes, cena, camera);
+      } finally {
+        cena.children.pop();
+      }
+      return;
+    }
+    if (!estado.on || cena !== cx.scene || !mapas.enabled || !(mapas.needsUpdate || mapas.autoUpdate) || !luzes.some((l) => { const h = (l as THREE.PointLight).shadow as THREE.LightShadow | undefined; return !!h && (h.needsUpdate || h.autoUpdate); })) return passe.call(mapas, luzes, cena, camera);
     const tirou: THREE.Mesh[] = [];
     const l: THREE.Object3D[] = [];
     estado.soltas = estado.juntas = 0;

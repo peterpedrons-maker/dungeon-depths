@@ -11,6 +11,8 @@ export const visto = {
     ligado = vale;
     if (vale) campo.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   },
+  // o jogador anda livre: nada de filme nem de cena com câmera
+  livre: () => ligado,
   // a sala dele está longe, ou cortada (numa camada que a câmera não vê)
   dorme: (o: THREE.Object3D | null) => ligado && !!o && !(o.layers.mask & 1),
   // (o raio com folga: a sombra e o quadro seguinte de quem vira depressa)

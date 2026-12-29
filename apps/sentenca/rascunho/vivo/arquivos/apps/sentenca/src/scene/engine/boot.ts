@@ -663,6 +663,10 @@ export function createBoot(cx: BootCtx) {
         cx.renderer.setRenderTarget(cx.rtHud);
         cx.renderer.render(cx.dieScene, cx.dieCam);
       });
+      // (§341: e os blocos de sombra das salas desta primeira leva; as outras têm os delas no quadro de cada uma)
+      const longe = new Set(farHidden);
+      cx.sombras.sobe(cx.rooms.map((r) => r.group as THREE.Object3D).filter((g) => !longe.has(g)), cx.camera, cx.rt);
+      for (const r of cx.rooms) if (!longe.has(r.group)) r.antesDoQuadro?.(cx.renderer);
     } catch (e) {
       if (import.meta.env.DEV) console.warn('[placa de vídeo] o quadro de tudo falhou (cada coisa se prepara na primeira vez):', e);
     } finally {
@@ -1011,6 +1015,7 @@ export function createBoot(cx: BootCtx) {
         const q0 = performance.now();
         quadroDe(gs);
         cx.sombras.sobe(gs, cx.camera, cx.rt);
+        for (const r of cx.rooms) if (gs.includes(r.group)) r.antesDoQuadro?.(cx.renderer);
         const ms = performance.now() - q0;
         leva = Math.max(1, Math.min(12, Math.round(ms > 70 ? leva / 2 : ms < 30 ? leva + 1 : leva)));
         // (e a leva seguinte espera que a placa acabe esta, sem travar a página: a barra continua a andar num aparelho lento)
