@@ -8,7 +8,7 @@ O porquê está no `DESIGN.md` §334; o plano da Steam, no `docs/STEAM.md` §3.
     node instalavel/monta.mjs --plataformas win32
     node instalavel/monta.mjs --so-jogo            # só o jogo.dat e a janela, para testar aqui
 
-**Testar aqui**, duas partes de cada vez: `xvfb-run -a -s "-screen 0 960x540x24" node tools/instalado_teste.mjs --so janela|jogo|volta`.
+**Testar aqui**, duas partes de cada vez: `xvfb-run -a -s "-screen 0 960x540x24" node tools/instalado_teste.mjs --so janela|jogo|volta|fim`.
 
 | arquivo | o que é |
 |---|---|

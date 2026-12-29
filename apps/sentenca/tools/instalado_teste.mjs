@@ -1,5 +1,6 @@
-// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta`).
-// janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo, continua e sai. Cada parte
+// O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim`).
+// janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo e sai; fim: entra num
+// salvo do capítulo 7. Cada parte
 // é um processo com a pasta dela (podem rodar juntas, duas de cada vez). Sem `--so`, uma atrás da outra.
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -98,6 +99,35 @@ if (!so || so === 'volta') {
   const fechou = j.el.waitForEvent('close', { timeout: 20000 }).then(() => true, () => false);
   await j.bt('Sair do jogo').click();
   ok(await fechou, '«Sair do jogo» fecha tudo');
+}
+if (!so || so === 'fim') {
+  // um salvo do fim do jogo: a montagem do instalado tira as salas de teste, e não pode ter tirado nenhuma de verdade
+  const v7 = readFileSync(path.resolve(import.meta.dirname, 'verify_c7_jogo.mjs'), 'utf8');
+  const marcos = [...v7.match(/const MARCOS = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  planta({
+    ...LEVE,
+    'mdd-slot': '1',
+    'mdd-slot1-meta': JSON.stringify({ room: 0, roomName: 'Sala 1 · A Parede Lisa', x: 0, z: -3, feet: 0, yaw: 0, solvedHere: false, bonus: [], gems: 0, time: 100, chapter: 7, duro: true, done: [], metade: 1, fora: [], face: 6, at: 1 }),
+    'mdd-slot1-progress': JSON.stringify({ flags: Object.fromEntries(marcos.map((m) => [m, true])), burned: {} }),
+    'mdd-slot1-diary': JSON.stringify({ gems: [], rooms: ['Sala 1 · A Parede Lisa'], strokes: [], stamps: [], pages: ['p23'] }),
+  });
+  const j = await abre();
+  await j.bt('Continuar').waitFor({ timeout: 90000 });
+  ok(true, 'a tela inicial oferece «Continuar»');
+  await j.p.waitForTimeout(1500);
+  await j.bt('Continuar').click();
+  ok(await j.p.waitForFunction(() => !document.body.innerText.includes('Configurações'), null, { timeout: 60000 }).then(() => true, () => false), 'entra no jogo salvo');
+  const meta = () => JSON.parse(dados()['mdd-slot1-meta'] ?? '{}');
+  await j.p.waitForFunction(() => !!document.querySelector('.facechip'), null, { timeout: 60000 }).catch(() => {});
+  await j.p.waitForTimeout(3000);
+  await j.foto('7_fim');
+  semErro(j);
+  const antes = meta().time;
+  // o X da janela, no meio do jogo: o que ainda não foi gravado vai para o arquivo
+  const fechou = j.el.waitForEvent('close', { timeout: 20000 }).then(() => true, () => false);
+  await j.el.evaluate(({ BrowserWindow }) => setTimeout(() => BrowserWindow.getAllWindows()[0].close(), 50));
+  ok(await fechou, 'fecha no X');
+  ok(meta().time > antes && meta().chapter === 7, `e o jogo ficou gravado: ${meta().roomName}, ${antes} → ${meta().time} s`);
 }
 console.log(erros ? `${erros} FALHA(S)` : 'TUDO CERTO');
 process.exit(erros ? 1 : 0);
