@@ -42,7 +42,7 @@ const pares = lex.filter((w) => w.pt && w.en && acha(new RegExp(`id:.${w.id}.[^{
 ok(!pares.length, 'o dicionário vai sem as traduções', pares.map((w) => w.id));
 
 // o que é dos capítulos de depois (o playtest e a demo): nem sala, nem filme, nem final
-const ATE = Number(process.argv.find((a) => a.startsWith('--ate='))?.slice(6) ?? (process.argv.includes('--demo') ? 1 : PLAYTEST ? 3 : 7));
+const ATE = Number(process.argv.find((a) => a.startsWith('--ate='))?.slice(6) ?? (process.argv.includes('--demo') ? 1 : PLAYTEST ? 2 : 7));
 if (ATE < 7) {
   const ler = (f) => readFileSync(path.resolve(import.meta.dirname, '../src', f), 'utf8');
   const depois = [2, 3, 4, 5, 6, 7].filter((n) => n > ATE).flatMap((n) => JSON.parse(ler(`scene/planta_cap${n}.json`)).salas.map((s) => s.n));

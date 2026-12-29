@@ -1,6 +1,6 @@
 // MONTA O JOGO INSTALÁVEL (docs/STEAM.md §3): node instalavel/monta.mjs [--demo] [--playtest] [--so-jogo] [--plataformas win32,linux]
 //   (`--demo`: só o capítulo 1, em `instalavel/fora-demo/`, com o nome e a pasta de salvos dela)
-//   (`--ate N`: o playtest vai só até o capítulo N; sem dizer, 3. O resto não está no arquivo)
+//   (`--ate N`: o playtest vai só até o capítulo N; sem dizer, 2. O resto não está no arquivo)
 //   (`--playtest`: com «Relatar um problema»; o endereço do canal vem de SENTENCA_CORREIO, NUNCA de um arquivo do projeto; com `--demo`, só o capítulo 1)
 //   1. `vite build --mode steam`; 2. o jogo inteiro no `jogo.dat` (cofre.cjs); 3. o verificador do pacote; 4. o Electron de cada plataforma em
 //   `instalavel/fora/`. Antes, uma vez: `npm install` dentro de `instalavel/`.
@@ -15,8 +15,8 @@ const RAIZ = path.dirname(AQUI);
 const DEMO = process.argv.includes('--demo');
 const PLAYTEST = process.argv.includes('--playtest');
 const FORA = path.join(AQUI, PLAYTEST ? 'fora-playtest' : DEMO ? 'fora-demo' : 'fora');
-// até que capítulo vai o pacote (o playtest: 3, se não se disser outro com `--ate`; o jogo inteiro nunca vai num playtest sem pedir `--ate 7`)
-const ATE = DEMO ? 1 : PLAYTEST ? Number(process.argv.includes('--ate') ? process.argv[process.argv.indexOf('--ate') + 1] : 3) : 7;
+// até que capítulo vai o pacote (o playtest: 2, se não se disser outro com `--ate`; o jogo inteiro nunca vai num playtest sem pedir `--ate 7`)
+const ATE = DEMO ? 1 : PLAYTEST ? Number(process.argv.includes('--ate') ? process.argv[process.argv.indexOf('--ate') + 1] : 2) : 7;
 if (!(ATE >= 1 && ATE <= 7)) throw new Error('--ate: de 1 a 7');
 const CORREIO = PLAYTEST ? (process.env.SENTENCA_CORREIO ?? '') : '';
 if (CORREIO && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(CORREIO)) throw new Error('SENTENCA_CORREIO não parece um webhook do Discord'); // (sem o mostrar)
