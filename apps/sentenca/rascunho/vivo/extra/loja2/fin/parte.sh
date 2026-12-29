@@ -14,11 +14,6 @@ vid() { # nome qualidade cores-do-gif clipe:começo:duração …
   ffmpeg -y -loglevel error "${e[@]}" -filter_complex "${f},fps=10,scale=520:-2:flags=area,split[a][b];[a]palettegen=max_colors=$k:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" "$S/gif/$n.gif"
   echo "$n: mp4 $(($(stat -c %s "$S/$n.mp4") / 1024)) KB, gif $(($(stat -c %s "$S/gif/$n.gif") / 1024)) KB"
 }
-vid 1_parede 20 48 pt/clips/loja_parede:0.2:4.4 &
-vid 3_faces 21 80 pt/clips/loja_fogo:0:2.4 pt/clips/loja_peso:0.2:2.6 pt/clips/loja_eco:0:3.5 &
-wait
-vid 4_erro 21 64 pt/clips/loja_erro:0:5.5 &
-vid 5_lugares 21 72 pt/clips/loja_verde:0:2.8 pt/clips/loja_casacheia:0:2.6 pt/clips/loja_cinza:0:2.6 &
-wait
-for l in pt en es; do vid 2_palpites_$l 20 48 $l/clips/loja_palpites:0:4 & done
+vid 1_parede 22 40 pt/clips/loja_parede:0.2:4.4 &
+for l in pt en es; do vid 2_palpites_$l 21 40 $l/clips/loja_palpites:0:4 & done
 wait
