@@ -4,6 +4,7 @@
 // As CONFIGURAÇÕES não entram no espaço: valem para o aparelho (story/config.ts).
 // O espaço ativo fica em `mdd-slot`. Trocar de espaço recarrega a página (as lojas leem o espaço ao carregar o módulo).
 // Este módulo é importado antes das lojas (progress, diary, quiz), então a migração dos saves antigos acontece antes de elas lerem.
+import { esquece, guarda } from './guarda';
 import { createStore } from './store';
 
 export const SLOTS = 3;
@@ -21,13 +22,10 @@ const ls = {
     }
   },
   set(k: string, v: string) {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      /* sem armazenamento: o jogo segue sem salvar */
-    }
+    guarda(k, v);
   },
   del(k: string) {
+    esquece(k);
     try {
       localStorage.removeItem(k);
     } catch {

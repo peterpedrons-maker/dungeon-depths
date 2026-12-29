@@ -1,7 +1,8 @@
 // O JOGO INSTALADO (docs/STEAM.md §3): `vite build --mode steam`, dentro da janela do Electron (`instalavel/`). A ponte (`instalavel/ponte.cjs`) dá ao
 // jogo só o que está aqui: os salvos em arquivo, a tela cheia da janela, o idioma da Steam e o sair. Nos outros modos, `STEAM` é `false` e tudo isto
 // some do pacote. Este arquivo não importa nada do jogo.
-export const STEAM = import.meta.env.MODE === 'steam';
+declare const __INSTALADO__: boolean; // (vite.config.ts: o modo `steam`, e a demo montada com SENTENCA_INSTALADO=1)
+export const STEAM = __INSTALADO__;
 
 interface Ponte {
   salvos(): Record<string, string>;
@@ -10,6 +11,7 @@ interface Ponte {
   tela(cheia: boolean): void;
   telaCheia(): boolean;
   aoMudarTela(f: (cheia: boolean) => void): void;
+  aoFalhar?(f: (sim: boolean) => void): void;
   idioma(): string;
   sair(): void;
 }
@@ -61,6 +63,8 @@ export const janela = {
     return () => void ouvem.delete(f);
   },
 };
+// o computador não conseguiu escrever o arquivo do salvo (disco cheio, arquivo preso): a tela avisa até ele conseguir
+export const aoFalharSalvo = (f: (sim: boolean) => void) => ponte()?.aoFalhar?.(f);
 export const idiomaDaSteam = () => ponte()?.idioma() ?? '';
 export function sairDoJogo() {
   ponte()?.gravaAgora();

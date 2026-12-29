@@ -3,6 +3,7 @@ import { sairDoJogo, STEAM } from '../instalado';
 import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { falhaStore } from '../story/guarda';
 import { SLOTS, occupied, readFlags, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
 import { chapter } from '../story/chapters';
 import { facesDe } from '../story/progress';
@@ -299,6 +300,7 @@ export function Logo({ big }: { big?: boolean }) {
 // salvamento (sala nova, puzzle resolvido, caderno fechado, pausa).
 export function SaveIndicator({ hidden }: { hidden: boolean }) {
   const n = useStore(saveStore);
+  const falha = useStore(falhaStore); // (não deu para guardar: o aviso fica até dar certo, no lugar do dado)
   const big = useStore(uiScaleStore) >= 1.6; // (PC de tela grande: o dado em pixels dobrados)
   const [on, setOn] = useState(0);
   const first = useRef(true);
@@ -311,7 +313,15 @@ export function SaveIndicator({ hidden }: { hidden: boolean }) {
     const t = window.setTimeout(() => setOn(0), 2400);
     return () => window.clearTimeout(t);
   }, [n]);
-  if (!on || hidden) return null;
+  if (hidden) return null;
+  if (falha)
+    return (
+      <div className="saving falha" role="alert">
+        <b>{tx(M.semSalvar)}</b>
+        <span>{tx(STEAM ? M.semDisco : M.semEspaco)}</span>
+      </div>
+    );
+  if (!on) return null;
   return (
     <div key={on} className="saving" role="status" aria-label={tx(T('Jogo salvo', 'Game saved', 'Juego guardado'))}>
       {/* (Pedro, 20/12: no celular o aviso cobria muito da tela) numa tela baixa de toque, o dado do salvamento em pouco mais da metade */}
@@ -323,6 +333,9 @@ export function SaveIndicator({ hidden }: { hidden: boolean }) {
 // os textos das telas, nos três idiomas (src/i18n.ts)
 const M = {
   cancel: T('Cancelar', 'Cancel', 'Cancelar'),
+  semSalvar: T('Não deu para salvar o jogo', "The game couldn't be saved", 'No se pudo guardar la partida'),
+  semEspaco: T('Libere espaço no navegador ou no aparelho. O jogo continua tentando.', 'Free up space in your browser or device. The game will keep trying.', 'Libera espacio en el navegador o el dispositivo. El juego seguirá intentándolo.'),
+  semDisco: T('Libere espaço no disco. O jogo continua tentando.', 'Free up disk space. The game will keep trying.', 'Libera espacio en el disco. El juego seguirá intentándolo.'),
   back: T('Voltar', 'Back', 'Volver'),
   start: T('O começo', 'The beginning', 'El comienzo'),
   newPick: T('Novo jogo: escolha um espaço', 'New game: choose a slot', 'Nueva partida: elige una ranura'),

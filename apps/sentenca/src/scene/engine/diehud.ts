@@ -1,6 +1,7 @@
 // O DADO (as malhas e o HUD): o dado da mão e o do mundo, a sombra dele, o corpo invisível do jogador, o fantasma do posicionar, o giro e
 // a inclinação, o dado vivo (olhar, falas, desenho do glifo), as faces e o rosto de cada número.
 // Saiu do scene.ts (DESIGN.md §146); o estado (a face, o giro, as falas) continua no createScene e chega pelo contexto (cx).
+import { guarda } from '../../story/guarda';
 import * as THREE from 'three';
 import { DIE_FACES, FACE_EULER, BENCH } from './constants';
 import { FACES } from '../../faces';
@@ -416,7 +417,7 @@ export function createDieHud(cx: DieHudCtx) {
       if ((sketchCount[word] ?? 0) >= SKETCH_MAX) return;
       sketchCount[word] = (sketchCount[word] ?? 0) + 1;
       try {
-        if (!BENCH && saves.saving()) localStorage.setItem(SKETCH_KEY, JSON.stringify(sketchCount)); // (jogo de teste não grava: §191)
+        if (!BENCH && saves.saving()) guarda(SKETCH_KEY, JSON.stringify(sketchCount)); // (jogo de teste não grava: §191)
       } catch {
         /* sem armazenamento: tudo bem */
       }

@@ -19,7 +19,7 @@ app.commandLine.appendSwitch('no-proxy-server');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu'); // (notebook com duas placas de vídeo: a mais forte)
 // (a pasta dos salvos, sem cedilha: é o caminho que a Steam Cloud sincroniza)
-app.setPath('userData', process.env.SENTENCA_PASTA && !app.isPackaged ? process.env.SENTENCA_PASTA : path.join(app.getPath('appData'), 'Sentenca'));
+app.setPath('userData', process.env.SENTENCA_PASTA && !app.isPackaged ? process.env.SENTENCA_PASTA : path.join(app.getPath('appData'), /-demo$/.test(require('./package.json').name) ? 'SentencaDemo' : 'Sentenca'));
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
 let steam = null;
@@ -42,7 +42,7 @@ app.whenReady().then(() => {
     return app.exit(1);
   }
   Menu.setApplicationMenu(null);
-  const salvos = abre(path.join(app.getPath('userData'), 'salvos'));
+  const salvos = abre(path.join(app.getPath('userData'), 'salvos'), 400, (sim) => BrowserWindow.getAllWindows().forEach((j) => j.webContents.send('salvos:falha', sim)));
   // o jogo só lê o que está no cofre: nada vem de fora
   protocol.handle('jogo', (req) => {
     const u = new URL(req.url);

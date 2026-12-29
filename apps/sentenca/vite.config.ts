@@ -102,19 +102,21 @@ const FORA_DO_INSTALADO = /\/src\/(scene\/rooms\/(lab|vitrine|juiz|trailerfrase|
 
 const FORA_DA_DEMO = /\/src\/(scene\/rooms\/(c2|c3|cap\d|lab|vitrine|juiz|trailerfrase|ecoconversa|escrivaodesenho|contador|casafrase|estilosFundo)[^/]*|scene\/engine\/ir|book\/mapdemo)\.ts$/;
 
+// O INSTALÁVEL (instalavel/monta.mjs): o jogo inteiro (`--mode steam`) ou a demo (`--mode demo` com SENTENCA_INSTALADO=1)
+const instalado = (mode: string) => mode === "steam" || (mode === "demo" && !!process.env.SENTENCA_INSTALADO);
 export default defineConfig(({ mode }) => ({
   // Servido em https://<user>.github.io/dungeon-depths/sentenca/ no GitHub Pages (a demo, na raiz do Vercel).
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
-  plugins: mode === "steam" ? [semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
-  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS) },
+  plugins: instalado(mode) ? [semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
+  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
   // teste e as vitrines usam são marcados «sem efeito ao carregar», para saírem inteiros quando nada deles é usado)
   ...(mode === "demo"
     ? {
         build: {
-          outDir: "dist-demo",
+          outDir: instalado(mode) ? "dist-steam-demo" : "dist-demo",
           rolldownOptions: {
             optimization: { inlineConst: { mode: "all" as const, pass: 3 } },
             treeshake: { moduleSideEffects: (id: string) => (FORA_DA_DEMO.test(id.replace(/\\/g, "/")) ? false : undefined) },

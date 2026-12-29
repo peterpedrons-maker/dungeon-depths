@@ -1,4 +1,5 @@
-// MONTA O JOGO INSTALÁVEL (docs/STEAM.md §3): node instalavel/monta.mjs [--so-jogo] [--plataformas win32,linux]
+// MONTA O JOGO INSTALÁVEL (docs/STEAM.md §3): node instalavel/monta.mjs [--demo] [--so-jogo] [--plataformas win32,linux]
+//   (`--demo`: só o capítulo 1, em `instalavel/fora-demo/`, com o nome e a pasta de salvos dela)
 //   1. `vite build --mode steam`; 2. o jogo inteiro no `jogo.dat` (cofre.cjs); 3. o verificador do pacote; 4. o Electron de cada plataforma em
 //   `instalavel/fora/`. Antes, uma vez: `npm install` dentro de `instalavel/`.
 import { execFileSync } from 'node:child_process';
@@ -9,17 +10,20 @@ import { minifySync } from 'vite';
 
 const AQUI = import.meta.dirname;
 const RAIZ = path.dirname(AQUI);
-const FORA = path.join(AQUI, 'fora');
+const DEMO = process.argv.includes('--demo');
+const FORA = path.join(AQUI, DEMO ? 'fora-demo' : 'fora');
 const APP = path.join(FORA, 'app');
+const NOME = DEMO ? 'SentencaDemo' : 'Sentenca';
+const TITULO = DEMO ? 'SENTENÇA Demo' : 'SENTENÇA';
 const require = createRequire(import.meta.url);
 const cofre = require('./cofre.cjs');
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
 
-execFileSync('npx', ['vite', 'build', '--mode', 'steam', '--logLevel', 'error'], { cwd: RAIZ, stdio: 'inherit', shell: process.platform === 'win32' });
+execFileSync('npx', ['vite', 'build', '--mode', DEMO ? 'demo' : 'steam', '--logLevel', 'error'], { cwd: RAIZ, env: { ...process.env, SENTENCA_INSTALADO: '1' }, stdio: 'inherit', shell: process.platform === 'win32' });
 
 // o que é só do site não vai
 const SITE = /^(sw\.js|manifest\.webmanifest|og\.jpg|icons\/|audio\/CREDITS\.txt)/;
-const D = path.join(RAIZ, 'dist-steam');
+const D = path.join(RAIZ, DEMO ? 'dist-steam-demo' : 'dist-steam');
 const arquivos = readdirSync(D, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => path.join(e.parentPath, e.name))
@@ -37,6 +41,8 @@ for (const f of ['principal.cjs', 'ponte.cjs', 'salvos.cjs', 'cofre.cjs']) {
 }
 const pk = JSON.parse(readFileSync(path.join(AQUI, 'package.json'), 'utf8'));
 delete pk.devDependencies;
+if (DEMO) Object.assign(pk, { name: 'sentenca-demo', productName: 'SENTENÇA Demo', steamAppId: pk.steamDemoAppId });
+delete pk.steamDemoAppId;
 writeFileSync(path.join(APP, 'package.json'), JSON.stringify(pk));
 cpSync(path.join(RAIZ, 'public/icons/icon-512.png'), path.join(APP, 'icone.png'));
 // o .ico do Windows: um PNG de 256 dentro da moldura do formato
@@ -72,7 +78,7 @@ if (!process.argv.includes('--so-jogo')) {
     const [saida] = await packager({
       dir: APP,
       out: FORA,
-      name: 'Sentenca',
+      name: NOME,
       platform,
       arch: 'x64',
       overwrite: true,
@@ -83,9 +89,9 @@ if (!process.argv.includes('--so-jogo')) {
       extraResource: [path.join(FORA, 'jogo.dat')],
       icon: path.join(FORA, 'icone.ico'),
       appCopyright: 'Cinco Riscos',
-      win32metadata: { CompanyName: 'Cinco Riscos', FileDescription: 'SENTENÇA', ProductName: 'SENTENÇA' },
+      win32metadata: { CompanyName: 'Cinco Riscos', FileDescription: TITULO, ProductName: TITULO },
     });
-    const exe = path.join(saida, platform === 'win32' ? 'Sentenca.exe' : 'Sentenca');
+    const exe = path.join(saida, platform === 'win32' ? `${NOME}.exe` : NOME);
     await flipFuses(exe, {
       version: FuseVersion.V1,
       [FuseV1Options.RunAsNode]: false,
@@ -98,4 +104,4 @@ if (!process.argv.includes('--so-jogo')) {
     console.log('pronto:', path.relative(RAIZ, saida));
   }
 }
-execFileSync('node', [path.join(RAIZ, 'tools/verify_instalavel.mjs'), '--ja'], { stdio: 'inherit' });
+execFileSync('node', [path.join(RAIZ, 'tools/verify_instalavel.mjs'), '--ja', ...(DEMO ? ['--demo'] : [])], { stdio: 'inherit' });

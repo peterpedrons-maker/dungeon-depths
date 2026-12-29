@@ -4,6 +4,7 @@
 // - (Pedro, 28/12) a LISTA fica na tela inicial e na pausa (src/ui/Conquistas.tsx), e uma conquista nova avisa no canto da tela, num momento calmo. Na versão
 //   instalável quem avisa é a Steam (a ponte `window.steamConquista(id)`), e o aviso do jogo se cala para não vir dois.
 // - Os links de teste não ganham nada: `liga()` só é chamado num jogo que grava (scene.ts).
+import { guarda } from './guarda';
 import MAPA from '../scene/mapa_metades.json';
 import { FECHA, REGRAS, type Feito, type Vivido } from './conquistasRegra';
 import { diaryStore } from './diary';
@@ -47,12 +48,8 @@ const avisa = (id: string) => {
     /* a Steam nunca atrapalha o jogo */
   }
 };
-const guarda = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(G));
-  } catch {
-    /* ok */
-  }
+const grava = () => {
+  guarda(KEY, JSON.stringify(G));
 };
 const vivido = (): Vivido => {
   const p = progressStore.get();
@@ -82,7 +79,7 @@ const confere = (chegada = false) => {
   for (const id of novas) G.ganhas[id] = Date.now();
   // (um jogo de antes das conquistas recebe muitas de uma vez ao abrir: não desfilam; estão na lista)
   if (!temSteam() && !(chegada && novas.length > 3)) G.avisar = [...G.avisar, ...novas];
-  guarda();
+  grava();
   mostra();
   novas.forEach(avisa);
 };
@@ -119,19 +116,19 @@ export const conquistas = {
   fez(o: Feito) {
     if (!ligada || G.fez[o]) return;
     G.fez = { ...G.fez, [o]: true };
-    guarda();
+    grava();
     jaJa();
   },
   recusa() {
     if (!ligada) return;
     G.recusas++;
-    guarda();
+    grava();
     jaJa();
   },
   ouviu(n: number) {
     if (!ligada || G.historias.includes(n)) return;
     G.historias = [...G.historias, n];
-    guarda();
+    grava();
     jaJa();
   },
   // outra janela do jogo gravou (story/duasabas.ts): o que ela ganhou vale aqui
@@ -142,7 +139,7 @@ export const conquistas = {
   // o aviso desta já apareceu
   avisada(id: string) {
     G.avisar = G.avisar.filter((x) => x !== id);
-    guarda();
+    grava();
     mostra();
   },
   // quanto falta (só as que se contam): [feito, total], do jogo que está aberto

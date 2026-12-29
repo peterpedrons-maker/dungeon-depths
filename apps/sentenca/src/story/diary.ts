@@ -1,3 +1,4 @@
+import { guarda } from './guarda';
 import { convsFromMarcos, convsFromRooms, partsHeard } from './conversas';
 import { LEX } from './lexicon';
 import { progress } from './progress';
@@ -98,11 +99,7 @@ let counter = 0;
 export const diaryStore = createStore<DiaryState>(load());
 diaryStore.subscribe(() => {
   if (!persist) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(diaryStore.get()));
-  } catch {
-    /* ok */
-  }
+  guarda(KEY, JSON.stringify(diaryStore.get()));
 });
 
 // OS RISCOS ANDAM COM O MAPA (§275): quando o mundo cresce, o mapa muda de escala, e o que o jogador riscou e carimbou vai junto. `antes`: o tamanho

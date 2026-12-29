@@ -1,4 +1,5 @@
 // CONFIGURAÇÕES (INTERFACE.md §3.3): valem para o APARELHO, fora dos espaços de jogo. Lidas pelo motor e pela interface.
+import { guarda } from './guarda';
 import { createStore } from './store';
 import { bootGuard } from './bootguard';
 import { guessLang, T, type Lang, type Tx } from '../lang';
@@ -151,11 +152,7 @@ export const configStore = createStore<Config>(firstConfig(load()));
 const BENCH = typeof location !== 'undefined' && new URLSearchParams(location.search).has('bench');
 configStore.subscribe(() => {
   if (BENCH || bootGuard.safe) return; // (o modo seguro não grava a qualidade baixa por cima da do jogador)
-  try {
-    localStorage.setItem(KEY, JSON.stringify(configStore.get()));
-  } catch {
-    /* ok */
-  }
+  guarda(KEY, JSON.stringify(configStore.get()));
 });
 
 export const config = {

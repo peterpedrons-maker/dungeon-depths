@@ -1,3 +1,4 @@
+import { guarda } from './guarda';
 import { diary, diaryStore } from './diary';
 import { slotKey } from './save';
 import { createStore } from './store';
@@ -208,11 +209,7 @@ let saved = load();
 let persist = true;
 const save = () => {
   if (!persist) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(saved));
-  } catch {
-    /* ok */
-  }
+  guarda(KEY, JSON.stringify(saved));
 };
 const rec = (id: string): Rec => saved[id] ?? { tries: 0, ok: false, wait: false };
 

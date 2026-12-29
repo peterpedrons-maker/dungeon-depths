@@ -4,3 +4,5 @@ dist-steam/
 instalavel/fora/
 instalavel/node_modules/
 __pycache__/
+dist-steam-demo/
+instalavel/fora-demo/

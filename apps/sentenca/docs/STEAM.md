@@ -67,6 +67,10 @@ do jogo à vista ajuda.
 5. **O que o jogo manda pela internet: nada** (feito na v452, 28/12; `DESIGN.md` §330; `tools/verify_semrede.mjs`).
 6. **A bateria de testes** do `ROTEIRO.md`, a instalação num computador limpo e 5 minutos jogados pela própria Steam (exigência).
 7. **O beta fechado**: o Steam Playtest serve para isso e não atrapalha o Next Fest.
+   **As três versões (pergunta do Pedro, 29/12):** o **jogo completo** (o `.exe` mandado a ele: só para ele e para a venda), a **demo** (`monta.mjs --demo`: só o capítulo 1, pública, passa pela
+   revisão da Valve, número próprio na Steam) e o **playtest** (número próprio, de graça, ele escolhe quantos entram e fecha quando quiser; não mexe na lista de desejos nem recebe avaliação do jogo).
+   **Pedido dele:** no playtest, o jogador relata um problema de dentro do jogo, com as palavras dele, e o Pedro recebe. Só nessa versão há rede, só para isso, e só quando o jogador manda;
+   a demo e o jogo vendido continuam sem conexão nenhuma. Base: o sistema de relatórios tirado na v452 (commit 500961b).
 
 8. **Como distribuir para teste (pergunta do Pedro, 28/12):** o **link** para os conhecidos (sempre na última versão, nada a instalar); para desconhecidos, só a **demo** (capítulo 1),
    no link e, quando a versão instalável existir, no itch.io ou no Steam Playtest, que se atualizam sozinhos. O jogo completo não sai solto antes da venda: um arquivo baixado copia-se para

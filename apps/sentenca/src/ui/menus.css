@@ -328,6 +328,8 @@
   filter: drop-shadow(2px 2px 0 rgba(5, 4, 10, 0.8)); }
 @media (pointer: coarse) { .saving { top: 66px; right: 12px; } }
 .saving { padding: 4px 10px 4px 4px; background: rgba(11, 9, 18, 0.55); }
+.saving.falha { animation: none; top: 92px; max-width: min(44ch, 60vw); padding: 10px 14px; background: rgba(11, 9, 18, 0.92); border-left: 4px solid #c8553d; color: #d8d0c0; font-size: var(--fm, var(--fl)); line-height: 1.35; } /* (embaixo da faixa das teclas) */
+.saving.falha b { display: block; font-weight: normal; color: #f0a07a; }
 @keyframes saving { 0% { opacity: 0; transform: translateY(-6px); } 6% { opacity: 0.5; transform: translateY(-3px); } 10%, 88% { opacity: 1; transform: none; } 94% { opacity: 0.5; } 100% { opacity: 0; } }
 
 /* botão de pausa (celular: o ÚNICO fixo na tela) e o do diário (só depois do caderno) */

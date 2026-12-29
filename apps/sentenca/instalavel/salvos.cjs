@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-exports.abre = (pasta, espera = 400) => {
+exports.abre = (pasta, espera = 400, avisa = () => {}) => {
   fs.mkdirSync(pasta, { recursive: true });
   const A = path.join(pasta, 'sentenca.json');
   const B = path.join(pasta, 'sentenca.anterior.json');
@@ -20,6 +20,7 @@ exports.abre = (pasta, espera = 400) => {
   const dados = boa ?? le(B) ?? {};
   let relogio = null;
   let mudou = false;
+  let falhou = false;
   let inteira = !!boa; // (só uma principal que abriu vira a cópia: uma estragada não apaga a boa)
   const agora = () => {
     clearTimeout(relogio);
@@ -35,7 +36,9 @@ exports.abre = (pasta, espera = 400) => {
       fs.renameSync(novo, A);
       mudou = false;
       inteira = true;
+      if (falhou) avisa((falhou = false));
     } catch {
+      if (!falhou) avisa((falhou = true)); // (o jogo mostra o aviso na tela até dar certo)
       relogio = setTimeout(agora, 5000); // (disco cheio ou arquivo preso: tenta de novo, sem parar o jogo)
     }
   };

@@ -1,3 +1,4 @@
+import { guarda } from './guarda';
 import { FACES } from '../faces';
 import { saves, slotKey } from './save';
 import { createStore } from './store';
@@ -42,11 +43,7 @@ export const progressStore = createStore<State>(load());
 let persist = true;
 progressStore.subscribe(() => {
   if (!persist) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(progressStore.get()));
-  } catch {
-    /* ok */
-  }
+  guarda(KEY, JSON.stringify(progressStore.get()));
 });
 
 // as faces do dado liberadas dependem dos marcos: o Fogo desde o começo; cada altar de fim de capítulo dá a seguinte. Na ordem em que chegam
