@@ -1068,6 +1068,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     },
     cartao: (n) => showCard(n, 'open'),
     visita: (n) => diary.visitRoom(n),
+    quente: () => warmState === 'done',
+    sombras: () => cx.shadowCfg.n,
   });
   // ── OS FINAIS (engine/finais.ts; docs/cap7/textos.md §5): a parede lisa pede, a cena corre plano a plano ──
   const finais = createFinais({
