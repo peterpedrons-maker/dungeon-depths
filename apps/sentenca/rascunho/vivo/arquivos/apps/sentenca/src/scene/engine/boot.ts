@@ -982,8 +982,10 @@ export function createBoot(cx: BootCtx) {
     const livre = (cx.mode === 'load' && cx.goT < 0) || cx.booting;
     if (!livre) {
       if (ritmo === 'para' || cx.titleTr || cx.goT >= 0) return false;
-      // (na tela inicial: só com as mãos paradas, e com folga entre um passo e outro; o véu a abrir não engasga)
-      if (ritmo === 'devagar' && (cx.titleIdle < 0.7 || cx.veilGo || agora - tPasso < 320)) return false;
+      // (só com as mãos paradas, também na escolha do idioma: um passo tapava o mouse, e a opção acendia atrasada, §341)
+      if (cx.titleIdle < 0.9) return false;
+      // (na tela inicial, com folga entre um passo e outro; o véu a abrir não engasga)
+      if (ritmo === 'devagar' && (cx.veilGo || agora - tPasso < 320)) return false;
       if (ritmo === 'livre' && agora - tPasso < 90) return false;
     }
     if (fase === 'salas') {

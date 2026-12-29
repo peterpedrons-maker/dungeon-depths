@@ -14617,8 +14617,13 @@ face de cada luz com sombra**. Na Lousa, isso era mais de metade do trabalho do 
    (`silhueta.ts`, `aquece`) e o braseiro frio de Letra Miúda, que ficava cinza só ao entrar. Os finais continuam a preparar-se diante da parede lisa, aos poucos (`engine/finais.ts`).
 
 **O resultado, na máquina daqui** (só o processador, sem placa de vídeo): A Lousa de 46 para 17 ms por quadro, O Pano de 56 para 27; a passagem da 2ª para a 3ª sala com o pior quadro em 25 ms; nas 112 passagens,
-os quadros parados de 150 a 900 ms desapareceram (os piores que restam, perto do Escrivão e da água, ficam por volta de 60 a 100 ms aqui, espalhados). A viagem do elevador entre as duas metades ainda monta o mundo
-enquanto anda. **Num PC de verdade, só o `?bench=1` do Pedro o diz.**
+os quadros parados de 150 a 900 ms desapareceram (os piores que restam, perto do Escrivão e da água, ficam por volta de 60 a 100 ms aqui, espalhados). A cabine do elevador, que nascia
+inteira num quadro ao se chegar perto (744 ms parados), agora se faz em fatias de 3 ms desde que o jogador entra na sala dela (`engine/viagem.ts`, `fazArteViagem`; o pior quadro ali ficou por volta de 100 ms aqui).
+O pano do Escrivão continua a ser calculado sempre, mas a malha só se escreve quando ele está à vista. A viagem entre as duas metades continua a montar o mundo enquanto anda. **Num PC de verdade, só o `?bench=1` do Pedro o diz.**
+
+**As opções que acendiam atrasadas** (Pedro, 29/12: «passava o mouse sobre as opções, selecionar idioma e etc, e tinha algum delay»). Duas causas: na escolha do idioma, o jogo montava as salas por trás à vontade,
+e cada sala tapava o mouse (o pior atraso medido aqui: 2.150 ms); e o fogo do sulco levava 0,32 s a correr, tanto a acender a opção nova como a apagar a de antes. Agora nenhuma sala se monta enquanto o mouse mexe ou
+há menos de 0,9 s que parou (`engine/boot.ts`, `restoPasso`), a opção acende em 0,08 s e a de antes apaga na hora (`ui/menus.css`). O mesmo teste: 118 ms no pior caso, o quadro desta máquina sem placa de vídeo.
 
 **As opções novas** (Configurações → Gráficos): Luzes, Oclusão de ambiente, Bloom e Relevo das texturas cada um por si (a «Qualidade gráfica» é a soma deles, e diz «Personalizada» quando não bate com nenhuma;
 `PRESETS` em `story/config.ts`); **Limite de FPS** de 30 a 240, com 100, ou o do monitor; **Mostrar FPS**. O limite conta de hora marcada: antes, 60 num monitor de 100 Hz dava 50. Quando o limite é o próprio do

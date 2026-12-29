@@ -93,16 +93,16 @@
   background: rgba(5, 4, 10, 0.5); box-shadow: 0 var(--kp) 0 rgba(170, 158, 140, 0.1); pointer-events: none; }
 .groove::after { content: ''; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left center;
   background: linear-gradient(90deg, var(--ember), var(--gold) 28%, #ffe7a8 60%, var(--gold)); box-shadow: 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.55);
-  transition: transform 0.32s steps(8); }
+  transition: none; }
 /* a frente do fogo: um ponto branco-dourado que corre na ponta e fica tremulando no fim */
 .groove::before { content: ''; position: absolute; z-index: 1; left: 0; top: calc(var(--kp) * -1); width: calc(var(--kp) * 2); height: calc(var(--kp) * 3);
-  background: #fff3cc; box-shadow: 0 0 calc(var(--kp) * 3) #ffb048; opacity: 0; transition: left 0.32s steps(8), opacity 0.05s steps(1); }
+  background: #fff3cc; box-shadow: 0 0 calc(var(--kp) * 3) #ffb048; opacity: 0; }
 @keyframes flame-tip { 50% { opacity: 0.55; transform: translateY(calc(var(--kp) * -1)); } }
 
 /* a BRASA que pula de opção em opção (Menus.tsx, moveEmber) */
 .mnu-ember { position: absolute; left: 0; top: 0; z-index: 2; width: calc(var(--kp) * 3); height: calc(var(--kp) * 3); pointer-events: none; opacity: 0;
   background: var(--ember); box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #ffd36b, 0 0 calc(var(--kp) * 4) rgba(255, 138, 58, 0.7);
-  transition: transform 0.15s steps(3); }
+  transition: transform 0.06s steps(2); }
 .mnu-ember.on { opacity: 1; animation: ember-flick 0.7s steps(2) infinite; }
 @keyframes ember-flick { 50% { box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #fff3cc, 0 0 calc(var(--kp) * 6) rgba(255, 160, 72, 0.85); } }
 
@@ -113,8 +113,8 @@
   -webkit-tap-highlight-color: transparent; }
 .rune-gold { color: #e6c27a; }
 .rune:focus { color: var(--gold); text-shadow: var(--lit); }
-.rune:focus .groove::after, .plq:focus .groove::after, .chip.on .groove::after, .tab.on .groove::after { transform: scaleX(1); }
-.rune:focus .groove::before, .plq:focus .groove::before { left: calc(100% - var(--kp) * 2); opacity: 1; animation: flame-tip 0.5s steps(2) 0.32s infinite; }
+.rune:focus .groove::after, .plq:focus .groove::after, .chip.on .groove::after, .tab.on .groove::after { transform: scaleX(1); transition: transform 0.08s steps(3); } /* (a opção acende no quadro em que o mouse chega, e a de antes apaga já: 0,32 s pareciam atraso) */
+.rune:focus .groove::before, .plq:focus .groove::before { left: calc(100% - var(--kp) * 2); opacity: 1; animation: flame-tip 0.5s steps(2) 0.08s infinite; transition: left 0.08s steps(3); }
 .rune:active .gt { transform: translateY(var(--kp)); }
 .rune:disabled { color: #7d7466; opacity: 0.55; cursor: var(--cur-seta, default); }
 .rune:disabled .groove { opacity: 0.5; }
