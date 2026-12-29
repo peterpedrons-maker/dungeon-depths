@@ -6,7 +6,9 @@ import { fotografa, relata, RELATO_MAX, type RelatoFim, type RelatoTipo } from '
 import { Choice, Heading, Plaque, useBoard, useMenuKeys, type UiSound } from './Menus';
 
 // A JANELA DE RELATAR UM PROBLEMA (src/story/relato.ts; só no playtest): o tipo, o texto, a foto (que se pode tirar) e, à vista, o que vai junto
-export const R = {
+// (fora do playtest nem os textos entram no jogo: o verify_instalavel.mjs confere)
+declare const __PLAYTEST__: boolean;
+const TEXTOS = () => ({
   abre: T('Relatar um problema', 'Report a problem', 'Informar de un problema'),
   tipo: T('Sobre', 'About', 'Sobre'),
   erro: T('Erro', 'Bug', 'Error'),
@@ -30,7 +32,8 @@ export const R = {
   guardado: T('Sem conexão agora. O relato ficou guardado e será enviado sozinho.', 'No connection right now. The report was saved and will be sent automatically.', 'No hay conexión ahora. El informe quedó guardado y se enviará solo.'),
   cheio: T('Você já enviou muitos relatos hoje. Tente de novo amanhã.', "You've sent a lot of reports today. Try again tomorrow.", 'Ya enviaste muchos informes hoy. Inténtalo mañana.'),
   falhou: T('Não deu para enviar. Tente de novo.', "It couldn't be sent. Try again.", 'No se pudo enviar. Inténtalo de nuevo.'),
-};
+});
+export const R = __PLAYTEST__ ? TEXTOS() : (null as never as ReturnType<typeof TEXTOS>);
 
 export function RelatoTela({ onBack, naTelaInicial, snd }: { onBack: () => void; naTelaInicial: boolean; snd: UiSound }) {
   useLang();
