@@ -57,30 +57,30 @@ La pared dice algo. Anotas una conjetura para cada símbolo y sigues adelante. U
 
 ## 2. Descrição longa («Sobre este jogo»)
 
-Cada `[img]` é um lugar marcado: subir o arquivo no painel e trocar pelo endereço que ele der. Os que têm `_pt`, `_en` ou `_es` no nome mostram
-anotações e mudam com o idioma; os outros são um arquivo só.
+Cada linha `[ VÍDEO … AQUI ]` é um lugar marcado: ali entra o vídeo com esse nome, e a linha sai. O `2_palpites` tem uma versão por idioma, porque
+mostra as anotações do jogador; os outros são um arquivo só.
 
 ### pt-BR
 ```text
 [h2]Você ainda não sabe ler isto[/h2]
 Você acorda no fundo de um poço, debaixo de uma sentença. De que crime, ninguém diz numa língua que você entenda. As paredes estão cobertas de pontos e traços, e parecem esperar que você leia.
-[img]1_parede.gif[/img]
+[ VÍDEO 1_parede AQUI ]
 
 [h2]Anote, mesmo sem certeza[/h2]
 O caderno guarda cada símbolo que você encontra. O que ele quer dizer, quem escreve é você. Se quiser, seus palpites aparecem na própria parede, embaixo dos símbolos. O caderno nunca corrige.
-[img]2_palpites_pt.gif[/img]
+[ VÍDEO 2_palpites AQUI ]
 
 [h2]Um dado, seis faces[/h2]
 O dado tem rosto e fala a língua das paredes. Uma face acende fogo, outra pesa, outra deixa um eco que continua o que o dado fazia. As outras ele mostra mais tarde.
-[img]3_faces.gif[/img]
+[ VÍDEO 3_faces AQUI ]
 
 [h2]Chutar sai caro[/h2]
 Os puzzles são difíceis, e a pista quase sempre está escrita na sua frente. Se você errar, tudo volta ao lugar. Ninguém diz por quê.
-[img]4_erro.gif[/img]
+[ VÍDEO 4_erro AQUI ]
 
 [h2]Mais fundo[/h2]
 Uma biblioteca, uma cachoeira embaixo da terra, uma cidade de janelas acesas: é tudo um lugar só. Volte às primeiras salas com uma face nova. Algumas ainda escondem alguma coisa.
-[img]5_lugares.gif[/img]
+[ VÍDEO 5_lugares AQUI ]
 
 [h2]O que tem no jogo[/h2]
 [list]
@@ -99,23 +99,23 @@ Uma biblioteca, uma cachoeira embaixo da terra, uma cidade de janelas acesas: é
 ```text
 [h2]You can't read this yet[/h2]
 You wake at the bottom of a well, under sentence. For what crime, nobody says in any language you know. The walls are covered in dots and lines, and they seem to be waiting for you to read them.
-[img]1_parede.gif[/img]
+[ VÍDEO 1_parede AQUI ]
 
 [h2]Write it down, even if you're not sure[/h2]
 Your notebook keeps every symbol you come across. What each one means is up to you to fill in. If you like, your guesses show up on the wall itself, right under the symbols. The notebook never corrects you.
-[img]2_palpites_en.gif[/img]
+[ VÍDEO 2_palpites AQUI ]
 
 [h2]One die, six faces[/h2]
 The die has a face of its own, and it speaks the language on the walls. One side lights fires. One has weight. One leaves an echo that keeps doing what the die was doing. It will show you the others later.
-[img]3_faces.gif[/img]
+[ VÍDEO 3_faces AQUI ]
 
 [h2]Guessing costs you[/h2]
 The puzzles are hard, and the clue is usually written right in front of you. Get it wrong and everything goes back to its place. Nobody tells you why.
-[img]4_erro.gif[/img]
+[ VÍDEO 4_erro AQUI ]
 
 [h2]Further down[/h2]
 A library, an underground waterfall, a city with its windows still lit. It's all one place. Go back to the first rooms with a new side of the die. Some of them are still hiding something.
-[img]5_lugares.gif[/img]
+[ VÍDEO 5_lugares AQUI ]
 
 [h2]What's in the game[/h2]
 [list]
@@ -134,23 +134,23 @@ A library, an underground waterfall, a city with its windows still lit. It's all
 ```text
 [h2]Todavía no sabes leer esto[/h2]
 Despiertas en el fondo de un pozo, bajo sentencia. Por qué crimen, nadie lo dice en una lengua que entiendas. Las paredes están cubiertas de puntos y trazos, y parecen esperar a que las leas.
-[img]1_parede.gif[/img]
+[ VÍDEO 1_parede AQUI ]
 
 [h2]Anótalo, aunque no lo tengas claro[/h2]
 El cuaderno guarda cada símbolo que encuentras. Lo que significa lo escribes tú. Si quieres, tus conjeturas aparecen en la propia pared, debajo de los símbolos. El cuaderno nunca corrige.
-[img]2_palpites_es.gif[/img]
+[ VÍDEO 2_palpites AQUI ]
 
 [h2]Un dado, seis caras[/h2]
 El dado tiene rostro y habla la lengua de las paredes. Una cara enciende fuego, otra pesa, otra deja un eco que sigue con lo que el dado hacía. Las demás te las enseñará más tarde.
-[img]3_faces.gif[/img]
+[ VÍDEO 3_faces AQUI ]
 
 [h2]Adivinar sale caro[/h2]
 Los puzles son difíciles, y la pista casi siempre está escrita delante de ti. Si te equivocas, todo vuelve a su lugar. Nadie te dice por qué.
-[img]4_erro.gif[/img]
+[ VÍDEO 4_erro AQUI ]
 
 [h2]Más abajo[/h2]
 Una biblioteca, una cascada bajo tierra, una ciudad de ventanas encendidas: todo es un mismo lugar. Vuelve a las primeras salas con una cara nueva. Algunas todavía esconden algo.
-[img]5_lugares.gif[/img]
+[ VÍDEO 5_lugares AQUI ]
 
 [h2]Qué hay en el juego[/h2]
 [list]
@@ -165,19 +165,18 @@ Una biblioteca, una cascada bajo tierra, una ciudad de ventanas encendidas: todo
 [/list]
 ```
 
-### Que imagem entra em cada bloco
-**Prontas (28/12) em `loja/gifs/`**, 520 × 292, os cinco de um idioma somam 14 MB. Refazer: `bash tools/loja/gifs.sh <pasta dos planos finais> loja/gifs`. Os planos usados estão no script; onde
-a tabela abaixo diz outro, vale o script (o caderno e a parede com «uma porta?», e a ponte para o peso e o eco).
+### Que vídeo entra em cada bloco
+Em `loja/videos/` (MP4, 1170 × 658, 30 qps, sem som; a mesma coisa em GIF, menor, em `loja/videos/gif/`, para o caso de o painel recusar um MP4). Refazer:
+`tools/loja/videos_texto.sh`. **Regra (Pedro, 29/12): são cenas que NÃO aparecem no trailer** (os GIFs de 28/12 repetiam o vídeo). Os planos estão em
+`tools/trailer/steam/planos_loja.mjs`.
 
-Os planos são os do trailer (`tools/trailer/steam/`). Limite: cada GIF com menos de 5 MB, todos juntos com menos de 15 MB (`docs/STEAM.md` §2).
-
-| arquivo | o que mostrar | plano | cuidado |
+| arquivo | o que mostra | sala | por que não entrega |
 |---|---|---|---|
-| `1_parede` | o jogador chega devagar a uma parede toda escrita | `parede_abre` | sem anotação e sem o texto do trailer por cima |
-| `2_palpites` | a palavra riscada no caderno e trocada por outro palpite; depois a parede com os palpites embaixo | `caderno_ponte` + `parede_palpite2` | três versões; nenhum palpite certo. **Não usar** `caderno_brasa`, `caderno_voce`, `caderno_ler` nem `caderno_perg`: mostram o sentido verdadeiro |
-| `3_faces` | três cortes: o fogo corre, o dado pesa na placa, o eco fica | `face_fogo` + `face_peso` + `face_eco` | só estas três faces, as que o texto nomeia |
-| `4_erro` | o fogo corre pelo chão, a abóbada cai, a sala recusa | `puz_entulho` | é o primeiro erro da sala, não a solução |
-| `5_lugares` | a cachoeira; o olhar que sobe pelas janelas da cidade | `mundo_agua` + `mundo_cidade` | nada do último capítulo |
+| `1_parede` | o dado bate numa frase da lousa e a luz corre de símbolo em símbolo | O Que a Casa Confirma | a frase que se acende é a mentira; as verdadeiras ficam apagadas |
+| `2_palpites` | a parede com três palpites embaixo dos símbolos (grade?, vaso?, ponte?) | O Claustro do Vento | os três palpites estão errados |
+| `3_faces` | três cortes: o fogo acende, o peso levanta a grade, o eco fica com o fogo | O Vestíbulo, A Placa, Temos Visita | é só o que cada face faz; o braseiro do eco não é o da solução |
+| `4_erro` | o fogo sobe no cesto e o vento leva a chama para as cortinas escritas | O Claustro do Vento | é a armadilha óbvia da sala |
+| `5_lugares` | a gruta de cristais, o salão cheio, a sala da escrita branca | Verde, Quem Vem Lá, Papel em Pé | nada do último capítulo |
 | (lista) | nada | | **nunca o mapa inteiro do caderno**: os furos de luz desenham um segredo |
 
 ## 3. NOTA SÓ PARA NÓS: a prova de cada coisa que o texto afirma

@@ -35,7 +35,7 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 | Capturas | no mínimo 5, 1920 × 1080, só o jogo de verdade; 5 marcadas como jogo e 4 «para todas as idades» | **prontas** (28/12): 12 em `loja/capturas/`, na ordem da página; as duas com texto do jogador (`01`, `04`) têm uma versão por idioma. Refazer: `tools/loja/capturas.mjs` |
 | Trailer | no mínimo 1 **de jogo**; até 1920 × 1080, 30 ou 60 qps, 5.000 kbps ou mais, H.264 + AAC; o vídeo base é o inglês | **pronto em pt, en e es** (28/12, 1:21, 1080p60, 12.000 kbps; `TRAILER_STEAM.md`; os arquivos foram para o Pedro guardar) |
 | Descrição curta | umas duas frases, sem data nem formatação | escrita nos três idiomas (`loja/pagina.md`, com a longa e as etiquetas); falta o Pedro ler |
-| «Sobre este jogo» | texto com títulos e imagens ou GIFs (cada um < 5 MB, tudo < 15 MB) | **pronto** nos três idiomas (`loja/pagina.md`), com os GIFs em `loja/gifs/`; falta o Pedro ler |
+| «Sobre este jogo» | texto com títulos, imagens, GIFs ou **vídeos curtos** (MP4 ou WEBM, até 12 s, 1170 px de largura, BT.709; cada um < 5 MB, tudo < 15 MB) | **pronto** nos três idiomas (`loja/pagina.md`), com cinco vídeos em `loja/videos/` (cenas que não estão no trailer; a versão em GIF fica de reserva em `loja/videos/gif/`); falta o Pedro ler |
 | Etiquetas, gênero, idiomas | espanhol da Espanha e da América Latina são separados; português do Brasil | etiquetas propostas em `loja/pagina.md`, seção 4; conferir os nomes no painel |
 | Requisitos mínimos | obrigatórios **para enviar a página** | falta medir em computadores de verdade: o teste está pronto (`?bench=1`, `DESIGN.md` §329) |
 | Suporte a controle | um questionário | o jogo já tem o suporte completo |
@@ -49,7 +49,7 @@ oficial da Valve em 28/12/2026 (os links estão no fim). As regras mudam: confer
 beirada laranja, como na mão com a face do Fogo. Nada de roxo nem de dado azul; o que chama atenção é o contraste, não a cor. Na parede, atrás do dado, está a primeira fala dele na abertura. Refazer: `node tools/loja/capa.mjs <pasta>` (servidor 5321) e `python3 tools/loja/capa.py <pasta> loja/arte`; os
 enquadramentos em `tools/loja/capas.mjs`.
 
-**O pacote para o Pedro guardar (28/12):** `python3 tools/loja/pacote.py <arquivo.zip>` junta capas, biblioteca, imagens, GIFs, textos e conquistas num zip só, com pastas na ordem do painel e um `LEIA_PRIMEIRO.txt`. Mudou alguma coisa em `loja/`: refazer e mandar de novo.
+**O pacote para o Pedro guardar (28/12):** `python3 tools/loja/pacote.py <arquivo.zip>` junta capas, biblioteca, imagens, vídeos do texto, textos, conquistas e as imagens do Discord num zip só, com pastas na ordem do painel. **O guia (29/12):** dentro do zip, `COMECE_AQUI.html` (feito por `tools/loja/guia.py`) é o passo a passo do cadastro, da página e do Discord, com cada arquivo ao lado do campo onde entra, caixas para marcar e botões que copiam os textos. O que a documentação da Steam não diz está marcado ali como não confirmado. Mudou alguma coisa em `loja/`: refazer e mandar de novo.
 
 **Regras das imagens:** só a arte, o nome do jogo e o subtítulo. Nada de «adicione à lista de desejos», nota, prêmio ou preço nas capas. Na
 descrição, nenhum link nem botão que imite a Steam (os links têm campo próprio).

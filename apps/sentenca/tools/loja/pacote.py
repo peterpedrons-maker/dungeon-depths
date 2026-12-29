@@ -1,7 +1,9 @@
 # O pacote da loja: junta num zip só, com nomes claros e na ordem do painel da Steam, tudo o que o Pedro sobe (menos os trailers, grandes demais).
-# Uso: python3 tools/loja/pacote.py <arquivo.zip>        (rodar na pasta apps/sentenca)
-import re, sys, zipfile
+# Uso: python3 tools/loja/pacote.py <arquivo.zip>        (rodar na pasta apps/sentenca; ao lado do zip sai também o guia, COMECE_AQUI.html)
+import os, re, sys, zipfile
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from guia import gera
 
 le = lambda p: open(p, encoding='utf-8').read()
 itens, pagina = [], le('loja/pagina.md')
@@ -23,24 +25,31 @@ BIB = [
     ('5_icone_do_aplicativo', 'arte/icone_184.jpg', 'App Icon', (184, 184)),
     ('6_icone_de_atalho', 'arte/icone_512.png', 'Shortcut Icon', (512, 512)),
 ]
-guia = {}
 for pasta, lista in (('1_capas_da_loja', CAPAS), ('2_biblioteca', BIB)):
     for nome, arq, onde, tam in lista:
         assert Image.open('loja/' + arq).size == tam, arq
         f = nome + arq[arq.rfind('.'):]
         põe(f'{pasta}/{f}', 'loja/' + arq)
-        guia.setdefault(pasta, []).append(f'   {f:32} {onde} ({tam[0]} x {tam[1]})')
 
 FOTOS = ['01_palpites', '02_fogo', '03_eco', '04_caderno', '05_cidade', '06_mobile', '07_giz', '08_abismo', '09_espelhos', '10_agua', '11_relogio', '12_parede']
 LING = [('pt', 'portugues'), ('en', 'ingles'), ('es', 'espanhol')]
+STEAM = [('_pt', '_brazilian'), ('_en', '_english'), ('_es', '_spanish'), ('_es', '_latam')]  # (o fim do nome que a Steam usa para cada idioma)
 for f in FOTOS:
-    vers = [(f'_{a}', f'_{b}') for a, b in LING] if f in ('01_palpites', '04_caderno') else [('', '')]
+    vers = STEAM if f in ('01_palpites', '04_caderno') else [('', '')]
     for a, b in vers:
         assert Image.open(f'loja/capturas/{f}{a}.png').size == (1920, 1080)
         põe(f'3_imagens_do_jogo/{f}{b}.png', f'loja/capturas/{f}{a}.png')
+total = {}
 for g in ('1_parede', '2_palpites', '3_faces', '4_erro', '5_lugares'):
-    for a, b in ([(f'_{a}', f'_{b}') for a, b in LING] if g == '2_palpites' else [('', '')]):
-        põe(f'4_gifs_do_texto/{g}{b}.gif', f'loja/gifs/{g}{a}.gif')
+    for a, b in (STEAM if g == '2_palpites' else [('', '')]):
+        for pasta, orig in (('4_videos_do_texto', f'loja/videos/{g}{a}.mp4'), ('4_videos_do_texto/reserva_em_gif', f'loja/videos/gif/{g}{a}.gif')):
+            t = os.path.getsize(orig)
+            assert t < 5_000_000, (orig, t)  # (a Steam: cada um < 5 MB e a soma de um idioma < 15 MB)
+            if b in ('', '_brazilian'): total[pasta] = total.get(pasta, 0) + t
+            põe(f'{pasta}/{g}{b}{orig[-4:]}', orig)
+assert all(t < 15_000_000 for t in total.values()), total
+põe('7_discord/icone_do_servidor.png', 'loja/arte/icone_512.png')
+põe('7_discord/imagem_das_regras.png', 'loja/arte/topo.png')
 
 # os textos: a descrição curta A, a longa e as etiquetas, um arquivo por idioma
 curta = re.findall(r'\*\*(?:pt-BR|en|es)\*\*[^\n]*\n```text\n(.*?)\n```', pagina[pagina.index('### Opção A'):pagina.index('### Opção B')], re.S)
@@ -48,7 +57,7 @@ longa = re.findall(r'### (?:pt-BR|en|es)\n```text\n(.*?)\n```', pagina, re.S)
 assert len(curta) == 3 and len(longa) == 3 and all(len(c) <= 300 for c in curta)
 for (a, b), c, l in zip(LING, curta, longa):
     txt(f'5_textos/{b}.txt', f'DESCRIÇÃO CURTA (Short Description)\n\n{c}\n\n\n'
-        f'SOBRE ESTE JOGO (About This Game)\nCada [img] é o lugar de um GIF da pasta 4: suba o GIF no painel e troque o nome pelo endereço que ele der.\n\n' + l.replace(f'_{a}.gif', f'_{b}.gif'))
+        f'SOBRE ESTE JOGO (About This Game)\nCada linha [ VÍDEO ... AQUI ] é o lugar de um vídeo da pasta 4: insira o vídeo ali e apague a linha.\n\n' + l)
 steam = le('docs/STEAM.md')
 ia = re.findall(r'^- \*\*(pt|en):\*\* «(.*?)»', steam, re.S | re.M)
 assert len(ia) == 2
@@ -74,42 +83,12 @@ for i, oc, n, t in C:
         põe(f'6_conquistas/{i}{s}.png', f'loja/conquistas/{i}{s}.png')
 txt('6_conquistas/_lista.txt', 'AS 39 CONQUISTAS (nome  |  descrição)\n\n' + '\n\n'.join(linhas))
 
-txt('LEIA_PRIMEIRO.txt', f'''SENTENÇA: O QUE VAI PARA A PÁGINA DA STEAM
-
-Está tudo na ordem do painel. O nome em inglês é o do campo onde o arquivo entra (o painel pode escrever um pouco diferente).
-
-1_capas_da_loja
-{chr(10).join(guia['1_capas_da_loja'])}
-
-2_biblioteca
-{chr(10).join(guia['2_biblioteca'])}
-
-3_imagens_do_jogo      Screenshots
-   São 12, na ordem do número. A 01 e a 04 têm uma versão por idioma: use só a do idioma certo.
-   No painel, marque pelo menos 4 como próprias para todas as idades.
-
-4_gifs_do_texto        entram no meio do texto "Sobre este jogo"
-   São 5 por idioma. O 2_palpites tem uma versão por idioma.
-
-5_textos
-   portugues, ingles, espanhol    a descrição curta e a longa
-   uso_de_IA                      a resposta aprovada sobre IA
-   questionario                   o que marcar em cada pergunta
-   etiquetas                      as Tags, na ordem
-
-6_conquistas
-   _lista tem o nome e a descrição de cada uma. Só entra depois, junto com o jogo instalável.
-
-TRAILERS (à parte, por serem grandes)
-   sentenca_trailer_1_portugues.mp4
-   sentenca_trailer_2_ingles.mp4       este é o principal da página
-   sentenca_trailer_3_espanhol.mp4
-
-O QUE AINDA FALTA PARA ENVIAR A PÁGINA
-   1. O seu cadastro na Steam e a taxa de US$ 100.
-   2. Um e-mail de suporte só do jogo.
-   3. Os requisitos mínimos (dependem do teste num computador de verdade).
-''')
+semMd = lambda x: limpa(x).replace('`', '')
+pagina_html = gera({'curta': dict(zip('pt en es'.split(), curta)), 'longa': dict(zip('pt en es'.split(), longa)), 'etiquetas': etiq,
+                    'ia': {a: re.sub(r'\s*\n\s*', ' ', t) for a, t in ia}, 'perguntas': [tuple(semMd(x) for x in l) for l in perg],
+                    'conteudo_en': re.search(r'\*\*en:\*\* «(.*?)»', q).group(1), 'discord': le('loja/discord.md')})
+itens.append(('COMECE_AQUI.html', pagina_html.encode('utf-8')))
+with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'COMECE_AQUI.html'), 'w', encoding='utf-8') as f: f.write(pagina_html)
 with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
     for d, b in sorted(itens): z.writestr('Sentenca_Steam/' + d, b)
-print(len(itens), 'arquivos')
+print(len(itens), 'arquivos;', ', '.join(f'{k}: {v / 1e6:.1f} MB por idioma' for k, v in total.items()))
