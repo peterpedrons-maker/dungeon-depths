@@ -57,8 +57,8 @@ La pared dice algo. Anotas una conjetura para cada símbolo y sigues adelante. U
 
 ## 2. Descrição longa («Sobre este jogo»)
 
-Cada linha `[ VÍDEO … AQUI ]` é um lugar marcado: ali entra o vídeo com esse nome, e a linha sai. O `2_palpites` tem uma versão por idioma, porque
-mostra as anotações do jogador; os outros são um arquivo só.
+Cada linha `[ VÍDEO … AQUI ]` é um lugar marcado: ali entra o vídeo com esse nome, e a linha sai. O `2_palpites` e o `4_erro` têm uma versão por idioma, porque
+mostram texto (as anotações do jogador e a mensagem da recusa); os outros são um arquivo só.
 
 ### pt-BR
 ```text
@@ -175,7 +175,7 @@ Em `loja/videos/` (MP4, 1170 × 658, 30 qps, sem som; a mesma coisa em GIF, meno
 | `1_parede` | o dado bate numa frase da lousa e a luz corre de símbolo em símbolo | O Que a Casa Confirma | a frase que se acende é a mentira; as verdadeiras ficam apagadas |
 | `2_palpites` | a parede com três palpites embaixo dos símbolos (grade?, vaso?, ponte?) | O Claustro do Vento | os três palpites estão errados |
 | `3_faces` | três cortes: o fogo acende, o peso levanta a grade, o eco fica com o fogo | O Vestíbulo, A Placa, Temos Visita | é só o que cada face faz; o braseiro do eco não é o da solução |
-| `4_erro` | o fogo sobe no cesto e o vento leva a chama para as cortinas escritas | O Claustro do Vento | é a armadilha óbvia da sala |
+| `4_erro` | a roda de braseiros acesa; o jogador acende o último, tudo se apaga e vem «A Casa recusou» | A Memória da Casa | a ordem é errada de propósito |
 | `5_lugares` | a gruta de cristais, o salão cheio, a sala da escrita branca | Verde, Quem Vem Lá, Papel em Pé | nada do último capítulo |
 | (lista) | nada | | **nunca o mapa inteiro do caderno**: os furos de luz desenham um segredo |
 

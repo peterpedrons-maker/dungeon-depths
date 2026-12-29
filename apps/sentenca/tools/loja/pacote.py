@@ -41,7 +41,7 @@ for f in FOTOS:
         põe(f'3_imagens_do_jogo/{f}{b}.png', f'loja/capturas/{f}{a}.png')
 total = {}
 for g in ('1_parede', '2_palpites', '3_faces', '4_erro', '5_lugares'):
-    for a, b in (STEAM if g == '2_palpites' else [('', '')]):
+    for a, b in (STEAM if g in ('2_palpites', '4_erro') else [('', '')]):
         for pasta, orig in (('4_videos_do_texto', f'loja/videos/{g}{a}.mp4'), ('4_videos_do_texto/reserva_em_gif', f'loja/videos/gif/{g}{a}.gif')):
             t = os.path.getsize(orig)
             assert t < 5_000_000, (orig, t)  # (a Steam: cada um < 5 MB e a soma de um idioma < 15 MB)

@@ -125,10 +125,10 @@ def gera(d):
     a('<h3>Os vídeos no meio da descrição longa</h3>' + p('São os «gifs» que você vê nas páginas dos outros jogos. Estes estão em vídeo curto (MP4), que a Steam aceita no mesmo lugar e fica bem mais nítido. São cenas diferentes das do trailer.') + passo(
         'Na aba Description, desça até <b>Upload Custom Image</b> e suba os arquivos da pasta <code>4_videos_do_texto</code>.',
         'No texto, ache a linha <code>[ VÍDEO 1_parede AQUI ]</code>, ponha o cursor nela, insira o vídeo 1 e apague a linha. Repita com os outros quatro. (A documentação não mostra qual é o botão de inserir; se não achar, me mande um print.)',
-        'O <code>2_palpites</code> tem uma versão por idioma: ponha em cada idioma o arquivo que termina com o nome dele.',
-        'Repita nos outros idiomas. Os vídeos 1, 3, 4 e 5 são os mesmos em todos.'))
-    V = [('1_parede', '«Você ainda não sabe ler isto»'), ('2_palpites_brazilian', '«Anote, mesmo sem certeza»'), ('3_faces', '«Um dado, seis faces»'), ('4_erro', '«Chutar sai caro»'), ('5_lugares', '«Mais fundo»')]
-    a(arqs(*[(f'Embaixo do parágrafo {t}', f'4_videos_do_texto/{f}.mp4', 'Uma versão por idioma.' if f[0] == '2' else 'O mesmo em todos os idiomas.', f'loja/videos/{f.replace("_brazilian", "_pt")}.mp4') for f, t in V]))
+        'O <code>2_palpites</code> e o <code>4_erro</code> têm uma versão por idioma: ponha em cada idioma o arquivo que termina com o nome dele.',
+        'Repita nos outros idiomas. Os vídeos 1, 3 e 5 são os mesmos em todos.'))
+    V = [('1_parede', '«Você ainda não sabe ler isto»'), ('2_palpites_brazilian', '«Anote, mesmo sem certeza»'), ('3_faces', '«Um dado, seis faces»'), ('4_erro_brazilian', '«Chutar sai caro»'), ('5_lugares', '«Mais fundo»')]
+    a(arqs(*[(f'Embaixo do parágrafo {t}', f'4_videos_do_texto/{f}.mp4', 'Uma versão por idioma.' if f[0] in '24' else 'O mesmo em todos os idiomas.', f'loja/videos/{f.replace("_brazilian", "_pt")}.mp4') for f, t in V]))
     a(nota('Se o painel recusar um MP4:', 'use o arquivo de mesmo nome da pasta <code>4_videos_do_texto/reserva_em_gif</code>. É a mesma cena, menor.'))
     a('<h3>As capas da loja</h3>' + p('Elas têm uma aba própria para a arte da loja (acho que se chama <b>Graphical Assets</b>, mas a documentação não diz o nome). A Steam confere o tamanho: se um campo recusar o arquivo, é porque ele é de outro campo.'))
     a(arqs(('Header Capsule', '1_capas_da_loja/1_topo.png', '920 × 430. O topo da página.', L + 'arte/topo.png'),

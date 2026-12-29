@@ -1,7 +1,6 @@
 // OS VÍDEOS CURTOS DO TEXTO DA PÁGINA DA STEAM (loja/pagina.md §2): cenas que NÃO estão no trailer (Pedro, 29/12: «Voce colocou gifs que ja aparecem no
 // vídeo, nao acha que seria melhor coisas diferentes?»). Coordenadas LOCAIS da sala, tempos em segundos. Nenhum mostra uma solução. Grava-se com grava_loja.mjs.
 import { PLANOS } from './planos.mjs';
-import { PLANOS_PUZZLE } from './planos_puzzle.mjs';
 import { PLANOS_MUNDO } from './planos_mundo.mjs';
 const T = { pt: 0, en: 1, es: 2 }[process.env.TLANG ?? 'pt'];
 const L = (...x) => x[T];
@@ -37,8 +36,25 @@ export const PLANOS_LOJA = {
     },
   },
   loja_fogo: { ...PLANOS.aprende_fogo, secs: 2.6 },
-  // 4 · O Claustro do Vento: o fogo no cesto alto, o vento leva, e as cortinas escritas queimam (a armadilha óbvia da sala)
-  loja_erro: PLANOS_PUZZLE.puz_vento,
+  // 4 · A Memória da Casa: a roda toda acesa, o jogador acende o último braseiro, a chama queima um instante, tudo se apaga e a Casa recusa.
+  // (A 1ª versão, o fogo nas cortinas do Claustro, não se entendia como erro: Pedro, 29/12, «ficou ruim».) Não entrega: a ordem é errada de propósito.
+  loja_erro: {
+    cfg: { uiSize: 130 }, ir: 'amemoriadacasa', secs: 6.6, hz: 0.6, mostra: SEM_DICA + '.caption{display:flex!important;visibility:visible!important}',
+    async setup(C) {
+      await C.face(3); await C.espera(1); await C.place(1.6, -1.9, [-1.08, 0.75, -4.75]);
+      for (const [x, y, z] of [[1.95, 1.65, -8.56], [2.44, 1.1, -6.44], [-1.95, 1.1, -8.56], [1.08, 1.1, -4.75], [0, 1.1, -9.5], [-2.44, 1.1, -6.44]]) {
+        await C.ev(([a, b, c]) => window.__mdd.drop(a, b, c), [x, y + 0.3, z]); await C.espera(0.9);
+        if (await C.ev(() => window.__mdd.state().dieState !== 'hand')) await C.act();
+        await C.espera(0.9);
+      }
+      await C.place(1.6, -1.9, [-1.08, 0.75, -4.75]); await C.espera(0.4);
+    },
+    async each(t, C) {
+      await C.uma(t, 0.4, 'arremesso', () => C.act());
+      await C.glide(t, 1.0, 2.2, [-1.08, 0.75, -4.75], [-0.55, 0.95, -6.4]);
+    },
+    info: (C) => C.ev(() => window.__mdd.recusas().n),
+  },
   // 5 · os lugares: Verde (os cristais do capítulo 4), o salão cheio de Quem Vem Lá e a escrita branca de Papel em Pé
   loja_verde: {
     ir: 'verde', secs: 3, hz: 0.55, sway: 0.3, mostra: SEM_DICA,
