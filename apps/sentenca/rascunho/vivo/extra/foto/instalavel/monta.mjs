@@ -47,6 +47,7 @@ for (const f of ['principal.cjs', 'ponte.cjs', 'salvos.cjs', 'cofre.cjs', ...(PL
 }
 const pk = JSON.parse(readFileSync(path.join(AQUI, 'package.json'), 'utf8'));
 delete pk.devDependencies;
+if (DEMO) pk.loja = pk.steamAppId; // (a página do jogo completo, para a lista de desejos)
 if (DEMO || PLAYTEST) Object.assign(pk, { name: NOME.toLowerCase(), productName: TITULO, pasta: NOME, steamAppId: PLAYTEST ? pk.steamPlaytestAppId : pk.steamDemoAppId, playtest: PLAYTEST });
 delete pk.steamDemoAppId;
 delete pk.steamPlaytestAppId;

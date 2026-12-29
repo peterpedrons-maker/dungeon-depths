@@ -17,12 +17,13 @@ const ok = (c, t) => (console.log(`${c ? '✓' : '✗'} ${((Date.now() - t0) / 1
 const pasta = process.argv.includes('--pasta') ? process.argv[process.argv.indexOf('--pasta') + 1] : mkdtempSync(path.join(tmpdir(), 'sentenca-'));
 const ARQ = path.join(pasta, 'salvos/sentenca.json');
 const so = process.argv.includes('--so') ? process.argv[process.argv.indexOf('--so') + 1] : '';
+const DEMO = process.argv.includes('--demo'); // (a demo: `node instalavel/monta.mjs --demo --so-jogo`)
 let canal = ''; // (o canal de mentira da parte `relato`)
 const abre = async () => {
   const el = await _electron.launch({
     executablePath: path.join(AQUI, 'node_modules/electron/dist/electron'),
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, so === 'relato' ? 'fora-playtest/app' : 'fora/app')],
-    env: { ...process.env, SENTENCA_PASTA: pasta, SENTENCA_CORREIO: canal },
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--lang=pt-BR', path.join(AQUI, so === 'relato' ? 'fora-playtest/app' : DEMO ? 'fora-demo/app' : 'fora/app')],
+    env: { ...process.env, SENTENCA_PASTA: pasta, SENTENCA_CORREIO: canal, ...(DEMO ? { SENTENCA_LOJA: '999' } : {}) },
     timeout: 60000,
   });
   const p = await el.firstWindow();
@@ -70,6 +71,16 @@ if (!so || so === 'jogo') {
   await j.bt('Novo jogo').waitFor({ timeout: 90000 });
   ok(await j.bt('Sair do jogo').isVisible(), 'a tela inicial, com o «Sair do jogo»');
   ok(await j.p.evaluate(() => !document.body.innerText.includes('Instalar')), 'sem convite para instalar');
+  if (DEMO) {
+    ok(!(await j.bt('Conquistas').count()), 'a demo não fala das conquistas');
+    await j.el.evaluate(({ shell }) => ((globalThis.abriu = []), (shell.openExternal = async (u) => void globalThis.abriu.push(u))));
+    await j.p.waitForTimeout(1200);
+    await j.foto('d1_inicial');
+    await j.bt('Lista de desejos').click();
+    await j.p.waitForTimeout(500);
+    const u = await j.el.evaluate(() => globalThis.abriu);
+    ok(u.length === 1 && u[0] === 'https://store.steampowered.com/app/999/', `«Lista de desejos» abre a página do jogo completo (${u})`);
+  }
   await j.p.waitForTimeout(1500);
   await j.bt('Novo jogo').click();
   await j.p.waitForTimeout(1500);
@@ -102,7 +113,7 @@ if (!so || so === 'volta') {
   await j.bt('Sair do jogo').click();
   ok(await fechou, '«Sair do jogo» fecha tudo');
 }
-if (!so || so === 'fim') {
+if ((!so && !DEMO) || so === 'fim') {
   // um salvo do fim do jogo: a montagem do instalado tira as salas de teste, e não pode ter tirado nenhuma de verdade
   const v7 = readFileSync(path.resolve(import.meta.dirname, 'verify_c7_jogo.mjs'), 'utf8');
   const marcos = [...v7.match(/const MARCOS = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);

@@ -15,6 +15,8 @@ interface Ponte {
   aoMudarTela(f: (cheia: boolean) => void): void;
   aoFalhar?(f: (sim: boolean) => void): void;
   relata?(r: unknown): Promise<'foi' | 'guardado' | 'cheio' | 'falhou'>;
+  temLoja?(): boolean;
+  loja?(): void;
   idioma(): string;
   sair(): void;
 }
@@ -68,6 +70,9 @@ export const janela = {
 };
 // o computador não conseguiu escrever o arquivo do salvo (disco cheio, arquivo preso): a tela avisa até ele conseguir
 export const aoFalharSalvo = (f: (sim: boolean) => void) => ponte()?.aoFalhar?.(f);
+// (a demo) a página do jogo completo na Steam: só existe quando a demo foi montada com o número dele
+export const temLoja = () => ponte()?.temLoja?.() ?? false;
+export const abreLoja = () => ponte()?.loja?.();
 export const idiomaDaSteam = () => ponte()?.idioma() ?? '';
 export const relataPelaJanela = async (r: unknown) => (await ponte()?.relata?.(r)) ?? ('falhou' as const);
 export function sairDoJogo() {
