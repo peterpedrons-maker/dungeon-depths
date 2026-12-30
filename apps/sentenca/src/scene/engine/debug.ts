@@ -51,6 +51,7 @@ export interface installDebugHooksCtx {
   readonly viajarTeste: (para: number, sala?: string) => boolean;
   readonly viagemParte: (de: number, para: number) => boolean;
   readonly viagemEstado: () => unknown;
+  readonly viagemCabine: (de: number) => boolean;
   readonly altar: null | {
     t: number;
     room: number;
@@ -282,6 +283,15 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (§239) a VIAGEM de verdade, da sala de agora (a cabine, a descida, a troca, a chegada) e o estado dela
       viagem: (para = 1) => cx.viagemParte(cx.curRoom, para),
       viagemEstado: () => cx.viagemEstado(),
+      // (testes) o meio da cabine de uma sala, no mundo, e a direção da porta
+      cabine: (i = cx.curRoom) => {
+        const c = cx.rooms[i]?.cabines?.[0];
+        if (!c) return null;
+        const m = cx.places[i].toWorld(new THREE.Vector3(c.x, c.y, c.z));
+        const d = cx.places[i].dirToWorld(new THREE.Vector3(c.dx, 0, c.dz));
+        return { x: m.x, y: m.y, z: m.z, dx: d.x, dz: d.z };
+      },
+      partida: () => cx.viagemCabine(cx.curRoom),
       // (testes) o tutorial do caderno: abre como na 1ª vez; o estado dele; um risco no mapa
       bookTutorial: () => {
         progress.set('caderno');

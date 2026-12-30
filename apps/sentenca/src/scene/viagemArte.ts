@@ -35,7 +35,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { masonry, reliefMat, ST, stoneBox, type Tex2 } from './arch';
-import { rochaEstratos, rockField, rockMass, rockMat, rockSheet, rockTexture } from './rocha';
+import { fazRocha, rockField, rockMass, rockMat, rockSheet, rockTexture } from './rocha';
 import { THEMES, flameFrames, flameGlowTexture, sootTexture } from './textures';
 import { Emitter, type Kit } from './kit';
 import { cachoeira } from './agua';
@@ -338,7 +338,8 @@ const LIQ_FS = /* glsl */ `
     gl_FragColor = vec4(vCor * (0.55 + 0.45 * uK) * resp, 1.0);
   }`;
 
-export function criaArteViagem(o: { queda: number }): ViagemArte {
+// (DESIGN.md §341) monta-se AOS POUCOS: cada `yield` é um sítio onde se pode parar até ao quadro seguinte (engine/viagem.ts, enquanto ele ainda anda pela sala da cabine)
+export function* fazArteViagem(o: { queda: number }): Generator<undefined | void, ViagemArte, unknown> {
   const Q = o.queda;
   const cfg = configStore.get();
   const qual = cfg.quality as 'alta' | 'media' | 'baixa';
@@ -366,31 +367,42 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     floorGap: '#0c0b09',
   };
   const mCasa = reliefMat(tex2(masonry({ rows: [16, 26], blocks: [30, 66], seed: 9511, theme: 'eco', cracks: 0.4, streaks: 2 })), 4.5);
+  yield;
   // (a parede em volta da boca de cima é vista também do corredor: dos dois lados, para o fim do corredor não abrir para dentro do poço)
   const mCasa2 = mCasa.clone();
   mCasa2.side = THREE.DoubleSide;
   mCasa2.onBeforeCompile = mCasa.onBeforeCompile;
   mCasa2.customProgramCacheKey = mCasa.customProgramCacheKey;
   const mCasaLav = reliefMat(tex2(masonry({ rows: [24, 34], blocks: [44, 80], seed: 9512, theme: 'eco', tint: 1.12, cracks: 0.18 })), 3);
+  yield;
   // (cenógrafo, §248) a rocha do poço: os ESTRATOS (a mesma rocha das salas do capítulo 4, no cinza da Casa), em vez das lascas soltas
-  const rochaT = rochaEstratos({ seed: 9513, base: ['#26282d', '#2d2f34', '#35363a', '#3e3d3c', '#484541', '#524e48'], umido: 4 });
+  const rochaT = yield* fazRocha({ seed: 9513, base: ['#26282d', '#2d2f34', '#35363a', '#3e3d3c', '#484541', '#524e48'], umido: 4 });
+  yield;
   texs.push(rochaT.map, rochaT.bump);
   const mRocha = rockMat(rochaT, { bump: 6 });
   // a rocha onde a água passa: mais escura e com os VEIOS frios (o líquen começa como fio nas trincas molhadas)
-  const rochaMT = rochaEstratos({ seed: 9514, base: ['#1a201f', '#1f2625', '#252d2b', '#2c3431', '#333b37'], umido: 7, veio: { color: '#1e4a36', glow: '#5cbc88', n: 2 } });
+  const rochaMT = yield* fazRocha({ seed: 9514, base: ['#1a201f', '#1f2625', '#252d2b', '#2c3431', '#333b37'], umido: 7, veio: { color: '#1e4a36', glow: '#5cbc88', n: 2 } });
+  yield;
   texs.push(rochaMT.map, rochaMT.bump);
   if (rochaMT.glow) texs.push(rochaMT.glow);
   const mRochaM = rockMat(rochaMT, { bump: 5, glowK: 0.0 });
   // o CALCÁRIO que a água deixou (as raízes de pedra): claro, liso, contra a rocha escura
   const calcT = rockTexture({ seed: 9519, base: ['#4c4a44', '#58554e', '#636058', '#6f6a60'], crack: '#1c1a16', cells: 24, strata: 1, cracks: 1 });
+  yield;
   texs.push(calcT.map, calcT.bump);
   const mCalc = rockMat(calcT, { bump: 3 });
   const mTemplo = reliefMat(tex2(masonry({ rows: [34, 50], blocks: [64, 110], seed: 9515, theme: 'troca', tint: 0.95, cracks: 0.55 })), 3);
+  yield;
   const mTemploM = reliefMat(tex2(masonry({ rows: [34, 50], blocks: [64, 110], seed: 9516, theme: 'troca', tint: 0.72, cracks: 0.6, streaks: 4, wet: 1 })), 3);
+  yield;
   const mTambor = reliefMat(tex2(masonry({ rows: [28, 36], blocks: [128, 128], vjoint: false, seed: 9517, theme: 'troca', tint: 0.92, cracks: 0.7 })), 2.5);
+  yield;
   const mMono = reliefMat(tex2(masonry({ rows: [128, 128], blocks: [128, 128], seed: 9518, theme: 'troca', tint: 1.0, cracks: 0.6 })), 3);
+  yield;
   const mFriso = reliefMat(tex2(frisoTex()), 3);
+  yield;
   const ferroT = tx(ferroTex());
+  yield;
   const mFerro = new THREE.MeshLambertMaterial({ map: ferroT });
   const mFerroEsc = new THREE.MeshLambertMaterial({ map: ferroT, color: 0x8a8480 });
   const mPiso = new THREE.MeshLambertMaterial({ map: tx(tabuasTex()) });
@@ -501,6 +513,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     return h;
   };
 
+  yield;
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // 1 · A CASA (de 4 m acima do chão de cima até a última fiada)
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -572,6 +585,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     caixa(2 * R, 0.3, 0.3, 0, 3.85, 0, mCasaLav);
   }
 
+  yield;
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // 2 · A ROCHA (-4,5 a -12,5): lascas, raízes de pedra, a ÁGUA, a FENDA e a 1ª JANELA
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -583,6 +597,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     return dx * dx + dy * dy < 1 + 0.25 * Math.sin(a * 9 + y * 5);
   };
   const naFenda = (a: number, y: number) => a > 0.1 && Math.abs(y - (AG.fenda + (a - AG.a) * 0.22)) < 0.09 + 0.05 * Math.sin(a * 11);
+  yield;
   // os parâmetros das folhas de rocha (guardados: o líquen acha a superfície delas)
   type Folha = { f: number; a0: number; a1: number; amp: number; freq: number; seed: number; bulge: (a: number, y: number) => number; pin: (a: number, y: number) => number };
   const folhas: Folha[] = [];
@@ -632,6 +647,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     });
     poe(g, m);
   };
+  yield;
   // o sulco por onde o filete corre (a rocha cede atrás da água)
   const sulco = (a: number, y: number) => -0.16 * Math.exp(-(((a - AG.a) / 0.22) ** 2)) * smooth(AG.y0 + 0.3, AG.y0 - 0.2, y) * smooth(AG.fenda - 0.6, AG.fenda, y);
   folha(0, -R - 0.15, 0.02, mRocha, 961, { skip: (a, y) => dentroJ1(a, y) });
@@ -639,6 +655,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   folha(1, -R - 0.15, R + 0.15, mRocha, 963);
   folha(2, -R - 0.15, R + 0.15, mRocha, 964);
   folha(3, -R - 0.15, R + 0.15, mRocha, 965);
+  yield;
   // a superfície de uma folha num ponto (o quanto ela sai da parede): o líquen e as raízes encostam nela
   const sup = (fo: Folha, a: number, y: number) => {
     const p = FACE[fo.f].to(a, y, -0.06);
@@ -647,6 +664,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   };
   const folhaEm = (f: number, a: number) => folhas.find((x) => x.f === f && a >= x.a0 && a <= x.a1)!;
 
+  yield;
   // a FENDA: a trinca escura que corre na parede e, onde a água cai, a beira de pedra com a boca preta que a engole
   {
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), mEscuro);
@@ -658,6 +676,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     boca.position.copy(FACE[0].to(AG.a, AG.fenda + 0.012, 0.22));
     poeMesh(boca);
   }
+  yield;
   // a LAJE de onde a água pula (uma lasca que sai da parede) e as RAÍZES DE PEDRA (o calcário que a água deixou, escorrido em cordas)
   const pedras: THREE.BufferGeometry[] = [];
   const pedrasM: THREE.BufferGeometry[] = [];
@@ -699,6 +718,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   if (pedrasM.length) poe(mergeGeometries(pedrasM.map(lean))!, mRochaM);
   if (raizes.length) poe(mergeGeometries(raizes.map(lean))!, mCalc);
 
+  yield;
   // A ÁGUA: o filete que sai da trinca e corre no sulco até a laje; da laje ela pula e cai na fenda (o kit da água, agua.ts)
   const aguaG = new THREE.Group();
   grupo.add(aguaG);
@@ -711,6 +731,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     cachoeira(kitAgua, { x: lip.x, y: lip.y, z: lip.z, nx: 0, nz: -1, w: 0.17, wBot: 0.26, yBot: AG.fenda + 0.03, v0: 0.22, maxOut: 0.1, jorros: 2, crista: 0.22, espessura: 0.55, seed: 22, parede: false, espuma: false });
   }
 
+  yield;
   // a 1ª JANELA: a vista pintada atrás da fresta
   const vistaMats: THREE.ShaderMaterial[] = [];
   const vista = (kind: number, a: number, y: number, w: number, h: number, fundo: number) => {
@@ -748,6 +769,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   };
   vista(0, J1.a, J1.y, 1.8, 1.5, 0.45);
 
+  yield;
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // 3 · O TEMPLO ANTIGO (-11 a -18): o alto partido, a água que volta, o PORTAL com a coluna, a verga, o arco partido e a 2ª JANELA
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -892,6 +914,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   }
   vista(1, ARCO.c, VERGA.y1 + 0.55, 2.8, 1.5, 0.5);
 
+  yield;
   // ══ OS TRILHOS da cabine (as paredes do lado, de cima a baixo: as presilhas passando dão a velocidade nas quinas do quadro) ══
   for (const f of [1, 3]) {
     const w0 = FACE[f].to(0, 0, 0);
@@ -910,8 +933,10 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     }
   }
 
+  yield;
   assa(grupo);
 
+  yield;
   // ══ O LÍQUEN (um desenho só): nasce onde a água passa, mais denso quanto mais fundo; nada na boca de baixo nem nas janelas ══
   const mLiq = new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 }, uK: { value: 0 }, uMov: { value: reduz ? 0 : 1 }, cHalo: { value: new THREE.Color('#2a7466') } },
@@ -1019,6 +1044,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     grupo.add(me);
   }
 
+  yield;
   // ══ OS PRIMEIROS FIOS DE LUZ FRIA (cenógrafo, §249; docs/cap4/textos.md §10: «nas trincas do poço, quando a luz muda»): o LÍQUIDO que brilha
   // (luzfria.ts, o mesmo das salas) começa aqui, nas juntas do templo, embaixo da última fiada inteira (a cinta): onde a água volta a escorrer
   // pela cantaria à direita da porta, um fio grosso até o pilar; nas duas quinas de lado que a grade mostra, um fio fino cada; um cacho miúdo de
@@ -1041,6 +1067,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     }
   }
 
+  yield;
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // 4 · A CABINE: a gaiola de ferro da Casa (cantoneiras, rebites, a chapa de baixo, os X dos lados), o piso de tábuas gastas, o teto fechado
   // com a forquilha e a roldana das correntes, a alavanca do freio, e a LANTERNA de verdade
@@ -1136,6 +1163,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     }
     assa(cabine, { cast: true });
   }
+  yield;
   // a GRADE da porta (+Z): sobe pelas guias, puxada pelos dois contrapesos que descem ao lado
   const grade = new THREE.Group();
   cabine.add(grade);
@@ -1153,6 +1181,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   }
   const pesos: THREE.Mesh[] = [];
   const cordas: THREE.Mesh[] = [];
+  yield;
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.08), mFerroEsc);
     p.position.set(s * (L + 0.17), 0, L + 0.06);
@@ -1164,6 +1193,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     cabine.add(c);
     cordas.push(c);
   }
+  yield;
   // a ALAVANCA do freio, no lado direito perto da porta (a Casa é quem puxa; no tranco ela pula)
   const alavanca = new THREE.Group();
   {
@@ -1180,8 +1210,10 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     alavanca.rotation.x = -0.35;
     cabine.add(alavanca);
   }
+  yield;
   // as CORRENTES: da forquilha até o teto do poço, qualquer que seja a altura da cabine
   const correntes: THREE.Mesh[] = [];
+  yield;
   for (const x of [-0.55, 0.55]) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045), mFerroEsc);
     c.position.set(x, H + 0.6, 0);
@@ -1189,6 +1221,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     correntes.push(c);
   }
 
+  yield;
   // A LANTERNA: pendurada da viga do teto, no canto de trás à esquerda (atrás de quem olha a porta: a luz dela joga a sombra da grade na parede
   // que passa). Ferro em gaiola, o chapéu, a alça, a chama de verdade dentro (a mesma chama baixa dos lampiões) e o brilho no ar
   const lanterna = new THREE.Group();
@@ -1232,6 +1265,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   }
   const frames = flameFrames();
 
+  yield;
   // O PÓ DO TRANCO: grãos que caem do teto da cabine e das frestas quando a máquina dá um tranco (um desenho; nenhum com «reduzir movimento»)
   const NP = reduz ? 0 : Math.round(48 * pouco);
   const poPos = new Float32Array(Math.max(1, NP) * 3);
@@ -1263,6 +1297,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     po.visible = true;
   };
 
+  yield;
   // ══ AS LUZES (entram no rodízio do motor): a lanterna (quente, com sombra) e o líquen (fria, lá embaixo) ══
   const luzQ = new Emitter(new THREE.Vector3(), 0xffa850, 28);
   luzQ.range = 9;
@@ -1272,6 +1307,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   const FRIA = new THREE.Vector3(0, FUNDO + 1.5, 0.45); // (o meio do fundo, perto da porta de baixo: o líquen é mais denso ali)
   const luzes = [luzQ, luzF];
 
+  yield;
   // o estado do que balança
   let ang = 0;
   let angV = 0;
@@ -1401,4 +1437,13 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
       for (const t of texs) t.dispose();
     },
   };
+}
+
+// a mesma, de uma vez
+export function criaArteViagem(o: { queda: number }): ViagemArte {
+  const g = fazArteViagem(o);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
 }

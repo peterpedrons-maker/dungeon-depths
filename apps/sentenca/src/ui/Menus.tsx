@@ -9,7 +9,7 @@ import { SLOTS, occupied, readFlags, readMeta, saveStore, saves, type SlotMeta }
 import { chapter } from '../story/chapters';
 import { facesDe } from '../story/progress';
 import { chipImage } from './facechip';
-import { ACTION_LABEL, DEFAULT_KEYS, config, configStore, keyName, type Action, type Config } from '../story/config';
+import { ACTION_LABEL, DEFAULT_KEYS, FPS_LIMITES, PRESETS, config, configStore, keyName, presetDe, type Action, type Config } from '../story/config';
 import { useStore } from '../story/store';
 import { T, tx, useLang, LANGS, type Lang, type Tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
@@ -390,7 +390,18 @@ const M = {
   bright: T('Brilho', 'Brightness', 'Brillo'),
   fov: T('Campo de visão (FOV)', 'Field of view (FOV)', 'Campo de visión (FOV)'),
   fps: T('Limite de FPS', 'FPS limit', 'Límite de FPS'),
-  noLimit: T('Sem limite', 'Unlimited', 'Sin límite'),
+  noLimit: T('O do monitor', 'Match display', 'El del monitor'),
+  showFps: T('Mostrar FPS', 'Show FPS', 'Mostrar FPS'),
+  custom: T('Personalizada', 'Custom', 'Personalizada'),
+  customC: T('Outra', 'Custom', 'Otra'), // (no celular não cabe)
+  lights: T('Luzes', 'Lights', 'Luces'),
+  lLow: T('Poucas', 'Low', 'Pocas'),
+  lHigh: T('Muitas', 'High', 'Muchas'),
+  ao: T('Oclusão de ambiente', 'Ambient occlusion', 'Oclusión ambiental'),
+  bloom: T('Brilho em volta das luzes (bloom)', 'Bloom', 'Resplandor (bloom)'),
+  relief: T('Relevo das texturas', 'Texture depth', 'Relieve de las texturas'),
+  on: T('Ligado', 'On', 'Activado'),
+  offM: T('Desligado', 'Off', 'Desactivado'),
   // (o começo da aba dos controles)
   mouseH: T('Mouse', 'Mouse', 'Ratón'),
   mouse: T('Sensibilidade do mouse', 'Mouse sensitivity', 'Sensibilidad del ratón'),
@@ -833,6 +844,45 @@ function Resolucao({ cheia, snd }: { cheia: boolean; snd: UiSound }) {
     </div>
   );
 }
+// UM NÚMERO DE UMA LISTA (o limite de FPS): as setas andam por ela
+function Lista({ label, value, lista, fmt, onChange, snd }: { label: string; value: number; lista: number[]; fmt: (v: number) => string; onChange: (v: number) => void; snd: UiSound }) {
+  const lessK = useSlab<HTMLButtonElement>('key', 'menos');
+  const moreK = useSlab<HTMLButtonElement>('key', 'mais');
+  const k = lista.indexOf(value);
+  const anda = (d: 1 | -1) => {
+    const n = k < 0 ? lista.length - 1 : k + d;
+    if (n < 0 || n >= lista.length) return;
+    snd('uiblip', 0.5);
+    onChange(lista[n]);
+  };
+  return (
+    <div className="opt">
+      <span className="opt-l">{label}</span>
+      <div
+        className="adj"
+        data-nav
+        data-adjust="1"
+        tabIndex={0}
+        role="spinbutton"
+        aria-label={label}
+        aria-valuetext={fmt(value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          anda(e.key === 'ArrowLeft' ? -1 : 1);
+        }}
+      >
+        <button ref={lessK} tabIndex={-1} className="adj-b l" aria-label={tx(M.less)} onClick={() => anda(-1)} />
+        <span className="reso-v">{fmt(value)}</span>
+        <button ref={moreK} tabIndex={-1} className="adj-b r" aria-label={tx(M.more)} onClick={() => anda(1)} />
+      </div>
+    </div>
+  );
+}
+const onOff = () => [
+  { v: true, label: tx(M.on) },
+  { v: false, label: tx(M.offM) },
+];
 const yesNo = () => [
   { v: true, label: tx(M.yes) },
   { v: false, label: tx(M.no) },
@@ -974,13 +1024,14 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                 {STEAM && <Resolucao cheia={c.fullscreen} snd={snd} />}
                 <Choice
                   label={tx(M.quality)}
-                  value={c.quality}
+                  value={presetDe(c)}
                   options={[
                     { v: 'baixa', label: tx(M.low) },
                     { v: 'media', label: tx(M.mid) },
                     { v: 'alta', label: tx(M.high) },
+                    ...(presetDe(c) === 'propria' ? [{ v: 'propria' as const, label: tx(coarse ? M.customC : M.custom) }] : []),
                   ]}
-                  onChange={set('quality')}
+                  onChange={(q) => q !== 'propria' && configStore.set((s) => ({ ...s, ...PRESETS[q] }))}
                   snd={snd}
                 />
                 <Choice
@@ -996,6 +1047,20 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                   snd={snd}
                 />
                 <Choice
+                  label={tx(M.lights)}
+                  value={c.quality}
+                  options={[
+                    { v: 'baixa', label: tx(M.lLow) },
+                    { v: 'media', label: tx(M.sMid) },
+                    { v: 'alta', label: tx(M.lHigh) },
+                  ]}
+                  onChange={set('quality')}
+                  snd={snd}
+                />
+                <Choice label={tx(M.ao)} value={c.ao} options={onOff()} onChange={set('ao')} snd={snd} />
+                <Choice label={tx(M.bloom)} value={c.bloom} options={onOff()} onChange={set('bloom')} snd={snd} />
+                <Choice label={tx(M.relief)} value={c.relevo} options={onOff()} onChange={set('relevo')} snd={snd} />
+                <Choice
                   label={tx(M.pixel)}
                   value={c.pixel}
                   options={[
@@ -1008,17 +1073,8 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                 />
                 <Adjust label={tx(M.bright)} value={c.brightness} min={-5} max={5} fmt={(v) => (v > 0 ? `+${v}` : String(v))} onChange={set('brightness')} snd={snd} />
                 <Adjust label={tx(M.fov)} value={c.fov} min={75} max={115} step={5} fmt={(v) => `${v}°`} onChange={set('fov')} snd={snd} />
-                <Choice
-                  label={tx(M.fps)}
-                  value={c.fpsCap}
-                  options={[
-                    { v: 0, label: tx(M.noLimit) },
-                    { v: 60, label: '60 FPS' },
-                    { v: 30, label: '30 FPS' },
-                  ]}
-                  onChange={set('fpsCap')}
-                  snd={snd}
-                />
+                <Lista label={tx(M.fps)} value={c.fpsCap} lista={FPS_LIMITES} fmt={(v) => (v ? `${v} FPS` : tx(M.noLimit))} onChange={set('fpsCap')} snd={snd} />
+                <Choice label={tx(M.showFps)} value={c.showFps} options={yesNo()} onChange={set('showFps')} snd={snd} />
               </>
             )}
             {tab === 'controles' && (

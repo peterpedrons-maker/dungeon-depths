@@ -69,7 +69,8 @@ const rostoOf = (lk: RostoMove): RostoLook => ({
 });
 const pixels = (c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
 
-export function makeLoadArt() {
+// `solta`: quem a pinta quer só os pontos (ui/loadtrab.ts), sem os passar pelo canvas
+export function makeLoadArt(solta = false) {
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d')!;
   let W = 0;
@@ -458,7 +459,7 @@ export function makeLoadArt() {
     }
     // O DADO 2D: só a face da frente, o rosto vivo, virada para o jogador; sombra no chão
     drawDie(put, lightAt, die, goK, dt);
-    g.putImageData(img, 0, 0);
+    if (!solta) g.putImageData(img, 0, 0);
     return ev;
   };
 
@@ -529,6 +530,7 @@ export function makeLoadArt() {
 
   return {
     canvas,
+    pontos: () => img!.data,
     resize,
     paint,
     // a ponta da luz e o dado, em frações da tela (o dado olha para lá)

@@ -17,7 +17,8 @@
 // inteiro com a cabine e o jogador para debaixo da entrada da sala de chegada (girar e transladar tudo junto não muda nada do que se vê). Assim a
 // viagem funciona com qualquer planta (e, enquanto o capítulo 4 não existe, com a sala de teste `?metades=teste`).
 import * as THREE from 'three';
-import { criaArteViagem, type ViagemArte } from '../viagemArte';
+import { fazArteViagem, type ViagemArte } from '../viagemArte';
+import { criaAquecedor, type Passo } from './preparo';
 import { CORRIDOR } from '../kit';
 import { METADES, mundo } from './constants';
 import { progress, type Flag } from '../../story/progress';
@@ -32,6 +33,8 @@ export interface ViagemCtx {
   readonly rooms: Room[];
   readonly places: Place[];
   readonly scene: THREE.Scene;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly camera: THREE.PerspectiveCamera;
   readonly pos: THREE.Vector3;
   yaw: number;
   pitch: number;
@@ -67,6 +70,8 @@ export interface ViagemDeps {
   readonly setFora: (v: string[]) => void;
   readonly cartao: (n: number) => void;
   readonly visita: (name: string) => void;
+  readonly quente: () => boolean; // a placa já preparou o mundo (só depois disto se prepara a cabine)
+  readonly sombras: () => number;
 }
 
 type Fase = 'chama' | 'anda' | 'vira' | 'fecha' | 'desce' | 'parada' | 'chega' | 'abre' | 'sai';
@@ -117,6 +122,56 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
 
   // o poço continua lá depois da viagem (olhando para trás, a cabine no fundo do poço); sai quando a metade troca de novo
   let portaAberta = false; // (a grade ficou aberta depois da chegada)
+  // (DESIGN.md §341) A CABINE PREPARA-SE ANTES: montá-la e subi-la à placa de uma vez parava a imagem quase um segundo quando ele chegava perto. Faz-se em fatias pequenas desde que ele entra na sala dela
+  let obra: { passos: Passo<void>; arte: ViagemArte | null; pronta: boolean; pressa: boolean; longe: number } | null = null;
+  const aq = criaAquecedor({ renderer: cx.renderer, scene: cx.scene, camera: cx.camera, deSala: () => false, sombras: dep.sombras });
+  const comecaObra = () => {
+    aq.limpa();
+    const o = { passos: null as unknown as Passo<void>, arte: null as ViagemArte | null, pronta: false, pressa: false, longe: 0 };
+    o.passos = (function* (): Passo<void> {
+      o.arte = yield* fazArteViagem({ queda: QUEDA });
+      yield* aq.aquece(o.arte.grupo, () => o.pressa);
+    })();
+    obra = o;
+  };
+  // até `ms` de trabalho; true: está pronta
+  const trabalha = (ms: number) => {
+    const o = obra!;
+    const t0 = performance.now();
+    while (!o.pronta) {
+      const r = o.passos.next();
+      if (r.done) o.pronta = true;
+      else if (r.value === 'espera' || performance.now() - t0 > ms) break;
+    }
+    return o.pronta;
+  };
+  const largaObra = () => {
+    obra?.arte?.dispose();
+    obra = null;
+  };
+  // a cabine pronta (com pressa: o que faltar faz-se já)
+  const pega = (): ViagemArte => {
+    if (!obra) comecaObra();
+    const o = obra!;
+    o.pressa = true;
+    while (!trabalha(Infinity));
+    while (aq.faltam() && aq.resto(o.arte!.grupo, () => true));
+    o.arte!.grupo.traverse((x) => void (x.layers.mask ||= 1)); // (um programa ainda por montar: desenha-se na mesma)
+    obra = null;
+    return o.arte!;
+  };
+  const adianta = (dt: number) => {
+    const r = cx.rooms[cx.curRoom];
+    const quer = !!r && (!!r.viagem || !!r.cabines?.[0]?.pronta());
+    if (!quer) {
+      if (obra && (obra.longe += dt) > 30) largaObra();
+      return;
+    }
+    if (!dep.quente()) return;
+    if (!obra) comecaObra();
+    obra!.longe = 0;
+    if (!obra!.pronta) trabalha(3);
+  };
   let dono: { r: Room; c: NonNullable<Room['cabines']>[number] } | null = null; // (§271) a cabine parada numa sala: a dela
   const solta = () => {
     arte?.dispose();
@@ -125,14 +180,16 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     dono = null;
   };
   // (§271) O POÇO E A CABINE NO LUGAR, PARADOS, na sala `i` (o jogador perto dela): os mesmos da viagem, para a partida não trocar nada à vista
-  const estaciona = (i: number) => {
+  let onde: Room | null = null; // a sala em que o poço está
+  const estaciona = (i: number, ja = false) => {
     const r = cx.rooms[i];
     const c = r?.cabines?.[0];
     if (!c) return false;
     if (arte && dono?.r === r) return true;
+    if (!ja && !obra?.pronta) return false; // (ainda a preparar: aparece daqui a pouco)
     solta();
     const pl = cx.places[i];
-    arte = criaArteViagem({ queda: QUEDA });
+    arte = pega();
     cx.scene.add(arte.grupo);
     const m = pl.toWorld(new THREE.Vector3(c.x, c.y, c.z));
     if (c.sobe) m.y += QUEDA;
@@ -141,6 +198,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     arte.porta(0);
     portaAberta = false;
     dono = { r, c };
+    onde = r;
     c.parada?.(true);
     return true;
   };
@@ -149,7 +207,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     const c = cx.rooms[de]?.cabines?.[0];
     if (v || !c || !c.pronta()) return false;
     const para = mundo.metade === 0 ? 1 : 0;
-    if (!METADES[para]?.length || !estaciona(de) || !arte) return false;
+    if (!METADES[para]?.length || !estaciona(de, true) || !arte) return false;
     const pl = cx.places[de];
     const centro = arte.grupo.position.clone();
     const porta = pl.dirToWorld(new THREE.Vector3(c.dx, 0, c.dz)).setY(0).normalize();
@@ -175,10 +233,11 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     const boca = r.viagem?.boca ?? CORRIDOR;
     const centro = portaW.clone().addScaledVector(fora, boca + 1.75);
     centro.y = pl.pos.y + (r.viagem?.y ?? 0);
-    arte = criaArteViagem({ queda: QUEDA });
+    arte = pega();
     cx.scene.add(arte.grupo);
     const dPorta = fora.clone().negate();
     assenta(centro, dPorta);
+    onde = r;
     arte.porta(1);
     v = { fase: 'anda', t: 0, tt: 0, s: 0, para, topoY: centro.y, centro, porta: dPorta, chegada: -1, alinhou: false, trocou: false, cartao: false, saida: null, parou: false, sobe: false, alvo: null, pal: [3, 4] };
     cx.holds++;
@@ -225,6 +284,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     cx.feetY = novoCentro.y + yC;
     cx.yaw += da;
     v.saida = E.clone().addScaledVector(dentro, cb ? 1.3 : 1.1);
+    onde = r;
     v.alinhou = true;
   };
 
@@ -233,17 +293,19 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
   let ocioso = 0; // (o relógio do poço depois da chegada: a chama da lanterna continua viva lá atrás)
 
   const tick = (dt: number) => {
-    if (!v && arte) {
+    const aqui = cx.rooms[cx.curRoom];
+    if (!v && (!arte || onde !== aqui)) adianta(dt);
+    if (!v && arte && (onde === aqui || !aqui?.cabines?.[0]?.pronta())) {
       ocioso += dt;
       arte.tick(dt, ocioso, { y: arte.cabine.position.y, vel: 0, k: -arte.cabine.position.y / QUEDA, parada: false });
       return;
     }
     // (§271) o jogador perto do poço de uma cabine: ela aparece no lugar
-    if (!v && !arte) {
+    if (!v) {
       const c = cx.rooms[cx.curRoom]?.cabines?.[0];
       if (c && c.pronta()) {
         const m = cx.places[cx.curRoom].toWorld(new THREE.Vector3(c.x, c.y, c.z));
-        if (Math.hypot(cx.pos.x - m.x, cx.pos.z - m.z) < 16 && Math.abs(cx.feetY - m.y) < 6) estaciona(cx.curRoom);
+        if (Math.hypot(cx.pos.x - m.x, cx.pos.z - m.z) < 16 && Math.abs(cx.feetY - m.y) < 6) estaciona(cx.curRoom, !dep.quente() || Math.hypot(cx.pos.x - m.x, cx.pos.z - m.z) < 5);
       }
     }
     if (!v || !arte) return;

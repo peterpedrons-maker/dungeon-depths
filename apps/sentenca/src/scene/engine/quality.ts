@@ -129,15 +129,15 @@ export function createQuality(cx: QualityCtx) {
     const c = configStore.get();
     sfx.setVolumes(c.volMaster / 10, c.volMusic / 10, c.volSfx / 10);
     postMat.uniforms.uBright.value = 1 + c.brightness * 0.07;
-    postMat.uniforms.uBloom.value = c.quality === 'baixa' ? 0 : 1;
-    uMarcha.value = c.quality === 'baixa' ? 0 : 1; // (a fundura da pedra, §266)
+    postMat.uniforms.uBloom.value = c.bloom ? 1 : 0;
+    uMarcha.value = c.relevo ? 1 : 0; // (a fundura da pedra, §266)
     postMat.uniforms.uGlowK.value = c.reduceFlash ? 0.08 : 0.16;
     let luzesNovas = false;
     if ((BUDGET[c.quality] ?? BUDGET.alta) !== cx.budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== cx.shadowCfg) {
       buildLightPools(c.quality, c.shadows);
       luzesNovas = true;
     }
-    postMat.uniforms.uAO.value = COARSE && c.quality !== 'alta' ? 0 : cx.shadowCfg.ao; // (no celular, a oclusão de ambiente só na qualidade alta, §144)
+    postMat.uniforms.uAO.value = c.ao ? cx.shadowCfg.ao || 0.7 : 0;
     // a luz principal da sala (a fresta, a chama do nicho): com sombra nas sombras médias e altas, num mapa do tamanho escolhido
     cx.shadowsOn = cx.shadowCfg.room > 0;
     rooms.forEach((r) => {

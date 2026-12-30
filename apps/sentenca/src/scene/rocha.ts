@@ -523,7 +523,15 @@ export interface EstratosOpts {
   sal?: string; // o sal que a água deixa (o claro em cima do escorrido)
   veio?: { color: string; glow: string; n: number }; // o veio mineral (o brilho vai para o `emissiveMap`)
 }
+// (de uma vez; aos poucos, com um sítio para parar a cada oito linhas: `fazRocha`, a cabine do elevador, DESIGN.md §341)
 export function rochaEstratos(o: EstratosOpts): RockTex {
+  const g = fazRocha(o);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
+}
+export function* fazRocha(o: EstratosOpts): Generator<undefined | void, RockTex, unknown> {
   const S = 256;
   const r = rng(o.seed);
   const col = new Float32Array(S * S * 3);
@@ -586,7 +594,8 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
     }
   }
   const n1s = o.seed + 3;
-  for (let yy = 0; yy < S; yy++)
+  for (let yy = 0; yy < S; yy++) {
+    if (yy % 8 === 0) yield;
     for (let x = 0; x < S; x++) {
       const i = yy * S + x;
       const b = bandas[bandaDe[i]];
@@ -663,6 +672,8 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
       shade[i] = ehJunta ? 1 : k;
       hgt[i] = h;
     }
+  }
+  yield;
   // ── as FRATURAS longas (atravessam várias camadas, quase em pé, com a beirada de cima clara) ──
   for (let c = 0; c < 4; c++) {
     let x = r() * S;
@@ -746,6 +757,7 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
     }
     for (let i = 3; i < glow.length; i += 4) glow[i] = 255;
   }
+  yield;
   return acaba(S, (i) => shade[i], col, hgt, glow, 0.5); // (4,8 m por ladrilho: a UV continua em ladrilhos de 2,4 m)
 }
 

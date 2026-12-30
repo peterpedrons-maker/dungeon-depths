@@ -148,6 +148,18 @@ export default defineConfig(({ mode }) => ({
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
   plugins: instalado(mode) ? [semDepois(true), semNotas(), semChaves(), react(), semTraducoes(), steamHtml()] : mode === "demo" ? [semDepois(false), react(), semTraducoes(), demoHtml()] : [react(), semTraducoes()],
+  // (o desenho do carregamento corre à parte, num «worker», DESIGN.md §341: é outro pacote, e passa pelos mesmos cortes)
+  worker: {
+    plugins: () => (instalado(mode) ? [semDepois(true), semNotas(), semChaves(), semTraducoes()] : mode === "demo" ? [semDepois(false), semTraducoes()] : [semTraducoes()]),
+    ...(mode === "production"
+      ? {}
+      : {
+          rolldownOptions: {
+            optimization: { inlineConst: { mode: "all" as const, pass: 3 } },
+            treeshake: { moduleSideEffects: (id: string) => ((mode === "demo" ? FORA_DA_DEMO : FORA_DO_INSTALADO).test(id.replace(/\\/g, "/")) || DEPOIS?.test(id.replace(/\\/g, "/")) ? false : undefined) },
+          },
+        }),
+  },
   define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS), __INSTALADO__: JSON.stringify(instalado(mode)), __PLAYTEST__: JSON.stringify(!!process.env.SENTENCA_PLAYTEST && mode !== "production"), __ATE__: String(ATE) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de

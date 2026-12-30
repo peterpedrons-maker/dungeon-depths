@@ -7,6 +7,7 @@
 // O JULGAMENTO: a argola. As três placas com pedra; senão, a recusa, e a máquina volta ao começo.
 // A arte: c6letramiudaArte.ts (docs/cap6/arte.md); os textos, do narrador.
 import * as THREE from 'three';
+import { onBrazierModel } from '../models';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
@@ -136,7 +137,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   }
   B.flush(kit);
   const alav = alavanca(kit, boxes, rects, SALA.alavanca[0], SALA.alavanca[1], -1);
-  let frias: THREE.Object3D[] = []; // (o modelo da bacia chega depois: nas que não têm fogo, o ferro dela sai em cinza, para nada nelas parecer brasa)
+  const frias: THREE.Object3D[] = []; // (o modelo da bacia chega depois: nas que não têm fogo, o ferro dela sai em cinza, para nada nelas parecer brasa)
   const bacias = SALA.pocos.map((p) => {
     const n = kit.group.children.length;
     const b = makeBrazier(kit, ctx, mx0 + 0.42, p.z + 0.52, !!p.fogo, 0.5, MQ.base, 0.8, 0.5);
@@ -168,6 +169,10 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     k: number; // 0 fechada … 1 aberta
     quer: number;
   }
+  // (§341: assim que o modelo chega, ainda no carregamento; era ao entrar na sala, com o jogo a montar o material à porta)
+  onBrazierModel(() => {
+    for (const o of frias) o.traverse((q) => (q as THREE.Mesh).isMesh && ((q as THREE.Mesh).material = emCinza(((q as THREE.Mesh).material as THREE.Material).clone())));
+  });
   const portinhola = (x: number, y: number, z: number, larg: number, fundo: number, alto: number): Porta => {
     const folhas = [1, -1].map((s) => {
       const f = solto(folhaS7(A, fundo, alto, larg / 2 - 0.015, s, 7120 + s, alto > 0.4));
@@ -517,10 +522,6 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const b of bacias) b.update(t);
-      if (frias.some((o) => o.children.length)) {
-        for (const o of frias) o.traverse((q) => (q as THREE.Mesh).isMesh && ((q as THREE.Mesh).material = emCinza(((q as THREE.Mesh).material as THREE.Material).clone())));
-        frias = [];
-      }
       if (ctx.dark() <= 0) {
         // (a primeira leitura a Casa faz sozinha, quando ele chega ao chão com a máquina à vista: o mundo acaba como estava)
         if (!viuUma && !solved && ctx.here() && ctx.feetY() < 0.3 && ctx.nao.dado === null && ctx.nao.eco === null) {

@@ -195,12 +195,15 @@ export function createReading(cx: ReadingCtx) {
             byMesh.set(p.mesh, p.id);
           }
       }
-      if (targets.length) for (const m of occluders(i, now)) if (m.visible) targets.push(m);
     }
-    const hits = byMesh.size ? noteRay.intersectObjects(targets, false) : [];
-    const ph = hits.find((h) => byMesh.has(h.object));
+    // (§341: primeiro só as palavras, que são poucas; o que tapa, as pedras todas da sala, só quando a mira está mesmo em cima de uma, e só até ela)
+    const ph = byMesh.size ? noteRay.intersectObjects(targets, false)[0] : undefined;
     // (uma palavra rente à superfície dela empata com a pedra: só tapa o que está 5 cm ou mais na frente)
-    const hit = ph && !hits.some((h) => !byMesh.has(h.object) && h.distance < ph.distance - 0.05) ? ph : undefined;
+    let hit = ph;
+    if (ph) {
+      noteRay.far = Math.max(0.01, ph.distance - 0.05);
+      for (const i of cx.activeRooms) if (hit && noteRay.intersectObjects(occluders(i, now).filter((m) => m.visible), false).length) hit = undefined;
+    }
     const id = hit ? (byMesh.get(hit.object) ?? null) : null;
     if (id !== aimId) {
       aimId = id;

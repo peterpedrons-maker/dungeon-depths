@@ -14596,3 +14596,38 @@ ficar abaixo de 60, é por ali que se começa.
    volta (esquerdo), posicionar (direito). Cada uma só some quando ele faz. No controle, os gatilhos; no toque não aparece. Ensina a mão, não o puzzle. Quem já acendeu o primeiro fogo não a vê.
 4. **O cursor do jogo** (`ui/cursor.ts`): uma lasca de osso com a ponta em brasa; em cima do que se clica, em ouro. **Só existe onde há o que apontar** (menus, caderno, lousa-painel,
    perguntas, cartão de fim): `data-mouse` na raiz, decidido num lugar só (`App.tsx`). Jogando, em cena, nos filmes ou com o controle, nunca.
+
+## 341. O pente fino do desempenho: só o que está perto existe no quadro (v459, 29/12, pedido do Pedro)
+Pedro, jogando a versão instalada: a tela de carregamento congelava 1 a 2 s e os quadros caíam da 2ª para a 3ª sala. «Acho que tem que ser a prioridade máxima»; «as salas vão deixando de existir
+conforme você vai deixando elas para trás». Medido sala a sala (as 112, da entrada e do meio, a olhar para seis lados) e passagem a passagem, na máquina daqui, que é várias vezes mais lenta que um PC de jogo.
+**A causa grande:** as salas longe já não se desenhavam, mas o three percorria-as na mesma. A lista da cena tem ~19 mil peças em 61 salas; lia-se inteira uma vez para a imagem e mais uma por **cada
+face de cada luz com sombra**. Na Lousa, isso era mais de metade do trabalho do processador em cada quadro.
+1. **As salas que ficaram para trás saem do quadro** (`engine/acordadas.ts`): só durante o desenho, a lista da cena fica com as salas acordadas e o que é geral. As **luzes** das outras ficam: o número
+   de luzes está no programa de cada material, e mudá-lo remonta todos (§144). Trocar de sala também só mexe nas salas que mudam de estado (antes, nas 61).
+2. **As sombras** (`engine/sombras.ts`): as peças paradas de cada sala vão para o mapa de sombra juntas, em blocos de 12 m feitos no carregamento (só posições), e o passe recebe a lista curta do que faz
+   sombra, não a cena. Cada peça é conferida a cada passe: a que se mexeu, sumiu ou mudou sai do bloco. A imagem é a mesma, conferida pixel a pixel (`__sombras`, `__acordadas` desligam, só em desenvolvimento).
+3. **O pano do Escrivão** espera quando ninguém o vê (`scene/visto.ts`), e nasce aos poucos (8 passos por quadro) se estiver escondido: ao passar perto da Biblioteca ele nascia inteiro, quatro vezes, num engasgo.
+4. **Ler as paredes** (`engine/reading.ts`): o raio da mira testa primeiro as palavras, e as pedras da sala só se acertou uma.
+5. **A tela de carregamento tem a sua própria linha de trabalho** (`ui/loadtrab.ts`, um Web Worker com o seu canvas; `ui/loadviva.ts` do lado de cá): o dado, o feixe e a frase mexem-se sozinhos enquanto o jogo
+   se monta. Ela desenha numa folha de memória (`loadtrab.antes.ts`), porque os canvas do navegador esperavam pela placa de vídeo, que é justamente quem está ocupada. No celular, ou se a linha falhar em
+   20 s, fica a tela de antes, pintada pelo motor.
+
+6. **Nada se monta à porta de uma sala.** Um programa da placa montado no meio do jogo é o pior engasgo num PC com Windows. Ficam todos prontos no carregamento: os da sombra (`modelos()` em
+   `engine/sombras.ts`: uma peça mínima de cada tipo; atenção, com e sem normal são programas diferentes, e o three aproveita o anterior quando duas peças simples vêm seguidas), os do recorte das salas brancas
+   (`silhueta.ts`, `aquece`) e o braseiro frio de Letra Miúda, que ficava cinza só ao entrar. Os finais continuam a preparar-se diante da parede lisa, aos poucos (`engine/finais.ts`).
+
+**O resultado, na máquina daqui** (só o processador, sem placa de vídeo): A Lousa de 46 para 17 ms por quadro, O Pano de 56 para 27; a passagem da 2ª para a 3ª sala com o pior quadro em 25 ms; nas 112 passagens,
+os quadros parados de 150 a 900 ms desapareceram (os piores que restam, perto do Escrivão e da água, ficam por volta de 60 a 100 ms aqui, espalhados). A cabine do elevador, que nascia
+inteira num quadro ao se chegar perto (744 ms parados), agora se faz em fatias de 3 ms desde que o jogador entra na sala dela (`engine/viagem.ts`, `fazArteViagem`; o pior quadro ali ficou por volta de 100 ms aqui).
+O pano do Escrivão continua a ser calculado sempre, mas a malha só se escreve quando ele está à vista. A viagem entre as duas metades continua a montar o mundo enquanto anda. **Num PC de verdade, só o `?bench=1` do Pedro o diz.**
+
+**As opções que acendiam atrasadas** (Pedro, 29/12: «passava o mouse sobre as opções, selecionar idioma e etc, e tinha algum delay»). Duas causas: na escolha do idioma, o jogo montava as salas por trás à vontade,
+e cada sala tapava o mouse (o pior atraso medido aqui: 2.150 ms); e o fogo do sulco levava 0,32 s a correr, tanto a acender a opção nova como a apagar a de antes. Agora nenhuma sala se monta enquanto o mouse mexe ou
+há menos de 0,9 s que parou (`engine/boot.ts`, `restoPasso`), a opção acende em 0,08 s e a de antes apaga na hora (`ui/menus.css`). O mesmo teste: 118 ms no pior caso, o quadro desta máquina sem placa de vídeo.
+
+**O elevador que não subia para quem encostava no fundo** (achado nos testes desta versão; antigo). Em «Retrato» e em «Cinco Linhas», quem andava até encostar na parede do fundo da laje ficava a 0,30 m dela, e a laje só
+subia com ele a mais de 0,30 m: parado ali, nada acontecia. A folga passou a 0,28. Com o conserto apareceram mais três casos dos mesmos dois elevadores, também acertados: quem carrega o jogo em cima da laje do Retrato, lá no alto, espera nela (ela descia sozinha, e ele não ouvia o sino da 5ª história); quem pausa em cima da laje parada não desce ao voltar da pausa; e quem pisa nela no instante em que ela chega para o buscar não tem de sair e voltar (`levou`: só espera quem veio em cima dela).
+
+**As opções novas** (Configurações → Gráficos): Luzes, Oclusão de ambiente, Bloom e Relevo das texturas cada um por si (a «Qualidade gráfica» é a soma deles, e diz «Personalizada» quando não bate com nenhuma;
+`PRESETS` em `story/config.ts`); **Limite de FPS** de 30 a 240, com 100, ou o do monitor; **Mostrar FPS**. O limite conta de hora marcada: antes, 60 num monitor de 100 Hz dava 50. Quando o limite é o próprio do
+monitor, não se limita nada (pular um quadro de vez em quando seria um engasgo).

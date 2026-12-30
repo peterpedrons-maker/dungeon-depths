@@ -73,6 +73,22 @@ export class Silhueta {
     r.setClearColor(this.cor, alfa);
     this.vista = 1;
   }
+  // no carregamento (§341): os dois programas do recorte (o corpo de quem joga e um corpo com esqueleto) ficam prontos; senão montavam-se à porta da sala branca
+  aquece(r: THREE.WebGLRenderer) {
+    const g = new THREE.BufferGeometry();
+    for (const [n, k] of [['position', 3], ['normal', 3], ['uv', 2], ['skinWeight', 4]] as const) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(3 * k), k));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(12), 4));
+    const pele = new THREE.SkinnedMesh(g, CHAPADO);
+    pele.bind(new THREE.Skeleton([new THREE.Bone()]), new THREE.Matrix4());
+    const l = [pele, new THREE.Mesh(g, CHAPADO)];
+    for (const o of l) (o.frustumCulled = false), this.cena.add(o);
+    const antes = r.getRenderTarget();
+    r.setRenderTarget(this.rt);
+    r.render(this.cena, this.cam);
+    r.setRenderTarget(antes);
+    this.cena.remove(...l);
+    g.dispose();
+  }
   dispose() {
     this.rt.dispose();
   }

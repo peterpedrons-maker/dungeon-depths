@@ -87,7 +87,10 @@ const teste = async () => {
   diz((await ganhas()) === '' && !(await M(() => window.__mdd.conquistas().ligada)) && (await M(() => window.__steam.length)) === 0, 'um link de teste não ganha nada');
 };
 const so = arg('--so');
-for (const [n, f] of Object.entries({ salvo, comRecusa, tutorial, teste })) if (!so || so === n) await f().catch((e) => diz(false, `${n}: ${e.message.slice(0, 200)}`));
+for (const [n, f] of Object.entries({ salvo, comRecusa, tutorial, teste })) if (!so || so === n) {
+  await f().catch((e) => diz(false, `${n}: ${e.message.slice(0, 200)}`));
+  for (const c of b.contexts()) await c.close(); // (um jogo aberto de cada vez: quatro ao mesmo tempo enchem a memória da máquina de testes)
+}
 diz(!erros.length, `sem erros na página ${erros.slice(0, 2).join(' | ')}`);
 await b.close();
 console.log(mal ? `\n${mal} FALHAS` : '\nTUDO CERTO');

@@ -58,6 +58,7 @@ export function comecaBranca(S: SalaBranca) {
   const corpos = { value: Array.from({ length: 3 }, () => new THREE.Vector4()) }; // (x, z, a altura do pé, quem: 0 ninguém, 1 ele, 2 o jogador, 3 o dado)
   // a sombra de gente (silhueta.ts): o recorte dele e o de quem joga, vistos de onde vem a luz
   const sil = [new Silhueta(), new Silhueta()];
+  let frio = 1;
   const silC = { value: [new THREE.Vector4(), new THREE.Vector4()] };
   let vestido = false;
   const aberta = { value: 0 };
@@ -263,6 +264,7 @@ export function comecaBranca(S: SalaBranca) {
     },
     // (Room.antesDoQuadro) os recortes de agora
     recorta(r: THREE.WebGLRenderer) {
+      if (frio) sil[(frio = 0)].aquece(r); // (no quadro de preparação da sala)
       sil.forEach((s, i) => {
         const q = quem[i];
         if (q) s.desenha(r, sala, pe.set(q.x, i ? pes : 0, q.y), luz.value);

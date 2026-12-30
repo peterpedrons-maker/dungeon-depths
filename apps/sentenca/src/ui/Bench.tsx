@@ -11,7 +11,7 @@
 // requestAnimationFrame mede o intervalo entre um quadro e o seguinte (é o mesmo ritmo do desenho do jogo). O primeiro 1,2 s de cada sala
 // não conta (a troca de sala e de qualidade monta sombras e materiais e engasga uma vez; isso não é o jogo de sempre).
 import { useEffect, useRef, useState } from 'react';
-import { configStore, type Config } from '../story/config';
+import { PRESETS, configStore, type Config } from '../story/config';
 import type { SceneApi } from '../scene/scene';
 
 interface Level {
@@ -20,10 +20,10 @@ interface Level {
 }
 // os quatro níveis, como alguém escolheria em Configurações → Gráficos
 const LEVELS: Level[] = [
-  { name: 'Alta', cfg: { quality: 'alta', shadows: 'altas', pixel: 'medio' } },
-  { name: 'Média', cfg: { quality: 'media', shadows: 'medias', pixel: 'medio' } },
-  { name: 'Baixa', cfg: { quality: 'baixa', shadows: 'baixas', pixel: 'medio' } },
-  { name: 'Mínima', cfg: { quality: 'baixa', shadows: 'desligadas', pixel: 'grosso' } },
+  { name: 'Alta', cfg: { ...PRESETS.alta, pixel: 'medio' } },
+  { name: 'Média', cfg: { ...PRESETS.media, pixel: 'medio' } },
+  { name: 'Baixa', cfg: { ...PRESETS.baixa, pixel: 'medio' } },
+  { name: 'Mínima', cfg: { ...PRESETS.baixa, shadows: 'desligadas', pixel: 'grosso' } },
 ];
 const LEVEL_DESC: Record<string, string> = {
   Alta: 'qualidade alta, sombras altas',

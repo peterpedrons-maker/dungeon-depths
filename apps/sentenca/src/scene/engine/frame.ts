@@ -1,5 +1,7 @@
 // O LAÇO: o quadro (frame), o laço que o chama (loop), o guarda das cenas (DESIGN.md §144), o erro guardado e a sala vizinha só quando se vê (§106).
 // Saiu do scene.ts (DESIGN.md §146); o estado do motor chega pelo contexto (cx). Caminho quente: nada de alocar por quadro aqui.
+import { quadros } from '../../ui/quadros';
+import { visto } from '../visto';
 import { PLAYTEST } from '../../instalado';
 import { foto } from '../../story/relato';
 import * as THREE from 'three';
@@ -178,7 +180,6 @@ export interface FrameCtx {
   landKick: number;
   readonly landQ: THREE.Quaternion | null;
   last: number;
-  lastDraw: number;
   lastStepIdx: number;
   lastStepY: number;
   lateAnnounce: number;
@@ -486,9 +487,25 @@ export function createFrame(cx: FrameCtx) {
   // que travado). Na pausa e na tela de carregamento não há o que alcançar. (`__noCatchUp`, só em desenvolvimento, desliga.)
   const SUB_MAX = 4;
   let shadowOwed = false;
+  // O LIMITE DE FPS (Configurações; DESIGN.md §341): cada quadro tem a sua hora marcada, e a hora seguinte conta-se da marcada, não da que saiu (contada da que saiu, 60 num
+  // monitor de 100 Hz dava 50). Se o limite é o do próprio monitor (100 num de 100), não há o que limitar: pular um quadro de vez em quando é que seria um engasgo
+  let vez = 0;
+  let volta = 0;
+  let ritmo = 0; // ms entre as voltas do monitor (a média das curtas)
+  const fpsDemais = (now: number) => {
+    const d = now - volta;
+    volta = now;
+    if (d > 1 && d < 40) ritmo = ritmo ? ritmo + (Math.min(d, ritmo * 1.5) - ritmo) * 0.05 : d;
+    if (cx.fpsCap <= 0) return false;
+    const passo = 1000 / cx.fpsCap;
+    if (ritmo > passo * 0.96) return false;
+    if (now < vez - 1) return true;
+    vez = Math.max(vez + passo, now);
+    return false;
+  };
   const frame = (now: number) => {
-    if (cx.fpsCap > 0 && now - cx.lastDraw < 1000 / cx.fpsCap - 2) return; // limitar quadros (configurações)
-    cx.lastDraw = now;
+    if (fpsDemais(now)) return;
+    quadros.n++;
     const gap = now - cx.last;
     if (gap > 50 && cx.last > 0 && cx.mode !== 'load' && ui.menu() !== 'pause' && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__noCatchUp)) {
       const n = Math.min(SUB_MAX, Math.ceil(gap / 50));
@@ -850,6 +867,7 @@ export function createFrame(cx: FrameCtx) {
     // ── salas ──
     // (um erro na lógica de uma sala não pode parar o desenho: o quadro segue, e o erro fica guardado)
     const qr = PROBE ? performance.now() : 0;
+    visto.quadro(camera, cx.mode === 'play' && !cx.cineCam);
     activeRooms.forEach((i) => {
       try {
         rooms[i].update(dt, cx.t);

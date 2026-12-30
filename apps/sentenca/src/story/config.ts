@@ -42,12 +42,17 @@ export interface Config {
   volMusic: number;
   volSfx: number;
   // imagem
-  quality: Quality;
+  quality: Quality; // as LUZES (quantas são de verdade) e os enfeites do ar; o botão «Qualidade gráfica» é a soma de tudo (`presetDe`)
   shadows: ShadowLevel; // sombras de verdade nas chamas (DESIGN.md §66): quantas, de que tamanho, com borda suave ou dura
   pixel: PixelSize;
   brightness: number; // -5 a 5
   fov: number; // campo de visão horizontal, em graus
-  fpsCap: 0 | 30 | 60; // 0 = sem limite
+  fpsCap: number; // 0 = o do monitor; senão um de `FPS_LIMITES`
+  // (Pedro, 29/12: «mais opções») cada efeito por si
+  bloom: boolean; // o clarão em volta das luzes
+  relevo: boolean; // a fundura das pedras (§266)
+  ao: boolean; // a sombra dos cantos (oclusão de ambiente)
+  showFps: boolean;
   fullscreen: boolean; // (DESIGN.md §168) o jogador quer tela cheia: o jogo a pede de novo a cada gesto se ela cair (padrão no PC)
   // controles
   mouseSens: number; // 1 a 10
@@ -77,6 +82,17 @@ export interface Config {
 
 const COARSE_DEV = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
+// O QUE CADA QUALIDADE LIGA (DESIGN.md §341). No celular, como sempre foi: a média sem oclusão e com uma chama só a fazer sombra
+type Preset = Pick<Config, 'quality' | 'shadows' | 'bloom' | 'relevo' | 'ao'>;
+export const PRESETS: Record<Quality, Preset> = {
+  baixa: { quality: 'baixa', shadows: 'baixas', bloom: false, relevo: false, ao: false },
+  media: { quality: 'media', shadows: COARSE_DEV ? 'baixas' : 'medias', bloom: true, relevo: true, ao: !COARSE_DEV },
+  alta: { quality: 'alta', shadows: 'altas', bloom: true, relevo: true, ao: true },
+};
+export const presetDe = (c: Config): Quality | 'propria' =>
+  (Object.keys(PRESETS) as Quality[]).find((q) => (Object.keys(PRESETS[q]) as (keyof Preset)[]).every((k) => PRESETS[q][k] === c[k])) ?? 'propria';
+export const FPS_LIMITES = [30, 60, 75, 100, 120, 144, 165, 240, 0];
+
 export const DEFAULT_CONFIG: Config = {
   volMaster: 8,
   volMusic: 6,
@@ -89,6 +105,10 @@ export const DEFAULT_CONFIG: Config = {
   brightness: 0,
   fov: 95,
   fpsCap: 0,
+  bloom: true,
+  relevo: true,
+  ao: !COARSE_DEV,
+  showFps: false,
   fullscreen: true, // (Pedro, 15/12: também no celular; o 1º toque pede a tela cheia e, no Android, trava deitado)
   mouseSens: 5,
   touchSens: 5,
@@ -133,6 +153,11 @@ function load(): Config {
           /* ok */
         }
       }
+      // (29/12) os efeitos que a Qualidade e as Sombras decidiam passaram a ter botão: quem já tinha escolhido continua com a mesma imagem
+      const q = j.quality ?? DEFAULT_CONFIG.quality;
+      j.bloom ??= q !== 'baixa';
+      j.relevo ??= q !== 'baixa';
+      j.ao ??= (j.shadows ?? DEFAULT_CONFIG.shadows) !== 'desligadas' && (!COARSE_DEV || q === 'alta');
       return { ...DEFAULT_CONFIG, ...j, keys: { ...DEFAULT_KEYS, ...(j.keys ?? {}) } };
     }
     // o botão de som antigo (♫/♪/∅) vira os volumes
@@ -146,7 +171,7 @@ function load(): Config {
 }
 
 // (story/bootguard.ts) a abertura anterior não terminou: esta vez em qualidade baixa e sem sombras, sem gravar nada
-const firstConfig = (c: Config): Config => (bootGuard.safe ? { ...c, quality: 'baixa', shadows: 'desligadas' } : c);
+const firstConfig = (c: Config): Config => (bootGuard.safe ? { ...c, ...PRESETS.baixa, shadows: 'desligadas' } : c);
 export const configStore = createStore<Config>(firstConfig(load()));
 // (o teste de desempenho, ?bench=1, troca a qualidade sozinho: nada disso fica gravado no aparelho)
 const BENCH = typeof location !== 'undefined' && new URLSearchParams(location.search).has('bench');

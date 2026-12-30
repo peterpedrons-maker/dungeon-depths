@@ -37,6 +37,7 @@ interface MapaCru {
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface WorldCtx {
   readonly renderer: THREE.WebGLRenderer;
+  readonly acordadas: { adormeceu(g: THREE.Object3D): void };
   readonly curRoom: number;
   readonly lutFor: (ch: number) => THREE.Data3DTexture;
   readonly makeCtx: (idx: number) => Ctx;
@@ -619,10 +620,21 @@ export function createWorld(cx: WorldCtx) {
   const updateWorld = () => {
     for (const ch of cx.scene.children) if (!idleGroups.has(ch)) ch.updateMatrixWorld();
   };
-  const setLayer = (g: THREE.Object3D, layer: number) =>
+  // (§341: só quem muda; percorrer as peças das 61 salas a cada porta era um engasgo por porta)
+  const camadaDe = new WeakMap<THREE.Object3D, number>();
+  const setLayer = (g: THREE.Object3D, layer: number) => {
+    if (camadaDe.get(g) === layer) return;
+    camadaDe.set(g, layer);
+    if (layer === 1) cx.acordadas.adormeceu(g);
     g.traverse((o) => {
       if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints) o.layers.set(layer);
     });
+  };
+  // fora do quadro: longe, ou perto mas cortada (§106)
+  const dorme = (g: THREE.Object3D) => {
+    const k = camadaDe.get(g);
+    return k !== undefined && k !== 0;
+  };
   // as salas vizinhas CORTADAS (a passagem fora da vista, §106): iam para `visible = false`, e com elas as luzes de verdade da sala (a lua do
   // Vestíbulo, a chama do nicho da Lousa); o número de luzes mudava e o three remontava TODOS os materiais na hora, no meio do jogo
   // (DESIGN.md §144). Agora só as malhas vão para uma camada que a câmera não vê (2); a sala e as luzes dela ficam
@@ -667,6 +679,6 @@ export function createWorld(cx: WorldCtx) {
     connectors.forEach((c) => !(activeRooms.has(c.from) || activeRooms.has(c.to)) && idleGroups.add(c.group));
   };
   const nearSurfaces = () => surfCache;
-  return { mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, emEspera, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
+  return { mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, dorme, culledRooms, setCulled, applyActive, emEspera, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
 
 }

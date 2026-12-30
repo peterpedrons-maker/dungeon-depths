@@ -80,7 +80,7 @@ Texto que antes ficava no `CLAUDE.md` da raiz (movido em 30/11 para o `CLAUDE.md
   **salvamento automático** (ao entrar numa sala, ao resolver um puzzle, ao fechar o diário, ao pausar e ao sair da página; o dado 2D da tela de carregamento dá pulinhos no
   canto enquanto salva, e um aviso antes da tela inicial explica isso, `DESIGN.md` §115; chaves `mdd-slotN-*`, `src/story/save.ts`; retoma na sala e na posição salvas, as salas anteriores ficam resolvidas com `Room.skip()`),
   **pausa** (Esc, mouse solto ou o botão do celular: o mundo pára; Continuar, Diário, Configurações, Reiniciar a sala, Voltar ao menu principal) e
-  **configurações** em abas (Áudio, Gráficos, Controles com remapear teclas, Acessibilidade, Idioma; valem para o aparelho, `src/story/config.ts`).
+  **configurações** em abas (Áudio, Gráficos com cada efeito por si, limite de FPS de 30 a 240 e contador, `DESIGN.md` §341, Controles com remapear teclas, Acessibilidade, Idioma; valem para o aparelho, `src/story/config.ts`).
   Telas em `src/ui/Menus.tsx` + `menus.css` (pedra talhada; as tábuas usam a moldura de 9 pedaços das caixas de fala; nas configurações as abas se emendam numa laje e as escolhas ficam num sulco talhado, `DESIGN.md` §88; nas tábuas grandes só o meio rola, o título, as abas e o Voltar ficam sempre à vista, com três pontinhos de ouro quando há mais embaixo, `DESIGN.md` §87). Não há mais botões no canto no PC (som, ⓘ, ⤓, tela cheia e "recomeçar do zero" saíram);
   no celular só a pausa (e o diário, depois do caderno). Apagar um jogo só na tela de espaços, com confirmação dupla.
   **Abertura da editora** (`src/ui/Splash.tsx`, `src/ui/chalkart.ts`, `DESIGN.md` §80): ao abrir o jogo, uma luz quente acende numa parede das

@@ -24,11 +24,16 @@ import type { Room } from '../types';
 import { makeGemScene } from '../gemscene';
 import { loading } from '../../story/loading';
 import { makeLoadArt } from '../../ui/loadart';
+import { makeLoadVida } from '../../ui/loadvida';
+import type { TelaViva } from '../../ui/loadviva';
+import type { Sombras } from './sombras';
 import type { AosPoucos } from './aospoucos';
 import type { SceneOptions } from './api';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface BootCtx {
+  readonly telaViva: TelaViva | null;
+  readonly sombras: Sombras;
   readonly activeRooms: Set<number>;
   readonly aosPoucos: AosPoucos;
   readonly lugarDoMundo: number; // (§317: a sala em volta da qual a primeira leva foi montada)
@@ -139,6 +144,7 @@ export function createBoot(cx: BootCtx) {
       cx.drawn = 0;
       barShown = 0;
       loadArt.reset();
+      if (cx.telaViva?.boa()) cx.telaViva.mostra(true, true);
       loading.set(0, false, cx.sfx.unlocked); // (o "pronto" da tela da abertura não vale para esta)
       cx.dieCineTarget = 1;
       cx.dieCine = 1;
@@ -246,6 +252,7 @@ export function createBoot(cx: BootCtx) {
       if (cx.goT >= 0.5) {
         cx.goT = -1;
         cx.booting = false;
+        cx.telaViva?.mostra(false);
         cx.postMat.uniforms.uBack.value = 0; // (a tela inicial está no preto: o véu dela só se abre depois da editora)
         cx.opts.onBooted?.();
         return;
@@ -258,6 +265,7 @@ export function createBoot(cx: BootCtx) {
     if (!cx.booting || cx.goT >= 0) return;
     cx.goT = 0;
     cx.life.hop(3.6);
+    cx.telaViva?.vai();
   };
   // o clique de começar: o dado sai pulando para a direita e a parede escurece (0,5 s); depois, o jogo (finishGo)
   const loadGo = () => {
@@ -267,6 +275,7 @@ export function createBoot(cx: BootCtx) {
       cx.goT = 0;
       cx.requestLock(); // (ainda dentro do clique: sem gesto o navegador recusa prender o mouse)
       cx.life.hop(3.6);
+      cx.telaViva?.vai();
       return;
     }
     finishGo(true);
@@ -276,6 +285,7 @@ export function createBoot(cx: BootCtx) {
     if (!g) return;
     goPending = null;
     cx.postMat.uniforms.uBack.value = 0;
+    cx.telaViva?.mostra(false);
     cx.titleRim.intensity = 0;
     cx.titleRim.color.setHex(0xc8d6ff);
     cx.titleRim.position.set(-0.4, 1.2, -1.6);
@@ -327,6 +337,7 @@ export function createBoot(cx: BootCtx) {
   // MESMA tela do Novo jogo (a parede, a frase que a luz enche, o dado 2D) espera tudo chegar: modelos, fonte, sons e a placa de vídeo com os
   // materiais de todas as salas. Por baixo, a tela inicial já se prepara no preto. Antes, a escolha do idioma subia vazia (a fonte ainda vindo)
   let bootT = 0;
+  let barAlvo = 0;
   let barShown = 0; // a barra como o jogador a vê (anda macio até o valor de verdade)
   // PREPARAR A PLACA DE VÍDEO (DESIGN.md §104): na primeira vez que uma sala aparecia, a placa de vídeo montava os materiais dela (os
   // "shaders") e recebia as texturas, e o quadro engasgava (a Biblioteca, quase 1 s num aparelho lento). Agora, assim que os modelos chegam:
@@ -566,6 +577,7 @@ export function createBoot(cx: BootCtx) {
   // deixa visível, só durante `fn`, tudo o que está escondido embaixo de `root`. As LUZES ficam como estavam (uma luz a mais muda a conta dos
   // materiais, e o material montado com ela não serviria): a luz de uma sala escondida que ficaria acesa com a sala é apagada nesse meio-tempo
   const showAll = <R,>(root: THREE.Object3D, fn: () => R): R => {
+    cx.sombras.estado.pula++; // (§341: os blocos juntos são do mundo como ele está; aqui está tudo à mostra)
     const lit = new Set<THREE.Object3D>();
     root.traverseVisible((o) => (o as THREE.Light).isLight && lit.add(o));
     const hidden: THREE.Object3D[] = [];
@@ -584,6 +596,7 @@ export function createBoot(cx: BootCtx) {
     try {
       return fn();
     } finally {
+      cx.sombras.estado.pula--;
       for (const o of hidden) o.visible = false;
       for (const o of dark) o.visible = true;
     }
@@ -650,6 +663,10 @@ export function createBoot(cx: BootCtx) {
         cx.renderer.setRenderTarget(cx.rtHud);
         cx.renderer.render(cx.dieScene, cx.dieCam);
       });
+      // (§341: e os blocos de sombra das salas desta primeira leva; as outras têm os delas no quadro de cada uma)
+      const longe = new Set(farHidden);
+      cx.sombras.sobe(cx.rooms.map((r) => r.group as THREE.Object3D).filter((g) => !longe.has(g)), cx.camera, cx.rt);
+      for (const r of cx.rooms) if (!longe.has(r.group)) r.antesDoQuadro?.(cx.renderer);
     } catch (e) {
       if (import.meta.env.DEV) console.warn('[placa de vídeo] o quadro de tudo falhou (cada coisa se prepara na primeira vez):', e);
     } finally {
@@ -944,6 +961,8 @@ export function createBoot(cx: BootCtx) {
     while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < folga);
     gasto = performance.now() - t0;
   };
+  let leva = 1; // (salas por quadro, atrás da tela de carregamento)
+  let deQuadros = 0; // (quantas eram, para a barra)
   let tFase = 0; // (quando a última sala entrou)
   let cerca: WebGLSync | null = null; // (a última leva de salas, ainda na placa)
   let tCerca = 0;
@@ -963,8 +982,10 @@ export function createBoot(cx: BootCtx) {
     const livre = (cx.mode === 'load' && cx.goT < 0) || cx.booting;
     if (!livre) {
       if (ritmo === 'para' || cx.titleTr || cx.goT >= 0) return false;
-      // (na tela inicial: só com as mãos paradas, e com folga entre um passo e outro; o véu a abrir não engasga)
-      if (ritmo === 'devagar' && (cx.titleIdle < 0.7 || cx.veilGo || agora - tPasso < 320)) return false;
+      // (só com as mãos paradas, também na escolha do idioma: um passo tapava o mouse, e a opção acendia atrasada, §341)
+      if (cx.titleIdle < 0.9) return false;
+      // (na tela inicial, com folga entre um passo e outro; o véu a abrir não engasga)
+      if (ritmo === 'devagar' && (cx.veilGo || agora - tPasso < 320)) return false;
       if (ritmo === 'livre' && agora - tPasso < 90) return false;
     }
     if (fase === 'salas') {
@@ -973,7 +994,10 @@ export function createBoot(cx: BootCtx) {
     } else if (fase === 'texturas') {
       // (os materiais e as texturas primeiro: um quadro que tivesse de esperar por eles parava a página inteira)
       if (texQueue.length || (jobs > 0 && agora - tFase < 60000)) tPasso = agora;
-      else fase = 'quadros';
+      else {
+        fase = 'quadros';
+        deQuadros = quadros.length;
+      }
       return false;
     } else {
       if (cerca) {
@@ -987,9 +1011,15 @@ export function createBoot(cx: BootCtx) {
       }
       // (atrás da tela de carregamento, várias salas por quadro; os corredores, que são pequenos e ficam para o fim, todos juntos)
       const soCorredores = cx.mode === 'load' && !!quadros.length && !!quadros[quadros.length - 1].userData.connector;
-      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : soCorredores ? quadros.length : 16)).reverse();
+      // (§341) quantas de cada vez: tantas quantas couberem num instante curto; dezesseis de uma vez paravam tudo por segundos
+      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : soCorredores ? leva * 3 : leva)).reverse();
       if (gs.length) {
+        const q0 = performance.now();
         quadroDe(gs);
+        cx.sombras.sobe(gs, cx.camera, cx.rt);
+        for (const r of cx.rooms) if (gs.includes(r.group)) r.antesDoQuadro?.(cx.renderer);
+        const ms = performance.now() - q0;
+        leva = Math.max(1, Math.min(12, Math.round(ms > 70 ? leva / 2 : ms < 30 ? leva + 1 : leva)));
         // (e a leva seguinte espera que a placa acabe esta, sem travar a página: a barra continua a andar num aparelho lento)
         const gl = cx.renderer.getContext() as WebGL2RenderingContext;
         cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -1002,7 +1032,7 @@ export function createBoot(cx: BootCtx) {
     return true;
   };
   // 0..1: quanto falta para o jogo poder começar (a barra)
-  const quantoResto = () => (fase === 'salas' ? 0.7 * cx.aosPoucos.quanto() : fase === 'texturas' ? 0.75 : fase === 'quadros' ? 0.95 : 1);
+  const quantoResto = () => (fase === 'salas' ? 0.7 * cx.aosPoucos.quanto() : fase === 'texturas' ? 0.75 : fase === 'quadros' ? 0.8 + 0.2 * (1 - (quadros.length + (cerca ? 1 : 0)) / Math.max(1, deQuadros + 1)) : 1);
   // a tela de carregamento cobre tudo e o mundo ainda não está inteiro (engine/frame.ts não o pinta)
   // (e, já inteiro, depois dos primeiros quadros dele: enquanto a frase da tela acaba de se encher, pintar o mundo que ninguém vê só fazia um aparelho lento esperar mais)
   const tapado = () => cx.mode === 'load' && cx.goT < 0 && cx.warmState !== 'going' && cx.drawn >= 2 && (fase !== 'pronto' || (inteiroDesde >= 0 && cx.drawn >= inteiroDesde + 3));
@@ -1032,6 +1062,7 @@ export function createBoot(cx: BootCtx) {
       const a = cx.sfx.progress;
       const p0 = 0.2 * Math.min(1, cx.drawn / 6) + 0.3 * models + 0.5 * a;
       const p = cx.booting ? p0 : 0.4 * p0 + 0.6 * quantoResto();
+      barAlvo = p;
       barShown = Math.min(p, barShown + dt / 1.4); // (no mínimo ~1,4 s de barra: dá tempo de ver o fogo correr)
       // (o mundo tem de estar inteiro e o jogador no lugar dele antes de o jogo poder começar; se nada anda há 6 s, o que falta entra de uma vez)
       if (!cx.booting && fase !== 'pronto' && cx.loadT > 15 && performance.now() - tPasso > 6000) {
@@ -1042,7 +1073,7 @@ export function createBoot(cx: BootCtx) {
       const inteiro = cx.booting || (fase === 'pronto' && !espera);
       if (!inteiro) inteiroDesde = -1;
       else if (inteiroDesde < 0) inteiroDesde = cx.drawn;
-      const ready = inteiro && cx.drawn >= inteiroDesde + 3 && ((barShown >= 0.999 && cx.drawn >= 6 && fonts && loadArt.allDone() && cx.warmState === 'done' && waking === 0) || (cx.booting ? bootT : cx.loadT) > 15); // (waking: as imagens das salas perto ainda voltando) // (pronto: a frase inteira acesa e a placa de vídeo preparada)
+      const ready = inteiro && cx.drawn >= inteiroDesde + 3 && ((barShown >= 0.999 && cx.drawn >= 6 && fonts && (viva?.boa() ? viva.acesa() : loadArt.allDone()) && cx.warmState === 'done' && waking === 0) || (cx.booting ? bootT : cx.loadT) > 15); // (waking: as imagens das salas perto ainda voltando) // (pronto: a frase inteira acesa e a placa de vídeo preparada)
       loading.set(ready ? 1 : barShown, ready, cx.sfx.unlocked);
     }
   };
@@ -1054,7 +1085,18 @@ export function createBoot(cx: BootCtx) {
   backTex.generateMipmaps = false;
   backTex.colorSpace = THREE.NoColorSpace;
   cx.postMat.uniforms.tBack.value = backTex;
+  // (§341) a tela que anda sozinha, numa linha separada: aqui só se diz até onde a barra pode ir
+  const viva = cx.telaViva;
+  const simboloAceso = (i: number, n: number) => cx.sfx.unlocked && cx.sfx.glyph(i, n, -0.3 + (0.6 * i) / Math.max(1, n - 1));
+  if (viva) viva.aoSimbolo = simboloAceso;
   const loadBackTick = (dt: number) => {
+    if (viva?.boa()) {
+      viva.tam(cx.rt.width, cx.rt.height);
+      viva.paleta((cx.postMat.uniforms.tLut.value as THREE.Data3DTexture).image.data as Uint8Array<ArrayBuffer>);
+      viva.p(barAlvo, cx.postMat.uniforms.uBright.value as number);
+      viva.mostra(true);
+      return;
+    }
     const w0 = loadArt.canvas.width;
     const h0 = loadArt.canvas.height;
     loadArt.resize(cx.rt.width, cx.rt.height);
@@ -1068,30 +1110,13 @@ export function createBoot(cx: BootCtx) {
     // a cada símbolo em que a luz chega, a nota dele (celesta e harpa, a mesma das frases do jogo) e o dado espia o desenho que apareceu; com a
     // frase inteira acesa, ele se anima
     if (ev.glyph >= 0) {
-      if (cx.sfx.unlocked) cx.sfx.glyph(ev.glyph, ev.n, -0.3 + (0.6 * ev.glyph) / Math.max(1, ev.n - 1));
-      loadAtBar = true;
-      loadLookT = 1.1;
+      simboloAceso(ev.glyph, ev.n);
+      loadVida.chegou();
     }
     if (ev.done) cx.life.react('perk');
   };
-  // para onde o dado do canto olha: quase sempre para o jogador; de vez em quando, para a ponta da luz que corre na frase (a barra)
-  let loadLookT = 1.5;
-  let loadAtBar = false;
-  const loadTarget = (): LifeTarget | null => {
-    loadLookT -= 1 / 60;
-    const ready = loadStoreReady();
-    if (loadLookT <= 0) {
-      // carregando: quase sempre de olho na luz, de vez em quando no jogador; pronto: no jogador, espiando a frase às vezes
-      loadAtBar = ready ? !loadAtBar && Math.random() < 0.3 : !loadAtBar || Math.random() < 0.5;
-      loadLookT = loadAtBar ? (ready ? 0.8 : 1.6 + Math.random() * 1.6) : 1.2 + Math.random() * 1.8;
-    }
-    if (!loadAtBar) return { dx: 0, dy: 0, player: true };
-    const dd = loadArt.dieAt();
-    // logo depois de a luz chegar num símbolo, o desenho que ele iluminou; senão, a ponta da luz (ou, tudo aceso, um desenho qualquer)
-    const tg = (loadLookT > 0.4 || barShown >= 0.999 ? loadArt.focusAt() : null) ?? loadArt.headAt();
-    return { dx: (tg.x - dd.x) * 2, dy: -(tg.y - dd.y) * 2 };
-  };
-  const loadStoreReady = () => barShown >= 0.999;
+  const loadVida = makeLoadVida(loadArt);
+  const loadTarget = (): LifeTarget | null => loadVida.alvo(barShown);
   return { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, remonta, segura: () => segura, remontando: () => remontando, emRitmo, resto: () => ({ fase, quanto: +quantoResto().toFixed(2), jobs, espera }), VRAM, vramStats, readyTick, loadBackTick, loadTarget };
 
 }

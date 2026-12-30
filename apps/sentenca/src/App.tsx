@@ -14,6 +14,7 @@ import { FACES } from './faces';
 import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
+import { Fps } from './ui/Fps';
 import { prologo, prologoStore } from './story/prologo';
 import { conto, contoStore } from './story/conto';
 import { finalStore } from './story/final';
@@ -701,6 +702,7 @@ export default function App() {
       )}
 
       {/* (Pedro, 28/12) CONQUISTA ganha: jogando, num momento calmo, ou na tela inicial (a de um final). Na versão com a Steam, quem avisa é ela */}
+      <Fps />
       {!DEMO && (
         <ConquistaAviso
           calmo={

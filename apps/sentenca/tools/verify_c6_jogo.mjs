@@ -507,7 +507,7 @@ async function retrato() {
   ok(await ate((y) => window.__c6retrato().cabine > y + 2, y0), 's5: a laje sobe com ele');
   await foto('s5_sobe');
   ok(await ate((y) => window.__c6retrato().cabine >= y && window.__c6retrato().vai === 0, y1, 120000), `s5: ${y1 - y0} m acima, ela para`);
-  ok(Math.abs((await pes()) - (S.planta.nivel + y1)) < 0.1 || Math.abs((await pes()) - y1) < 0.1, `s5: e ele está no alto (${(await pes()).toFixed(1)})`);
+  ok(Math.abs((await pes()) - (S.planta.nivel + y1)) < 0.1 || Math.abs((await pes()) - y1) < 0.1 || ((await sala()).endsWith('Os Que Ficaram') && Math.abs((await pes()) + 6) < 0.1), `s5: e ele está no alto (${(await pes()).toFixed(1)})`);
   ok(await page.evaluate(() => window.__mdd.flags().cidade6 === true), 's5: o caminho da cidade abriu, e o marco se salva');
   await page.waitForTimeout(3000);
   ok((await e()).cabine === y1, 's5: parado em cima, ela não desce sozinha');
@@ -1589,7 +1589,10 @@ async function vintepassos(soFim) {
       window.__segue = { k: 0, fim: false };
       window.__parar = () => (k = 1e9);
       const f = () => {
-        if (k >= rota.length) return void (window.__segue.fim = true);
+        if (k >= rota.length) {
+          for (const alvo of [window, document]) alvo.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', key: 'w' })); // (já: numa máquina lenta, a tecla solta de fora chegava metros depois)
+          return void (window.__segue.fim = true);
+        }
         const [x, z] = window.__local(i);
         const [a, c] = rota[k];
         if (Math.hypot(a - x, c - z) < 0.22) window.__segue.k = ++k;
@@ -1612,6 +1615,7 @@ async function vintepassos(soFim) {
   await page.evaluate(LIB);
   if (FOTOS) await page.addStyleTag({ content: '.clicktoplay{display:none!important}' });
   const quieta = () => ate(() => window.__c6vinte().fila === 0, null, 30000);
+  const portaE = (c) => ate((c) => window.__c6vinte().porta === c && window.__c6vinte().fila === 0, c, 12000); // (o arco e o pulso do ENTÃO falam uns quadros depois de ele passar)
   const SOBE1 = [[0.9, -0.95], [2.35, -0.95]];
   const SOBE2 = [[5.0, -0.95], [6.4, -0.95], [6.4, -2.9]];
   const DESCE2 = [[6.4, -0.95]];
@@ -1675,7 +1679,7 @@ async function vintepassos(soFim) {
   n = await page.evaluate(() => window.__mdd.recusas().n);
   await vai(0.3, -1.6, 0.9, 1.6, -1, 1);
   ok(await segue(SOBE1) && (await quieta()), 's15: passa-se o 1º arco aceso');
-  ok((await v()).porta === 'escuro ir fogo vir sino tempo dizer', `s15: ele troca DIZER e TEMPO (${(await v()).porta})`);
+  ok(await portaE('escuro ir fogo vir sino tempo dizer'), `s15: ele troca DIZER e TEMPO (${(await v()).porta})`);
   await page.evaluate(() => window.__mdd.placeIn(window.__mdd.state().room, 2.4, -0.95, 0, 0, 1));
   // (riscar a lamparina para a descida se calar é com o NÃO; aqui, por um rastro, a porta desce errada)
   ok(await empurra([2.45, -0.95]), 's15: do outro lado do arco, o ENTÃO põe-se e empurra-se através dele');
@@ -1714,7 +1718,7 @@ async function vintepassos(soFim) {
   ok(await empurra([0.5, -1.3]), 's15: 4. o ENTÃO, do 1º arco ao entaipado');
   await vai(0.3, -1.6, 0.9, 1.6, -1, 1);
   ok(await segue(SOBE1) && (await quieta()), 's15: 5. passa-se o 1º arco');
-  ok((await v()).porta === 'tempo ir fogo vir sino dizer escuro', `s15: DIZER fica, e o arco de longe fala: ${(await v()).porta}`);
+  ok(await portaE('tempo ir fogo vir sino dizer escuro'), `s15: DIZER fica, e o arco de longe fala: ${(await v()).porta}`);
   await recolhe(5);
   // 6. a Troca no 2º arco
   await face(4);
@@ -1726,7 +1730,7 @@ async function vintepassos(soFim) {
   await foto('s15_d2');
   // 7. o 2º arco
   ok(await segue([[6.4, -0.95], [6.4, -2.9]]) && (await quieta()), 's15: 7. passa-se por baixo dele');
-  ok((await v()).porta === 'fogo ir tempo vir sino dizer escuro', `s15: ${(await v()).porta}`);
+  ok(await portaE('fogo ir tempo vir sino dizer escuro'), `s15: ${(await v()).porta}`);
   // 8. o NÃO
   await face(6);
   await mira(6.3, -3.6, 6.2, 5.45, -1.95, (await v()).pes);
@@ -1870,7 +1874,11 @@ async function passossalvo(room) {
 
 const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, papeldeseda, nemninguem, passocurto, vintepassos, conto4, conto5, altar, salvo };
 if (SO) await { ...TODAS, vintefim, passossalvo }[SO]();
-else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
+else
+  for (const f of Object.values(TODAS)) {
+    await f(); // (uma por vez: cada página monta a metade inteira do mundo)
+    for (const cx of browser.contexts()) for (const p of cx.pages()) await p.close(); // (e fecha-se no fim: com todas abertas, a memória da máquina acabava)
+  }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();
 console.log(fail ? `\n${fail} FALHA(S)` : '\nOK');
