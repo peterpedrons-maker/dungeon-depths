@@ -296,6 +296,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   const LAMP_Y = 1.7;
   const naBocaDoAlto = () => ctx.flag('atravessar') && ctx.player.pos.x < px0 + w + 0.35 && ctx.player.pos.y > PC.alto - 3;
   let cabVai: 0 | 1 | -1 = 0;
+  let levou = false; // (saiu com ele em cima? ver c6retrato.ts)
   let cabArma = 0; // (há quanto tempo ele está em cima, com a laje parada; negativo = tem de sair antes)
   const naLaje = (x: number, z: number, folga = 0) => x > DENTRO[0] + folga && x < DENTRO[2] - folga && z > DENTRO[1] + folga && z < DENTRO[3] - folga;
 
@@ -569,6 +570,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         else if (cabArma >= 0 && (cabArma += dt) > 0.9) cabVai = cabY < PC.alto - 0.01 ? 1 : -1;
         const espera = aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && ctx.flag('cap5');
         if (!cabVai && espera && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > PC.alto / 2 ? 1 : -1;
+        levou = em;
         if (cabVai) soa('elevSai16', cabOnde(), cabVol());
       } else {
         const falta = cabVai > 0 ? PC.alto - cabY : cabY;
@@ -588,7 +590,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         if (falta < 0.004 || cabY === 0 || cabY === PC.alto) {
           cabY = cabVai > 0 ? PC.alto : 0;
           cabVai = 0;
-          cabArma = -1;
+          cabArma = levou ? -1 : 0;
           soa('elevPara16', cabOnde(), cabVol());
         }
       }

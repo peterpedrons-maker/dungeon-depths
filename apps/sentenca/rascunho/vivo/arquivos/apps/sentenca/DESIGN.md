@@ -14625,7 +14625,7 @@ O pano do Escrivão continua a ser calculado sempre, mas a malha só se escreve 
 e cada sala tapava o mouse (o pior atraso medido aqui: 2.150 ms); e o fogo do sulco levava 0,32 s a correr, tanto a acender a opção nova como a apagar a de antes. Agora nenhuma sala se monta enquanto o mouse mexe ou
 há menos de 0,9 s que parou (`engine/boot.ts`, `restoPasso`), a opção acende em 0,08 s e a de antes apaga na hora (`ui/menus.css`). O mesmo teste: 118 ms no pior caso, o quadro desta máquina sem placa de vídeo.
 
-**O elevador que não subia para quem encostava no fundo** (achado nos testes desta versão; antigo). Em «Retrato» e em «Cinco Linhas», quem andava até encostar na parede do fundo da laje ficava a 0,30 m dela, e a laje só
+**O elevador que não subia para quem encostava no fundo** (achado nos testes desta versão; antigo). Em «Retrato» e em «Cinco Linhas», quem andava até encostar na parede do fundo da laje ficava a 0,30 m dela, e a laje só Com o conserto apareceram mais três casos dos mesmos dois elevadores, também acertados: quem carrega o jogo em cima da laje do Retrato, lá no alto, espera nela (ela descia sozinha, e ele não ouvia o sino da 5ª história); quem pausa em cima da laje parada não desce ao voltar da pausa; e quem pisa nela no instante em que ela chega para o buscar não tem de sair e voltar (`levou`: só espera quem veio em cima dela).
 subia com ele a mais de 0,30 m: parado ali, nada acontecia. A folga passou a 0,28.
 
 **As opções novas** (Configurações → Gráficos): Luzes, Oclusão de ambiente, Bloom e Relevo das texturas cada um por si (a «Qualidade gráfica» é a soma deles, e diz «Personalizada» quando não bate com nenhuma;

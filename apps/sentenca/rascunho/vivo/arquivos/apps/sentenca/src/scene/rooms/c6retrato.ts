@@ -181,6 +181,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
   let cabVai: 0 | 1 | -1 = 0;
   const soaElev = somDoElevador(ctx, V(mx, 0, mz), y0, y1); // (docs/cap6/som.md)
   let cabArma = 0; // (há quanto tempo ele está em cima, com a laje parada; negativo = tem de sair antes)
+  let levou = false; // (saiu com ele em cima? quem pisa nela no último instante, quando ela vem buscar, não tem de sair e voltar)
   let acordou = false;
   const poeCab = () => {
     cab.position.y = cabY;
@@ -204,6 +205,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
       else if (cabArma >= 0 && (cabArma += dt) > EL.arma) cabVai = cabY < y1 - 0.01 ? 1 : -1;
       // (vem buscar quem espera no outro andar, à boca do poço)
       if (!cabVai && aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > (y0 + y1) / 2 ? 1 : -1;
+      levou = em;
       return;
     }
     const falta = cabVai > 0 ? y1 - cabY : cabY - y0;
@@ -218,7 +220,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     if (falta < 0.004 || cabY === y0 || cabY === y1) {
       cabY = cabVai > 0 ? y1 : y0;
       cabVai = 0;
-      cabArma = -1;
+      cabArma = levou ? -1 : 0;
     }
   };
 
