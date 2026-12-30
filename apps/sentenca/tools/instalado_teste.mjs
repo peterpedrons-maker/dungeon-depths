@@ -1,4 +1,5 @@
 // O JOGO INSTALADO, ABERTO DE VERDADE (pede `node instalavel/monta.mjs --so-jogo` antes, e uma tela: `xvfb-run -a node tools/instalado_teste.mjs --so janela|jogo|volta|fim|relato|ate|resolucao`).
+// (a resolução pede uma tela de 1920×1080 com quem gerencie as janelas: `xvfb-run -a -s "-screen 0 1920x1080x24" bash -c 'openbox & sleep 1; node tools/instalado_teste.mjs --so resolucao'`)
 // janela: idioma, tela cheia, F11, nada de internet; jogo: começa um jogo novo e grava no arquivo; volta: reabre com um salvo e sai; fim: entra num
 // salvo do capítulo 7. Cada parte
 // é um processo com a pasta dela (podem rodar juntas, duas de cada vez). Sem `--so`, uma atrás da outra.
@@ -120,7 +121,7 @@ if (so === 'resolucao') {
   let j = await abre();
   await j.bt('Novo jogo').waitFor({ timeout: 150000 });
   await j.p.waitForTimeout(1200);
-  const vale = () => j.p.locator('.reso-v').innerText();
+  const vale = () => j.p.locator('.reso-v').filter({ hasText: '×' }).innerText();
   const abreGraf = async () => (await j.bt('Configurações').click(), await j.p.waitForTimeout(500), await j.p.getByRole('tab', { name: 'Gráficos' }).click(), await j.p.waitForTimeout(700));
   const medida = () => j.p.evaluate(() => ({ w: innerWidth, h: innerHeight, d: +devicePixelRatio.toFixed(3), c: document.querySelector('.stage canvas').height }));
   const inteiro = (m) => Math.abs((m.h * m.d) / m.c - Math.round((m.h * m.d) / m.c)) < 0.06;
